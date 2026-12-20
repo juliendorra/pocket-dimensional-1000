@@ -130,8 +130,18 @@ static void ribbon(Pt a,Pt b,Pt c,Pt d,int count,int fan,int twist){
         int other=off*twist/100;
         Pt m={b.x+v.x*off,b.y+v.y*off};
         Pt l={c.x+v.x*other,c.y+v.y*other};
-        if(k){m=plus(m,delta(vary(3),vary(3)));l=plus(l,delta(vary(4),vary(4)));}
-        thread(a,m,l,d,k?8+rnd(10):27,k?155+rnd(96):255);
+        /* C argument evaluation order differs on desktop and OpenRISC.
+         * Sequence every draw before consuming the next one. */
+        int width=27,opacity=255;
+        if(k){
+            int mx=vary(3);
+            m=plus(m,delta(mx,vary(3)));
+            int lx=vary(4);
+            l=plus(l,delta(lx,vary(4)));
+            width=8+rnd(10);
+            opacity=155+rnd(96);
+        }
+        thread(a,m,l,d,width,opacity);
     }
 }
 static int many(int n){return clamp((n*strands+50)/100,1,32);}
@@ -153,8 +163,10 @@ static void mantle(void){
     for(int i=0;i<n;i++){
         int t=24+208*i/(n-1),x=(t-128)*r/128;
         Pt end=pin(x*2+drift,46+rnd(44),14);
-        ribbon(cubic(rim,t),local(x*2+drift+vary(15),19),
-            local(x/2-drift+vary(20),48+rnd(22)),end,i%2?2:4,9+rnd(12),-65);
+        Pt m=local(x*2+drift+vary(15),19);
+        int lx=x/2-drift+vary(20);
+        Pt l=local(lx,48+rnd(22));
+        ribbon(cubic(rim,t),m,l,end,i%2?2:4,9+rnd(12),-65);
     }
 }
 /* Asymmetrically folded paired sails, with a second smaller pair. */
@@ -173,7 +185,8 @@ static void sails(void){
             thread(root,lerp(k,local(sign*33,44),t),
                 lerp(tip,m,t),tip,8,172);
         }
-        Pt tail=pin(sign*(48+rnd(44)),42+rnd(41),16);
+        int tx=sign*(48+rnd(44));
+        Pt tail=pin(tx,42+rnd(41),16);
         ribbon(root,local(sign*81,4),local(sign*28,58),tail,6,23,-81);
     }
     ribbon(pin(vary(9),-39,12),local(-8,-5),local(12,21),base,5,9,36);
@@ -216,7 +229,8 @@ static void dendrite(void){
             int k=73+135*j/leaves;
             Pt a=cubic(arm,k);
             Pt b=plus(a,delta((j%2?20:-20)+vary(9),sign*8));
-            Pt d=plus(a,delta((j%2?27:-31)+vary(13),sign*(13+rnd(24))));
+            int dx=(j%2?27:-31)+vary(13);
+            Pt d=plus(a,delta(dx,sign*(13+rnd(24))));
             thread(a,b,plus(d,delta(-16,-sign*18)),d,10,217);
             thread(a,b,plus(d,delta(8,-sign*7)),d,6,165);
         }
@@ -243,9 +257,11 @@ static void vortex(void){
         }
         d=e;r=next;
     }
-    for(int i=0;i<3;i++)
+    for(int i=0;i<3;i++){
+        int tx=80+rnd(25);
         ribbon(d,local(59,42+i*16),local(26,-50+i*29),
-            pin(80+rnd(25),vary(64),15),4,14,-72);
+            pin(tx,vary(64),15),4,14,-72);
+    }
 }
 /* A folded fan, swept by a common current between two edge clusters. */
 static void plume(void){
@@ -261,7 +277,8 @@ static void plume(void){
         Pt d=lerp(end,tip,t);
         Pt b=plus(a,delta(18+vary(5),35+t/8));
         Pt c=plus(d,delta(-53,65-t/3));
-        thread(a,b,c,d,8+rnd(8),170+rnd(80));
+        int width=8+rnd(8);
+        thread(a,b,c,d,width,170+rnd(80));
     }
     for(int i=0;i<4;i++){
         Pt a=cubic(spine,20+i*30);
@@ -431,7 +448,8 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
     int cx=clamp(c.x,76*s,244*s),cy=clamp(c.y,72*s,168*s);
     field.origin=(Pt){cx*16,cy*16};
     const int sn[16]={0,98,181,237,256,237,181,98,0,-98,-181,-237,-256,-237,-181,-98};
-    int angle=rnd(5)-2+(rnd(2)?8:0);
+    int angle=rnd(5)-2;
+    if(rnd(2))angle+=8;
     int co=sn[(angle+4)&15],si=sn[(angle+16)&15];
     int scale=(88+rnd(22)+band*3)*s,aspect=(76+rnd(34))*s;
     scale=scale*(zoom+16)/32;aspect=aspect*(zoom+16)/32;

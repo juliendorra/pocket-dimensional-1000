@@ -91,3 +91,18 @@ The printer code in the reference repository is a model based on static analysis
 The SDK extends a 14-bit timer in software. A computation that monopolizes the processor for half a second could miss a wrap. The board now services the timer and peripherals between scale hypotheses and between strips of the rendered image. It clears the working copy after development and expires the virtual receipt after one minute.
 
 `node lab/test-return.cjs` now exercises the shipped 640 × 480 WebAssembly path, including a return after another capture, a different detection band, the 12-place replacement policy and memory reset. The LCD test measures a minimum nominal contrast of 16.3 to 1 for the text and analyzer against their backing, computed from RGB565 values. The physical display and ambient light remain unmeasured.
+
+## 13 · On the emulator
+
+The pinned binutils, AppoTech GCC 16.2.1, picolibc and libgcc built from source. Both RAM images linked as 32-bit little-endian OpenRISC. The SDK accepted the clock transitions and memory reservations. The builds used no flash dump, camera owner's photos or game assets.
+
+We exercised the unmodified emulator with a synthetic frame and the sensor application with a host-side I²C and DMA mock. The mock supplied 29 frames during six emulated seconds with the backyard photograph. This count includes a capture and is not a prediction of physical frame rate. Both the unknown-ID case and the powered-supply case rejected capture. SHUTTER left the viewfinder unchanged. M switched it to French.
+
+![English emulator panel](camera/vision211646/proofs/panel.png)
+![French emulator panel](camera/vision211646/proofs/french.png)
+
+Both languages and the frame after the shutter matched the web LCD exactly, 76800 pixels per frame at RGB565. The first desktop paper comparison exposed a C portability issue. Some function arguments drew random numbers and compilers evaluated the arguments in different orders. We sequenced the draws explicitly. All 18 comparison renders across six forms were unchanged in WebAssembly. Both test inputs now match on all 196608 photo dots between the emulator and the web engine at the same source resolution. The host and emulated versions match on all 258048 bytes including the readings.
+
+![Landscape playback proof with French readings](camera/vision211646/proofs/playback.jpg)
+
+This is the host JPEG, made from [Beautiful Trees In A Backyard](https://commons.wikimedia.org/wiki/File:Beautiful_Trees_In_A_Backyard.jpg) by Chase Bohannon, CC0. The [emulated print buffer](camera/vision211646/proofs/receipt.png) shows the original feed orientation. The web game retains its own 640 × 480 print source and thermal simulation. A physical sensor trial and a print from the original playback menu are still outstanding.

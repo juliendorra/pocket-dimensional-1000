@@ -3,6 +3,8 @@ import argparse
 import json
 import os
 import subprocess
+import tempfile
+from stock import build as host_library, develop
 from pathlib import Path
 from PIL import Image, ImageOps
 from board import HERE, SDK
@@ -53,5 +55,10 @@ assert before.tobytes()==after.tobytes(),'LCD changed on shutter'
 assert french.tobytes()!=after.tobytes(),'Language key had no effect'
 paper=Image.open(build/'receipt.pgm')
 assert paper.size==(384,672) and paper.getextrema()==(0,255)
+for name,screen in [('panel',before),('after',after),('french',french)]:
+    (build/(name+'.rgb')).write_bytes(screen.convert('RGB').tobytes())
+with tempfile.TemporaryDirectory() as tmp:
+    reference=develop(host_library(Path(tmp)/'host.so'),im)
+    assert reference.tobytes()==paper.tobytes(),'Host and OpenRISC receipts differ'
 paper.save(build/'receipt.png')
 print('LCD and virtual print passed in',build)

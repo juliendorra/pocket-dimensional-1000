@@ -57,3 +57,9 @@ node compare.cjs sensor
 ```
 
 This loads the actual shipped game WebAssembly, feeds it the same luma plane, reduces each emulated panel screenshot back to RGB565, then compares every pixel. It checks the English and French labels, aim, numeric score, trace, palette and absence of filaments after capture.
+
+## Bench result
+
+The [native panel](proofs/panel.png) and [French panel](proofs/french.png) are direct emulator captures. The [roll](proofs/receipt.png) is the private virtual paper buffer in feed order. The [French playback JPEG](proofs/playback.jpg) is an offline export, rotated for landscape playback. The input photo is lab frame 002, [Beautiful Trees In A Backyard](https://commons.wikimedia.org/wiki/File:Beautiful_Trees_In_A_Backyard.jpg) by Chase Bohannon, CC0.
+
+On both the default synthetic fixture and the backyard photo, the panel and WebAssembly agreed on every RGB565 pixel. All 196608 photo dots agreed for the same 320 × 240 input. The host C tool and emulated board also agreed on the complete uncompressed receipt, including its text. The game uses a higher-resolution print input and a different simulated paper profile on phones.
