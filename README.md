@@ -36,11 +36,11 @@ Le ticket interprète les mesures sous la forme de quatre propriétés fictives.
 | Pouls tachyonique | 2 × σ | Fréquence fictive de 0 à 255 Hz |
 | Ubiquité | 1 + nombre de points d’ancrage détectés | Nombre de plans occupés simultanément |
 
-μ et σ correspondent à la moyenne et à l’écart type des niveaux de gris avant déformation. Le port embarqué arrondit les valeurs pour sa police restreinte et confie la rotation et le rendu thermique au SDK.
+μ et σ correspondent à la moyenne et à l’écart type des niveaux de gris avant déformation. La version 211646 utilise des calculs entiers et prépare un tirage en mémoire.
 
 ## Son
 
-Le bouton haut-parleur active les sons dans le navigateur. Le rythme du signal se resserre quand la résonance augmente. Un battement entre deux fréquences annonce la présence. La capture produit un claquement suivi du bruit du papier. Le navigateur et le port C utilisent le même synthétiseur entier dans core/sound.h avec une seule voix mono en PCM 16 bits à 8 kHz, soit 6 400 octets pour le tampon de 400 ms.
+Le bouton haut-parleur active les sons dans le navigateur. Le rythme du signal se resserre quand la résonance augmente. Un battement entre deux fréquences annonce la présence. La capture produit un claquement suivi du bruit du papier. Le navigateur et le premier prototype C utilisent le même synthétiseur entier dans core/sound.h avec une seule voix mono en PCM 16 bits à 8 kHz, soit 6 400 octets pour le tampon de 400 ms.
 
 Sur la caméra, le moteur réel assure le bruit du papier. Le chemin de lecture du SDK reste désactivé par défaut. Le pilote de référence écrit dans les registres 0x886c et 0x8874 également liés à la réinitialisation de l’écran sur la Vision. Vérifier le routage de l’amplificateur, les horloges, la coexistence avec le panneau, le budget mémoire et l’alimentation avant d’envisager PHASME_AUDIO=1. Les tests sur ordinateur vérifient les échantillons et les déclarations, sans exécuter le pilote physique.
 
@@ -59,7 +59,18 @@ L’atelier est indépendant du jeu. Voir lab/README.md pour reconstituer la pla
 * `python3 package.py` produit la page autonome et l’archive dans le répertoire parent.
 * La version à filaments a été vérifiée avec une source synthétique sous Node, les tests C. Aucun essai physique.
 
-## Vision instantanée Action 3222538 — état du port
+## Vision instantanée Action 3222538 · carte 211646
+
+Le [port dédié à cette carte](camera/vision211646/README.md) utilise le dépôt de Jonathan Perret. L’écran, les touches, le moteur de jeu et le tirage en mémoire sont communs aux deux versions, l’une avec une image injectée dans l’émulateur, l’autre avec le pilote expérimental du capteur 0. Le tirage fait 384 × 672 points. SHUTTER ou PRINT prépare les pixels dans la RAM. La tête et le moteur restent éteints. Aucun essai physique n’a été réalisé.
+
+Avec Python, Pillow et un compilateur C, on peut aussi traiter une copie de photo sur ordinateur. Le JPEG de sortie est destiné à un essai avec le menu d’impression du firmware d’origine. Sa reconnaissance par l’appareil reste à vérifier.
+
+```sh
+python3 camera/vision211646/test.py
+python3 camera/vision211646/stock.py original.jpg recu.jpg --fr
+```
+
+### Historique du premier prototype sur le SDK Silvergear
 
 **Ne flasher aucun des profils publics de référence sur la 3222538. Aucun binaire pour cet appareil n’est inclus.** Le rapport décrit un NV3030B, une NOR 5e4015 et PA7 comme LED. Le [port Doom](https://github.com/matu6968/Action_Digital_Kids_Camera_DOOM) décrit la Vision 3216907 à écran ILI9225G et la Silvergear 3222882 à écran ST7789. Le [SDK examiné](https://github.com/matu6968/appotech-sdk/tree/9d2445caa5373ccbdcdfd69f813b705e9a3f2b78) utilise PA7 pour le papier sur la Silvergear. Les signaux de puissance, de chauffe et du moteur de cette dernière ne sont pas transposables à partir du seul nom du SoC.
 
@@ -74,10 +85,3 @@ make check-sdk SDK=../appotech-sdk
 ```
 
 Le test utilise les en-têtes Silvergear uniquement pour valider l’API. Il vérifie l’absence de capture sur image uniforme, la suspension avant impression, le contenu de la copie et l’intégrité du viseur. Il ne valide ni une édition de liens OpenRISC ni le matériel.
-
-### Ce qui manque pour la carte exacte
-
-1. Obtenir le dépôt de la démonstration sur cette Vision ou un dump d’origine complet de 2 097 152 octets et la référence sérigraphiée de la carte. Vérifier notamment NV3030B à 0x7e638. Le hash de BootROM seul n’identifie pas la carte.
-2. Ajouter un profil distinct au SDK. Raccorder le panneau 8 bits et sa rotation, le rétroéclairage et les touches. camera/vision.h fournit le décodage ADC3 avec tolérance de 29. Utiliser les événements débouncés du SDK. Laisser PE15 intact.
-3. Identifier le capteur, ses horloges, sa configuration et la géométrie des images. Vérifier en RAM la prévisualisation, la latence et le signal sur la machine. Identifier séparément la largeur de tête, le moteur, le papier, la thermistance, la surveillance de batterie, les limites d’énergie et les lignes partagées à partir de la carte et du firmware d’origine. Conserver les protections thermiques et de tension du constructeur. Valider l’arrêt et les défauts avant tout essai de chauffe.
-4. Après validation du profil, intégrer camera/main.c, core/hunt.c, core/hunt.h et core/sound.h dans examples/phasme avec font.h de examples/printer-camera-demo et l’en-tête src/printer_image.h du même SDK. Le SDK compile main.c seul, qui inclut hunt.c. Adapter la géométrie du tirage et le contrat de tampon si nécessaire. Construire avec la chaîne OpenRISC AppoTech du SDK et le nouveau profil, contrôler la carte mémoire du lien et tester en RAM avec la caméra exacte.

@@ -1,5 +1,5 @@
 ZIG ?= zig
-web/hunt.wasm: core/hunt.c core/hunt.h core/sound.h core/place.h core/lcd.h
+web/hunt.wasm: core/hunt.c core/hunt.h core/sound.h core/place.h core/lcd.h core/glyphs.h
 	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=encounter -Wl,--export=forget -Wl,--export=matched -Wl,--export=lcd -Wl,--export=palette -Wl,--export=audio_buffer -Wl,--export=synth -o $@ $<
 
 test:

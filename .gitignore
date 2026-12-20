@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 lab/photos/
 lab/preview.html
+camera/vision211646/out/

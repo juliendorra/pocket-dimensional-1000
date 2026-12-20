@@ -21,7 +21,7 @@ html = html.replace('<link rel="stylesheet" href="style.css">', '<style>'+(web/'
 with ZipFile(root.parent/'Pocket-Dimensional-1000.zip','w',ZIP_DEFLATED) as z:
     for folder in ('web','core','camera','lab','art'):
         for src in sorted((root/folder).rglob('*')):
-            if src.is_file() and 'photos' not in src.parts and '__pycache__' not in src.parts and src.name != 'preview.html':
+            if src.is_file() and 'out' not in src.parts and 'photos' not in src.parts and '__pycache__' not in src.parts and src.name != 'preview.html':
                 z.write(src,src.relative_to(root))
     for name in ('README.md','DEVLOG.md','Makefile','package.py'):
         z.write(root/name,name)
