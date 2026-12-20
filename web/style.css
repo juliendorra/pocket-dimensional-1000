@@ -133,6 +133,7 @@ main{overflow-x:clip}
 .large .device{aspect-ratio:4/3;width:min(94vw,640px,76svh);min-width:0}
 .large .device>:not(.screen){display:none}
 .large .screen{inset:0;width:100%;border-radius:1%;box-shadow:0 0 0 6px #101212}
+.large #view{image-rendering:pixelated}
 @media(min-resolution:2dppx){#view{image-rendering:pixelated}}
 @media(max-height:550px) and (orientation:landscape){
  .device{grid-row:1/4}

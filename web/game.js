@@ -77,11 +77,7 @@ $('expand').onclick=()=>{
 function showPreview(){
  const pixel=display.data;
  const lcd=new Uint16Array(engine.memory.buffer,engine.lcd(x,y,resonance|(bandIndex<<8),lang==='fr'),320*240);
- for(let i=0;i<lcd.length;i++){
-  const rgb=lcd[i],j=i*4;
-  pixel[j]=(rgb>>11)*255/31;pixel[j+1]=(rgb>>5&63)*255/63;
-  pixel[j+2]=(rgb&31)*255/31;pixel[j+3]=255;
- }
+ renderPanel(lcd,pixel);
  view.putImageData(display,0,0);
 }
 function measure(){
