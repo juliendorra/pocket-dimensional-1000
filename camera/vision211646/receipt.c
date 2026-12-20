@@ -48,8 +48,7 @@ static void metric(uint8_t *dots,int y,const char *name,const char *line,int ten
     if(line)text(dots,y+29,line);
     text(dots,y+(line?51:32),num+i);
 }
-unsigned receipt(uint8_t *dots,uint8_t *scratch,const uint8_t *src,int x,int y,int fr){
-    memset(dots,0,DOTS);
+unsigned develop_scene(uint8_t *scratch,const uint8_t *src,int x,int y,Readings *r){
     if(x<33||x>286||y<33||y>206)return 0;
     unsigned band=scan(src,320,x,y)>>8;
     if(!band)return 0;
@@ -63,16 +62,24 @@ unsigned receipt(uint8_t *dots,uint8_t *scratch,const uint8_t *src,int x,int y,i
     memcpy(scratch,src,320*240);
     unsigned links=encounter(scratch,1,x,y,band);
     if(!links)return 0;
+    int mean=(sum+2048)/4096;
+    int variance=(squares-2*mean*sum+4096*mean*mean+2048)/4096;
+    *r=(Readings){root(hits*1000000u/4096),(sum*240+522240)/1044480-120,root(400*variance),1+links};
+    return links;
+}
+unsigned receipt(uint8_t *dots,uint8_t *scratch,const uint8_t *src,int x,int y,int fr){
+    memset(dots,0,DOTS);
+    Readings r;
+    unsigned links=develop_scene(scratch,src,x,y,&r);
+    if(!links)return 0;
     /* Rotate a 4:3 image into the 384-dot roll. The last 160 lines contain
      * only the four fictional readings. Keep the whole scanned field. */
     for(int j=0;j<512;j++)for(int i=0;i<384;i++)
         dots[j*384+i]=passes(scratch[(239-i*5/8)*320+j*5/8]);
-    int mean=(sum+2048)/4096;
-    int variance=(squares-2*mean*sum+4096*mean*mean+2048)/4096;
     text(dots,13,"POCKET");text(dots,32,"DIMENSIONAL");text(dots,51,"1000");
-    metric(dots,76,fr?"ANCRAGE":"EARTH",fr?"TERRESTRE":"TETHER",root(hits*1000000u/4096),"%");
-    metric(dots,156,fr?"D@RIVE":"TEMPORAL",fr?"TEMPORELLE":"DRIFT",(sum*240+522240)/1044480-120,"S");
-    metric(dots,236,fr?"POULS":"TACHYON",fr?"TACHYONIQUE":"PULSE",root(400*variance),"HZ");
-    metric(dots,316,fr?"UBIQUIT@":"UBIQUITY",0,1+links,0);
+    metric(dots,76,fr?"ANCRAGE":"EARTH",fr?"TERRESTRE":"TETHER",r.anchor,"%");
+    metric(dots,156,fr?"D@RIVE":"TEMPORAL",fr?"TEMPORELLE":"DRIFT",r.drift,"S");
+    metric(dots,236,fr?"POULS":"TACHYON",fr?"TACHYONIQUE":"PULSE",r.pulse,"HZ");
+    metric(dots,316,fr?"UBIQUIT@":"UBIQUITY",0,r.planes,0);
     return links;
 }
