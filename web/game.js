@@ -339,7 +339,7 @@ dialog.onclose=()=>{
 };
 function thermal(canvas,type){
  gray(input,640,480);
- const links=engine.expose(ptr,2,x,y,type);
+ const links=engine.encounter(ptr,2,x,y,type);
  const ctx=canvas.getContext('2d');
  ThermalPaper.display(canvas,ThermalPaper.print(ctx,yPlane),canvas.clientWidth*(window.devicePixelRatio||1));
  yPlane.fill(0);

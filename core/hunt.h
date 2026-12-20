@@ -5,5 +5,10 @@
 unsigned scan(const uint8_t *y,int stride,int x,int row);
 /* Private printer buffer, Y8 at 320x240 or 640x480. Never show in preview. */
 unsigned expose(uint8_t *paper,int scale,int x,int row,int band);
+/* Session-local identity for overlapping views. expose() remains stateless. */
+unsigned encounter(uint8_t *paper,int scale,int x,int row,int band);
+int matched(void);
+int morphology(void);
+void forget(void);
 unsigned palette(unsigned value);
 #endif

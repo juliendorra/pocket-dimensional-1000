@@ -397,9 +397,11 @@ static void develop(uint8_t *p){
         }
     }
 }
+#include "place.h"
 static int last_form;
 int morphology(void){return last_form;}
-unsigned expose(uint8_t *p,int s,int x,int row,int band){
+static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
+    reused=0;
     last_form=0;
     if(band<1||band>3||(s!=1&&s!=2))return 0;
     int w=320*s,h=240*s;
@@ -412,6 +414,7 @@ unsigned expose(uint8_t *p,int s,int x,int row,int band){
     for(int j=-24;j<=24;j+=12)for(int i=-24;i<=24;i+=12)
         fingerprint=fingerprint*16777619u^p[(row+j*s)*w+x+i*s];
     unsigned key=mix32(fingerprint);
+    int zoom=remember?locate(p,s,&c,&key,&band,x/s,row/s):16;
     int form=forced?forced:1+(int)((key%6+variation%6)%6);
     last_form=form;
     field.state=mix32(key+variation*2593u+form*733u);
@@ -425,6 +428,7 @@ unsigned expose(uint8_t *p,int s,int x,int row,int band){
     int angle=rnd(5)-2+(rnd(2)?8:0);
     int co=sn[(angle+4)&15],si=sn[(angle+16)&15];
     int scale=(88+rnd(22)+band*3)*s,aspect=(76+rnd(34))*s;
+    scale=scale*(zoom+16)/32;aspect=aspect*(zoom+16)/32;
     int shear=vary(49),flip=rnd(2)?1:-1;
     field.ax=co*scale/100;field.ay=si*scale/(inset?127:110);
     field.bx=(-si+shear)*aspect*flip/100;field.by=co*aspect*flip/(inset?111:100);
@@ -445,6 +449,8 @@ unsigned expose(uint8_t *p,int s,int x,int row,int band){
     develop(p);
     return (unsigned)(field.links+1);
 }
+unsigned expose(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,0);}
+unsigned encounter(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,1);}
 #ifdef __wasm__
 static uint8_t frame[640*480];
 uint8_t *buffer(void){return frame;}

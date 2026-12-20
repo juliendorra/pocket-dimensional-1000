@@ -32,3 +32,5 @@ Open #60 for a split view or #60-six for a two-strip proof of the same photograp
 - Previous print reproduces the original browser treatment. All printer modes apply the selected filament exposure before printing.
 
 Run `node lab/test-thermal.cjs` to check layout, deterministic rendering, density order and 8 × 8 dot coverage on nine flat fields. This measures a single property of the simulated raster. It cannot rank all possible photos or predict the response of physical paper.
+
+**Same spot** or `#2-spot` runs the live matcher on six reframings of one image. The matcher receives pixels, never the filename or camera transform. “Match” means it reused an identity. A repeated form number alone is insufficient. New variation rerolls the group. The test starts with empty memory on every redraw.

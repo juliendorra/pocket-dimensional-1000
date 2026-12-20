@@ -61,3 +61,11 @@ The 100-image check produced all six families. The lab preserves the previous re
 ## 10 · What makes it the same being?
 
 The checkpoint before this experiment is 9f598fb. That generator is repeatable for identical bytes, aim, detection band and settings. It mixes the strongest edge coordinates and gradient with 25 brightness samples. A tiny pan or a change in exposure can therefore replace the entire creature. The next test is whether nearby views retain a distinctive body, move with the scene and vary in their finer strands. Unrelated views and repeated patterns must be checked too.
+
+### Registering repeat visits
+
+A hash of raw brightness only answered “are these bytes identical?” We kept that deterministic seed for first sightings and added a second path for repeated captures. Each of the last twelve places remembers 63 small patterns of relative brightness, the original point and the identity seed. A search over pan and scale estimates where that point went. The body keeps its growth parameters and attaches to fresh edges in the new frame. The first view remains the reference to limit drift. Moving the aim far away can start a different encounter. Closing or reloading the page loses the records. There is no GPS or photo archive.
+
+Our first 35-point matcher kept only 24 of 93 large zooms. More points helped, but relaxing the cutoff caused false returns. We added an independent check on patch brightness after subtracting the global exposure difference. On the 100 lab photos, 96 center crops had a usable edge. Of the pairs with usable edges, identical inputs repeated 96/96, a 23 × 13 pixel pan matched 94/95, a 1.17× zoom 92/95, a 0.86× zoom 92/95 and a 1.5× zoom 74/93. Each movement included an exposure change. There were zero reported returns in a sequence of 96 first visits. This is a tuning set, with synthetic movements and forced detection bands. It cannot establish performance under rotation, parallax or moving subjects.
+
+Run `python lab/test-place.py` with Pillow and the lab photos. Open `#2-spot` in the lab for six views of the backyard. The lab labels forced exposures below the shutter threshold with an asterisk. Its simulated pans extend the outer pixels and the test script uses wider source crops. The game still requires a positive scan.

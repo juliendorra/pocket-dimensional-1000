@@ -1,6 +1,6 @@
 ZIG ?= zig
-web/hunt.wasm: core/hunt.c core/hunt.h core/sound.h
-	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=palette -Wl,--export=audio_buffer -Wl,--export=synth -o $@ $<
+web/hunt.wasm: core/hunt.c core/hunt.h core/sound.h core/place.h
+	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=encounter -Wl,--export=forget -Wl,--export=matched -Wl,--export=palette -Wl,--export=audio_buffer -Wl,--export=synth -o $@ $<
 
 test:
 	$(CC) -std=c11 -Wall -Wextra -Werror -Icore core/hunt.c camera/test.c -o test-core
@@ -12,8 +12,8 @@ check-sdk:
 	$(CC) -std=c11 -Wall -Wextra -Werror -ffunction-sections -Wl,--gc-sections -Icore -I$(SDK)/src -I$(SDK)/include -I$(SDK)/boards/silvergear-3222882 -I$(SDK)/examples/printer-camera-demo camera/test_sdk.c -o test-sdk
 	./test-sdk
 
-lab/lab.wasm: core/hunt.c core/hunt.h core/sound.h
-	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -DPD_LAB -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=tune -Wl,--export=morphology -o $@ $<
+lab/lab.wasm: core/hunt.c core/hunt.h core/sound.h core/place.h
+	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -DPD_LAB -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=encounter -Wl,--export=forget -Wl,--export=matched -Wl,--export=tune -Wl,--export=morphology -o $@ $<
 
 preview: lab/lab.wasm
 	python3 lab/build.py
