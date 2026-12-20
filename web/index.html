@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Dimensional 1000 — Chasse spectrale</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="brand"><svg viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M2 14v8m6-14v20m6-25v30M20 9v18m6-24v30m6-25v20m6-14v8"/></svg>Pocket Dimensional 1000</div>
+<nav>
+<button id="language" aria-label="Switch to English">EN</button>
+<button id="sound" aria-label="Activer le son" title="Son" data-icon="mute"></button>
+</nav>
+</header>
+<main>
+<div class="device">
+<img id="shell" class="shell" src="vision.png" alt="Dos de la caméra Vision" draggable="false">
+<button id="capture" title="Déclencher (Espace)" aria-label="Déclencher"></button>
+<button id="power" aria-label="Marche ou arrêt" title="Marche ou arrêt"></button>
+<button id="plus" aria-label="Zoom avant" title="Zoom avant"></button>
+<button id="minus" aria-label="Zoom arrière" title="Zoom arrière"></button>
+<button id="back" aria-label="Recentrer" title="Recentrer"></button>
+<button id="mode" aria-label="Changer de langue" title="Changer de langue"></button>
+<button id="print" aria-label="Tirage thermique" title="Tirage thermique"></button>
+<div class="screen waiting" id="screen">
+<canvas width="640" height="480" id="view"></canvas>
+<div class="hud">
+<div class="top"><span id="state">CAMÉRA</span><span class="battery"></span></div>
+<div id="target"><i></i><i></i><i></i><i></i><span>+</span></div>
+<div class="meter"><span id="band">RÉSONANCE DIMENSIONNELLE</span><strong id="percent">00%</strong><canvas id="wave" width="640" height="64"></canvas></div>
+</div></div>
+</div>
+<p id="hint" role="status">Autorisez la caméra pour explorer les alentours.</p>
+<button id="action" data-icon="cam">Activer la caméra</button>
+</main>
+<dialog id="modal"><button id="close" aria-label="Fermer" data-icon="close"></button><section id="content"></section></dialog>
+<video autoplay muted playsinline aria-hidden="true"></video>
+<script src="game.js"></script>
+</body></html>

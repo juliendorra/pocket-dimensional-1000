@@ -1,0 +1,9 @@
+#ifndef HUNT_H
+#define HUNT_H
+#include <stdint.h>
+/* Input 320x240 Y8. Bits 0..7 strength, bits 8..9 band (0 = absent). */
+unsigned scan(const uint8_t *y,int stride,int x,int row);
+/* Private printer buffer, Y8 at 320x240 or 640x480. Never show in preview. */
+unsigned expose(uint8_t *paper,int scale,int x,int row,int band);
+unsigned palette(unsigned value);
+#endif
