@@ -106,3 +106,9 @@ Both languages and the frame after the shutter matched the web LCD exactly, 7680
 ![Landscape playback proof with French readings](camera/vision211646/proofs/playback.jpg)
 
 This is the host JPEG, made from [Beautiful Trees In A Backyard](https://commons.wikimedia.org/wiki/File:Beautiful_Trees_In_A_Backyard.jpg) by Chase Bohannon, CC0. The [emulated print buffer](camera/vision211646/proofs/receipt.png) shows the original feed orientation. The web game retains its own 640 × 480 print source and thermal simulation. A physical sensor trial and a print from the original playback menu are still outstanding.
+
+## 14 · The printer works on Jonathan’s camera
+
+Starting point for integration is a04aefe. We checked [32 upstream commits](https://github.com/jonathanperret/vision-print-cam/compare/2233f60...deb2e4a), including the standalone SDK, two-lens live preview, the panel tear fix, the Rust SDK and web emulator, and the staged printer tests. The published firmware image supplies the verified sensor tables. The [owner’s test report](https://github.com/jonathanperret/vision-print-cam/commit/c33a763) supersedes the older “emulator only” note in printer4. The owner saw a successful mirrored-buffer print. Reversing the order of dots on the head makes the text readable.
+
+The verified job is 384 × 48 dots, followed by 80 feed lines. Our earlier 384 × 672 virtual print is fourteen times as long. We will preserve the tested job length, pass budget and interlocks for a first compact receipt. The full photo remains available through the existing offline and simulation paths. We will test the combined image in software without connecting to a camera.
