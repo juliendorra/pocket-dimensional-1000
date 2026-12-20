@@ -14,6 +14,7 @@ label{flex:1;min-width:120px;font-size:14px;font-weight:bold}
 output{float:right}
 input{display:block;width:100%;margin:12px 0 0;accent-color:#c44214}
 button,select{cursor:pointer;border:1px solid #bdcbc6;border-radius:5px;color:inherit;background:#fffdf6;font:600 14px Arial;padding:9px 13px}
+button:disabled{opacity:.48;cursor:default}
 button:hover,select:hover{border-color:#d94b14}
 .selected,#save{background:#064d4b;color:white}
 #mode{margin-left:auto}
@@ -58,32 +59,70 @@ dialog::backdrop{background:#002628df}
 #title{flex:1}#info{font-size:14px;overflow-wrap:anywhere}
 @media(min-width:900px){nav{position:sticky;top:0;z-index:1}}
 @media(max-width:600px){header{padding-top:18px;padding-bottom:18px}button,select{padding:8px;font-size:13px}.sliders{gap:15px}#mode{margin-left:0}#title{min-width:100%}}
+#morphs:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;margin:12px 0}
+#morphs button{position:relative;padding:0;overflow:hidden;border:2px solid transparent;box-shadow:0 2px 6px #00251c22}
+#morphs button:hover,#morphs button.chosen{border-color:#d6541e}
+#morphs span{position:absolute;top:6px;left:6px;color:#fff;background:#003b3c;padding:4px 7px;font:700 12px monospace;border-radius:3px}
+#formRow{margin:12px 0;gap:8px}
+#formRow b{font:700 13px monospace}
+#formRow label{margin-left:auto}
+#formRow #browse,#cycle{color:white;background:#b13c11;border-color:#b13c11}
+#formRow #browse.selected{background:#053e3c;border-color:#053e3c}
+#detail .sliders{margin:14px 0 0;gap:14px}
+#detail .sliders label{font-size:13px;min-width:105px}
+#detail .sliders input{margin-top:5px}
+#detail #compare{width:min(100%,85vh)}
+#detail #compare.tall{width:min(100%,31vh)}
+#detail.zoom #compare{width:100%}
+#detail #comparison{margin-top:6px}
+#detail #info{margin:12px 0 6px;font-size:12px}
+#detail #help{font-size:13px}
+#title{font-size:15px}
+.sliders{margin-bottom:13px}
+#mode{margin-left:2px}
+#options,#groups{gap:7px}
+#options label{font-size:13px}
+#options select{padding-inline:7px}
+@media(max-width:780px){
+ #morphs:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #formRow label{margin-left:0}
+ #detail .sliders{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+ #formRow{margin:8px 0}#detail #comparison select{max-width:34%}
+ #controls{display:grid;grid-template-columns:repeat(2,1fr)}
+ #formRow b{font-size:11px}
+}
 </style>
 <header><div><small>POCKET DIMENSIONAL 1000</small><h1>Filament lab</h1></div><b id="progress">0 / 100</b></header>
 <nav>
 <div class="sliders" id="controls"></div>
 <div class="row"><div id="groups" class="row"></div>
 <button id="reset">Reset</button><button id="save">Save settings</button></div>
-<div class="row" id="options"><label>View <select id="mode"><option value="print">Dot print</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="gray">Original grayscale</option><option value="diff">Difference</option><option value="color">Source photo</option></select></label>
+<div class="row" id="options"><label>Form <select id="form"><option value="0">Auto</option></select></label><button id="cycle">New variation</button><label>View <select id="mode"><option value="print">Dot print</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="gray">Original grayscale</option><option value="diff">Difference</option><option value="color">Source photo</option></select></label>
 <label>Density <select id="density"><option value="2">High</option><option value="1" selected>Medium</option><option value="0">Low</option></select></label>
 <label>Dither <select id="dither"><option value="reference">Camera profile</option><option value="adaptive">Adaptive</option></select></label>
 <label>Frame <select id="format"><option value="wide">16:9 strip</option><option value="portrait">9:16 strip</option><option value="full">4:3 camera</option></select></label></div>
 </nav>
-<main><p class="note">Open a photo for all six prints or drag the split view to compare dithering. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
+<main><p class="note">Open a photo and select Six forms to compare silhouettes. Background brightens the scene. Intensity controls the filaments. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
 <p class="note" style="margin-top:32px">100 contributor photographs from Wikimedia Commons. Open a frame for the author, source and license. The selected crop and print simulation run locally. Adapted images retain their individual licenses.</p></main>
 <dialog id="detail"><nav><div class="row"><b id="title"></b><button id="proofBtn">Six prints</button><button id="zoom">Enlarge</button><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></nav>
+<div id="formRow" class="row"><button id="browse">Six forms</button><button id="another">New variation</button><button id="undo">Undo</button><b id="variant"></b><label>Form <select id="pick"></select></label><select id="render" aria-label="Form preview"><option value="develop">Filaments</option><option value="print">Dot print</option><option value="continuous">Grayscale print</option><option value="adaptive">Adaptive</option></select></div>
+<div id="morphs" hidden></div>
 <div id="proof" hidden></div><div id="single">
-<div id="comparison">Left <select id="baseline" aria-label="Left image"><option value="previous">Previous print</option><option value="gray">Original grayscale</option><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option></select> · Right <select id="right" aria-label="Right image"><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="diff">Difference</option></select></div>
+<div id="comparison">Left <select id="baseline" aria-label="Left image"><option value="old">Earlier form</option><option value="previous">Previous print</option><option value="gray">Original grayscale</option><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option></select> · Right <select id="right" aria-label="Right image"><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="diff">Difference</option></select></div>
 <div id="compare"><canvas id="before"></canvas><canvas id="after"></canvas><div id="split"></div></div>
 <input type="range" min="0" max="100" value="50" id="wipe" aria-label="Comparison split">
-</div><p id="info"></p><div class="row"><button id="aim">Auto aim</button><span id="help">Click the image to move the scan point.</span></div></dialog>
+</div><div class="sliders" id="adjust"></div><p id="info"></p><div class="row"><button id="aim">Auto aim</button><span id="help">Click the image to move the scan point.</span></div></dialog>
 <script>
 /*THERMAL*/
 const photos=/*PHOTOS*/;
 const $=id=>document.getElementById(id);
 const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),c=>c.charCodeAt(0)))).exports;
 const ptr=wasm.buffer(), yPlane=new Uint8Array(wasm.memory.buffer,ptr,640*480);
-const controls=['Curvature','Displacement','Strands','Intensity'],params=()=>controls.map(n=>+$(n).value);
+const previous=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('PRIOR64'),c=>c.charCodeAt(0)))).exports;
+const oldPtr=previous.buffer(),oldPlane=new Uint8Array(previous.memory.buffer,oldPtr,640*480);
+for(let f=1;f<=6;f++)$('form').add(new Option(String(f).padStart(2,'0'),f));
+$('pick').innerHTML=$('form').innerHTML;
+const controls=['Curvature','Displacement','Strands','Intensity','Background'],params=()=>controls.map(n=>+$(n).value);
 let active='All',selected=0,version=0,delay;
 const subset=()=>photos.filter(p=>active==='All'||active===p.group);
 function canvas(w=640,h=480){
@@ -136,15 +175,19 @@ async function load(p){
  }
  p.frame=frame();p.aim=p.aims?.[p.frame]||p.auto;
 }
-function expose(p){
+function expose(p,form=+(p.form??$('form').value),record=true){
  const [x,y]=p.aim;
  yPlane.set(p.small);
  const code=wasm.scan(ptr,320,x,y),level=code>>8;
  yPlane.set(p.gray);
- wasm.tune(...params());
- p.links=wasm.expose(ptr,2,x,y,level||1);
+ wasm.tune(...params(),form,p.variation||0,frame()!=='full');
+ const links=wasm.expose(ptr,2,x,y,level||1);
+ if(!record)return;
+ p.morph=wasm.morphology();
+ p.links=links;
+ p.band=level||1;
  p.reading=(level?(code&255)+'%':'—')+' · '+p.links+' links';
- p.tag.textContent=p.reading;
+ p.tag.textContent='F'+p.morph+' · '+p.reading;
 }
 function paint(p,target,method,density,thumbnail=false){
  const portrait=frame()==='portrait',full=frame()==='full';
@@ -178,9 +221,10 @@ function paint(p,target,method,density,thumbnail=false){
  }
 
   }
+  const lift=+$('Background').value;
   for(let i=0;i<640*480;i++){
    const j=i*4;
-   const v=method==='gray'?p.gray[i]:method==='diff'?Math.min(255,Math.abs(yPlane[i]-p.gray[i])*3):method==='previous'?image.data[j+3]?20:248:yPlane[i];
+   const v=method==='gray'?p.gray[i]:method==='diff'?Math.min(255,Math.abs(yPlane[i]-p.gray[i]-Math.floor((255-p.gray[i])*lift/100))*3):method==='previous'?image.data[j+3]?20:248:yPlane[i];
    image.data[j]=image.data[j+1]=image.data[j+2]=v;image.data[j+3]=255;
   }
   work.putImageData(image,0,0);
@@ -213,11 +257,28 @@ function schedule(){
   }
  },80);
 }
+const initial=name=>name==='Background'?30:100;
+let deferred=false,timer;
+function setParam(name,value){
+ for(const id of [name,'edit'+name]){
+  $(id).value=value;
+  $(id).previousElementSibling.textContent=value+'%';
+ }
+}
 for(const name of controls){
- const label=document.createElement('label');
- label.innerHTML=name+'<output>100%</output><input type="range" id="'+name+'" min="0" max="200" value="100" step="5">';
- $('controls').append(label);
- $(name).oninput=()=>{label.querySelector('output').textContent=$(name).value+'%';schedule()};
+ for(const detail of [false,true]){
+  const label=document.createElement('label'),id=(detail?'edit':'')+name;
+  label.innerHTML=name+'<output></output><input type="range" id="'+id+'" min="0" max="'+(name==='Background'?65:200)+'" step="5">';
+  $(detail?'adjust':'controls').append(label);
+  $(id).oninput=()=>{
+   setParam(name,+$(id).value);
+   if(!detail){schedule();return}
+   deferred=true;
+   clearTimeout(timer);
+   timer=setTimeout(()=>{if($('detail').open)redraw()},70);
+  };
+ }
+ setParam(name,initial(name));
 }
 for(const group of ['All',...new Set(photos.map(p=>p.group))]){
  const b=document.createElement('button');b.textContent=group;
@@ -233,7 +294,7 @@ photos.forEach((p,i)=>{
  p.canvas=p.el.querySelector('canvas');p.tag=p.el.querySelector('b');
  const btn=p.el.querySelector('button');btn.ariaLabel=p.label;btn.onclick=()=>openDetail(i)
 });
-let six=false;
+let six=false,atlas=false;
 async function openDetail(i){
  selected=i;
  const p=photos[i];
@@ -242,23 +303,50 @@ async function openDetail(i){
  if(!$('detail').open){
   $('detail').showModal();
   $('right').value=['color','gray'].includes(mode())?'develop':mode();
-  $('baseline').value=mode()==='adaptive'?'print':mode()==='print'?'adaptive':'gray';
+  $('baseline').value='old';
+  $('render').value=atlas||['color','gray','diff'].includes(mode())?'develop':mode();
+  $('wipe').value=0;$('wipe').oninput();
  }
  redraw();
  $('detail').scrollTop=0;
 }
 function redraw(){
  const p=photos[selected],density=+$('density').value;
+ if(!p?.aim)return;
  p.aims??={};
  if(p.aim!==p.auto)p.aims[p.frame]=p.aim;else delete p.aims[p.frame];
  expose(p);
  paint(p,p.canvas,mode(),density,true);
- $('single').hidden=six;$('proof').hidden=!six;
+ $('single').hidden=six||atlas;$('proof').hidden=!six;
+ $('morphs').hidden=!atlas;$('browse').classList.toggle('selected',atlas);
+ $('browse').textContent=atlas?'Single form':'Six forms';
+ $('render').hidden=!atlas;$('pick').parentElement.hidden=atlas;
+ $('pick').value=p.form??$('form').value;
+ $('variant').textContent='F'+p.morph+' / V'+(p.variation||0);
+ $('undo').disabled=!p.variation;
+ $('zoom').disabled=atlas;$('aim').hidden=atlas;
+ $('morphs').replaceChildren();
  $('compare').classList.toggle('tall',frame()==='portrait');
  $('proof').classList.toggle('tall',frame()==='portrait');
  $('proofBtn').textContent=six?'Split view':'Six prints';
  $('help').textContent=six?'Select a strip to enlarge it.':'Click the image to move the scan point.';
- if(six){
+ if(atlas){
+  $('help').textContent='Select a form to inspect it. Changes to the sliders also apply to the grid.';
+  for(let f=1;f<=6;f++){
+   const btn=document.createElement('button');
+   btn.classList.toggle('chosen',f===p.morph);
+   btn.innerHTML='<canvas></canvas><span>0'+f+'</span>';
+   btn.setAttribute('aria-label','Inspect form '+f);
+   btn.onclick=()=>{
+    p.form=f;atlas=false;
+    $('right').value=$('render').value;
+    $('wipe').value=0;$('wipe').oninput();redraw()
+   };
+   $('morphs').append(btn);
+   expose(p,f,false);
+   paint(p,btn.firstElementChild,$('render').value,density);
+  }
+ }else if(six){
   $('proof').innerHTML='<h3>GRAYSCALE</h3><div class="proofrow"></div><div class="captions"><span>HIGH</span><span>MEDIUM</span><span>LOW</span></div><div class="proofrow"></div><h3>DOT PRINT · '+(adaptive()?'ADAPTIVE':'CAMERA PROFILE')+'</h3>';
   $('proof').querySelectorAll('.proofrow').forEach((row,i)=>{
    for(const heat of [2,1,0]){
@@ -269,8 +357,14 @@ function redraw(){
   });
  }else{
   const right=$('right').value;
-  paint(p,$('before'),$('baseline').value,density);
   paint(p,$('after'),right,density);
+  if($('baseline').value==='old'){
+   oldPlane.set(p.gray);
+   previous.tune(100,100,100,100);
+   previous.expose(oldPtr,2,...p.aim,p.band);
+   yPlane.set(oldPlane);
+   paint(p,$('before'),right,density);
+  }else paint(p,$('before'),$('baseline').value,density);
  }
  $('title').textContent=p.label+' · '+p.reading;
  const link=(text,url)=>{const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener';return a};
@@ -288,26 +382,40 @@ $('compare').onclick=e=>{
  redraw()
 };
 $('aim').onclick=()=>{photos[selected].aim=photos[selected].auto;redraw()};
-$('wipe').oninput=()=>{$('split').style.left=$('wipe').value+'%';$('after').style.clipPath='inset(0 0 0 '+$('wipe').value+'%)'};
+$('wipe').oninput=()=>{$('split').hidden=+$('wipe').value===0||+$('wipe').value===100;$('split').style.left=$('wipe').value+'%';$('after').style.clipPath='inset(0 0 0 '+$('wipe').value+'%)'};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('close').onclick=()=>$('detail').close();
-$('detail').onclose=()=>{$('proof').replaceChildren();$('detail').classList.remove('zoom');$('zoom').textContent='Enlarge'};
+$('detail').onclose=()=>{clearTimeout(timer);if(deferred){schedule();deferred=false}atlas=six=false;$('morphs').replaceChildren();$('proof').replaceChildren();$('detail').classList.remove('zoom');$('zoom').textContent='Enlarge'};
 for(const name of ['mode','density','dither','format'])$(name).onchange=schedule;
-$('baseline').onchange=$('right').onchange=redraw;
-$('proofBtn').onclick=()=>{six=!six;redraw()};
+$('right').onchange=redraw;
+$('baseline').onchange=()=>{if(!$('split').offsetWidth){$('wipe').value=50;$('wipe').oninput()}redraw()};
+$('proofBtn').onclick=()=>{atlas=false;six=!six;redraw()};
+$('browse').onclick=()=>{six=false;atlas=!atlas;redraw()};
+$('render').onchange=redraw;
+$('form').onchange=()=>{for(const p of photos)delete p.form;schedule()};
+$('pick').onchange=()=>{photos[selected].form=+$('pick').value;redraw()};
+$('another').onclick=()=>{const p=photos[selected];p.variation=(p.variation||0)+1;redraw()};
+$('undo').onclick=()=>{const p=photos[selected];p.variation=Math.max(0,p.variation-1);redraw()};
+$('cycle').onclick=()=>{for(const p of subset())p.variation=(p.variation||0)+1;schedule()};
 $('zoom').onclick=()=>{$('zoom').textContent=$('detail').classList.toggle('zoom')?'Fit':'Enlarge';redraw()};
 $('proof').onclick=()=>$('zoom').click();
-$('reset').onclick=()=>{for(const n of controls){$(n).value=100;$(n).oninput()}for(const p of photos){p.aim=p.auto;p.aims={}}};
+$('reset').onclick=()=>{for(const n of controls)setParam(n,initial(n));
+ $('form').value=0;
+ for(const p of photos){p.aim=p.auto;p.aims={};delete p.form;delete p.variation}
+ schedule()};
 $('save').onclick=()=>{
- const preset={parameters:Object.fromEntries(controls.map(n=>[n,+$(n).value])),mode:mode(),frame:frame(),density:+$('density').value,aims:photos.filter(p=>p.frame===frame()&&p.aim&&p.aim!==p.auto).map(p=>[p.id,...p.aim])};
+ const preset={form:+$('form').value,overrides:photos.filter(p=>p.form!=null||p.variation).map(p=>({id:p.id,form:p.form,variation:p.variation||0})),parameters:Object.fromEntries(controls.map(n=>[n,+$(n).value])),mode:mode(),frame:frame(),density:+$('density').value,aims:photos.filter(p=>p.frame===frame()&&p.aim&&p.aim!==p.auto).map(p=>[p.id,...p.aim])};
  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(preset,null,2));a.download='pd1000-settings.json';a.click()
 };
 // A shared link may select a proof without including any user photo.
 function fromHash(){
- const m=location.hash.match(/^#(\d{1,3})(-six)?$/);
+ const m=location.hash.match(/^#(\d{1,3})(-six|-forms|-compare)?$/);
  if(!m||+m[1]<1||+m[1]>photos.length)return;
  if(active!=='All')$('groups').firstElementChild.click();
- six=!!m[2];
- openDetail(+m[1]-1);
+ six=m[2]==='-six';atlas=m[2]==='-forms';
+ openDetail(+m[1]-1).then(()=>{
+  if(atlas&&$('render').value!=='develop'){$('render').value='develop';redraw()}
+  if(m[2]==='-compare'){$('baseline').value='old';$('wipe').value=50;$('wipe').oninput();redraw()}
+ });
 }
 window.addEventListener('hashchange',fromHash);
 schedule();

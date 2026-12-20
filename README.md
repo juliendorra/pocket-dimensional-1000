@@ -17,7 +17,11 @@ Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du H
 
 Il faut sept blocs actifs et un score de 32 ou plus. Les seuils internes 32, 55 et 82 séparent trois plages de texture. Ils devront être étalonnés avec le bruit et l’accentuation du vrai capteur.
 
-Le rendu recherche des points de fort gradient autour du viseur et les relie par des courbes guidées par les gradients. Il déplace les pixels d’origine le long de chaque courbe et module leur luminosité en faisceaux de filaments. Le voile bleu reste dans le viseur. La déformation agit sur le plan de luminance de la copie destinée au papier. Le navigateur simule une tête de 384 points. Il tourne la photo, applique une diffusion serpentine à trois lignes de type Jarvis–Judice–Ninke, puis simule le recouvrement des points et la texture du papier. Le reçu conserve le cadre 4:3 complet. Le profil de référence s’inspire du SDK Silvergear, avec une légère accentuation des contours et des paramètres optiques estimés à partir de tirages photographiés. Les niveaux de densité ne règlent pas la puissance du matériel. Le modèle utilisé par cette carte reste à confirmer.
+Sur le tirage seulement, les gradients autour du réticule et 25 échantillons de la scène déterminent une famille parmi six et ses variations. Le moteur cherche des points d’ancrage sur les contours avant de modifier la photo. Il génère des faisceaux de courbes de Bézier, réfracte les pixels proches de chaque brin et renforce le contraste entre son cœur lumineux et son bord sombre. Les tons du fond sont rapprochés de 30 % du blanc du papier. Les mesures et le viseur utilisent toujours l’image avant déformation.
+
+Le calcul en C utilise des entiers et traite la photo par bandes de huit lignes. Les deux masques et les courbes demandent environ 16 Kio statiques supplémentaires, avec une seule exposition à la fois. Vérifier la mémoire et le temps de calcul sur la carte avant tout déploiement.
+
+Le navigateur simule une tête de 384 points. Il tourne la photo, applique une diffusion serpentine à trois lignes de type Jarvis–Judice–Ninke, puis simule le recouvrement des points et la texture du papier. Le reçu conserve le cadre 4:3 complet. Le profil de référence s’inspire du SDK Silvergear, avec une légère accentuation des contours et des paramètres optiques estimés à partir de tirages photographiés. Les niveaux de densité ne règlent pas la puissance du matériel. Le modèle utilisé par cette carte reste à confirmer.
 
 Le ticket interprète les mesures sous la forme de quatre propriétés fictives. Elles sont reproductibles pour une même image et un même cadrage.
 
@@ -26,7 +30,7 @@ Le ticket interprète les mesures sous la forme de quatre propriétés fictives.
 | Ancrage terrestre | 100 × √(pixels de contour / 4 096) | Force du lien avec notre monde, en pourcentage |
 | Dérive temporelle | 24 × (μ / 255 − 0,5) | Décalage de −12 à +12 secondes, du passé au futur |
 | Pouls tachyonique | 2 × σ | Fréquence fictive de 0 à 255 Hz |
-| Ubiquité | 1 + nombre de faisceaux | Nombre de plans occupés simultanément |
+| Ubiquité | 1 + nombre de points d’ancrage détectés | Nombre de plans occupés simultanément |
 
 μ et σ correspondent à la moyenne et à l’écart type des niveaux de gris avant déformation. Le port embarqué arrondit les valeurs pour sa police restreinte et confie la rotation et le rendu thermique au SDK.
 

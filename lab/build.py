@@ -17,5 +17,5 @@ for m in rows:
         file.write_bytes(data)
     m['data']='data:image/jpeg;base64,'+enc(file)
 thermal=(root.parent/'web/thermal.js').read_text()
-page=(root/'lab.html').read_text().replace('/*THERMAL*/',thermal).replace('WASM64',enc(root/'lab.wasm')).replace('/*PHOTOS*/',json.dumps(rows,ensure_ascii=False).replace('</','<\\/'))
+page=(root/'lab.html').read_text().replace('/*THERMAL*/',thermal).replace('PRIOR64',enc(root/'previous.wasm')).replace('WASM64',enc(root/'lab.wasm')).replace('/*PHOTOS*/',json.dumps(rows,ensure_ascii=False).replace('</','<\\/'))
 (root/'preview.html').write_text(page)

@@ -13,7 +13,7 @@ check-sdk:
 	./test-sdk
 
 lab/lab.wasm: core/hunt.c core/hunt.h core/sound.h
-	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -DPD_LAB -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=tune -o $@ $<
+	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -DPD_LAB -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=tune -Wl,--export=morphology -o $@ $<
 
 preview: lab/lab.wasm
 	python3 lab/build.py

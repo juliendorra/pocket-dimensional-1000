@@ -45,122 +45,405 @@ static Edge anchor(const uint8_t *p,int w,int h,int x,int y,int radius){
     return best;
 }
 
-/* The comparison lab can change these four multipliers live. The camera
- * build folds them away at compile time. 100 is the production baseline. */
+/* All geometry is determined before development, from unmodified gradients.
+ * The lab can lock a morphology or vary a single exposure reproducibly. */
 #ifdef PD_LAB
-static int bend=100,warp=100,strands=100,brightness=100;
-void tune(int a,int b,int c,int d){
+static int bend=100,warp=100,strands=100,brightness=100,lift=30,forced;
+static unsigned variation;
+static int inset;
+void tune(int a,int b,int c,int d,int e,int f,unsigned v,int strip){
     bend=clamp(a,0,200);warp=clamp(b,0,200);
     strands=clamp(c,0,200);brightness=clamp(d,0,200);
+    lift=clamp(e,0,65);forced=clamp(f,0,6);variation=v;inset=strip?30:0;
 }
 #else
-enum { bend=100,warp=100,strands=100,brightness=100 };
+enum {bend=100,warp=100,strands=100,brightness=100,lift=30,forced=0,variation=0,inset=0};
 #endif
+typedef struct {int x,y;} Pt;
+typedef struct {Pt a,b,c,d;int width,opacity;} Arc;
+typedef struct {
+    const uint8_t *src;
+    int w,h,s,ax,ay,bx,by,band,n,links,phase,flow;
+    unsigned state;
+    Pt origin;
+    Arc arc[144];
+} Field;
+/* A single printer job at a time. Avoid a frame-sized second buffer. */
+static Field field;
+static unsigned mix32(unsigned n){
+    n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;return n^(n>>16);
+}
+static int rnd(int n){
+    field.state=field.state*1664525u+1013904223u;
+    return (int)((field.state>>8)%(unsigned)n);
+}
+static int vary(int n){return rnd(2*n+1)-n;}
+static Pt plus(Pt a,Pt b){return (Pt){a.x+b.x,a.y+b.y};}
+static Pt lerp(Pt a,Pt b,int t){
+    return (Pt){a.x+(b.x-a.x)*t/256,a.y+(b.y-a.y)*t/256};
+}
+static Pt cubic(Arc a,int t){
+    Pt q=lerp(a.b,a.c,t);
+    return lerp(lerp(lerp(a.a,a.b,t),q,t),lerp(q,lerp(a.c,a.d,t),t),t);
+}
+/* 1/16-pixel screen coordinates. Rotate and shear a local growth frame. */
+static Pt delta(int x,int y){
+    return (Pt){(x*field.ax+y*field.bx)/16,(x*field.ay+y*field.by)/16};
+}
+static Pt local(int x,int y){return plus(field.origin,delta(x,y));}
+static Pt pin(int x,int y,int r){
+    Pt q=local(x,y);
+    int s=field.s;
+    int cx=clamp(q.x/16,9*s,field.w-9*s);
+    int pad=(inset+6)*s,height=field.h-2*pad;
+    int cy=clamp(q.y/16,pad+6*s,field.h-pad-6*s);
+    const uint8_t *start=field.src+pad*field.w;
+    Edge e=anchor(start,field.w,height,cx,cy-pad,r*s);
+    if(!e.strength)e=anchor(start,field.w,height,cx,cy-pad,r*2*s);
+    if(e.strength){
+        field.links++;
+        return (Pt){16*e.x,16*(e.y+pad)};
+    }
+    return (Pt){cx*16,cy*16};
+}
+static void thread(Pt a,Pt b,Pt c,Pt d,int width,int opacity){
+    if(field.n>=144||!strands)return;
+    b=lerp(lerp(a,d,85),b,bend*256/100);
+    c=lerp(lerp(a,d,171),c,bend*256/100);
+    field.arc[field.n++]=(Arc){a,b,c,d,(width+1)*field.s,opacity};
+}
+/* A bundle opens around a shared spine. Strand endpoints converge on
+ * the same image edges. Separate control offsets allow crossings. */
+static void ribbon(Pt a,Pt b,Pt c,Pt d,int count,int fan,int twist){
+    int n=clamp((count*strands+50)/100,1,25);
+    int dx=d.x-a.x,dy=d.y-a.y;
+    int norm=magnitude(dx)+magnitude(dy)+1;
+    Pt v={-dy*field.s*16/norm,dx*field.s*16/norm};
+    for(int k=0;k<n;k++){
+        int r=(k%2?1:-1)*((k+1)/2);
+        int off=r*fan*2/n;
+        int other=off*twist/100;
+        Pt m={b.x+v.x*off,b.y+v.y*off};
+        Pt l={c.x+v.x*other,c.y+v.y*other};
+        if(k){m=plus(m,delta(vary(3),vary(3)));l=plus(l,delta(vary(4),vary(4)));}
+        thread(a,m,l,d,k?8+rnd(10):27,k?155+rnd(96):255);
+    }
+}
+static int many(int n){return clamp((n*strands+50)/100,1,32);}
 
-/* Bend scanlines perpendicular to the dominant axis of each bridge.
- * One scratch line keeps the image deformation independent of write order.
- * All curve and strand coordinates below use 8 fractional bits. */
-static int bridge(uint8_t *p,int w,int h,Edge a,Edge b,int s,int winding,int spread){
-    int vertical=magnitude(a.y-b.y)>magnitude(a.x-b.x);
-    int dx=vertical?b.y-a.y:b.x-a.x;
-    int dy=vertical?b.x-a.x:b.y-a.y;
-    int n=magnitude(dx);
-    if(!a.strength||!b.strength||n<18*s)return 0;
-    int stride=vertical?1:w,limit=vertical?w:h;
-    int start=vertical?a.x:a.y;
-    int bendA=(vertical?a.gy:a.gx)*n*55/a.strength;
-    int bendB=(vertical?b.gy:b.gx)*n*55/b.strength;
-    int bow=winding*n*(28+(a.strength+b.strength)%29);
-    int twist=((a.strength^b.strength)%51+44)*n;
-    uint8_t line[640];
-    for(int k=1;k<n;k++){
-        int t=256*k/n,u=256-t,env=4*t*u/256;
-        int phase=(t-128)*2;
-        int curve=bow+(bendA*u-bendB*t)/256 + twist*phase/256;
-        curve=curve*bend/100;
-        int center=start*256+dy*256*k/n+curve*env/256;
-        int radius=s*spread*env/256+2*s;
-        int pos=(vertical?a.y:a.x)+(dx>0?k:-k);
-        uint8_t *base=p+pos*(vertical?w:1);
-        int lo=clamp(center/256-radius,0,limit-1);
-        int hi=clamp(center/256+radius,0,limit-1);
-        if(hi<=lo)continue;
-        /* Lensing of real grain, leaves and lines around the fold. */
-        for(int v=lo;v<=hi;v++)line[v]=base[v*stride];
-        for(int v=lo;v<=hi;v++){
-            int d=v*256-center;
-            int falloff=clamp(256-magnitude(d)/radius,0,256);
-            int shift=(d*falloff/135+winding*s*640)*falloff/256;
-            shift=shift*warp/100;
-            int at=clamp(v*256-shift*env/256,lo*256,hi*256);
-            int f=at%256,j=at/256;
-            int value=(line[j]*(256-f)+line[j<hi?j+1:j]*f)/256;
-            base[v*stride]=(uint8_t)value;
+/* Comb of sweeping streamers emerging from a translucent, ribbed bell. */
+static void mantle(void){
+    int r=39+rnd(21),top=64+rnd(32),drift=vary(42);
+    Pt left=pin(-r,-13,15),right=pin(r,-13,15);
+    Arc rim={left,local(-r/2,-27),local(r/2,4),right,0,0};
+    ribbon(left,rim.b,rim.c,right,5,12,65);
+    ribbon(left,local(-r-3,-top),local(r-5,-top-16),right,6,15,100);
+    int n=many(12);
+    for(int i=1;i<=n;i++){
+        int t=i*256/(n+1),x=(t-128)*r/128;
+        Pt start=cubic(rim,t);
+        thread(start,local(x*5/4,-56),local(x*2/3,-top),local(0,-top*3/4),8,165);
+    }
+    n=4+field.band+rnd(3);
+    for(int i=0;i<n;i++){
+        int t=24+208*i/(n-1),x=(t-128)*r/128;
+        Pt end=pin(x*2+drift,46+rnd(44),14);
+        ribbon(cubic(rim,t),local(x*2+drift+vary(15),19),
+            local(x/2-drift+vary(20),48+rnd(22)),end,i%2?2:4,9+rnd(12),-65);
+    }
+}
+/* Asymmetrically folded paired sails, with a second smaller pair. */
+static void sails(void){
+    Pt root=field.origin,base=pin(0,20,10);
+    int sweep=33+rnd(33);
+    for(int sign=-1;sign<=1;sign+=2){
+        int l=78+rnd(25),up=sweep+vary(15);
+        Pt tip=pin(sign*l,-up,17);
+        Pt m=local(sign*(l+12),15),k=local(sign*(l/2),-up-28);
+        ribbon(root,local(sign*17,-up+6),k,tip,6,21,74);
+        ribbon(tip,m,local(sign*25,33),base,6,20,47);
+        int n=many(7);
+        for(int i=1;i<=n;i++){
+            int t=i*256/(n+1);
+            thread(root,lerp(k,local(sign*33,44),t),
+                lerp(tip,m,t),tip,8,172);
         }
-        /* Split the folded texture into asymmetrical caustics. Taper at
-         * both ends. Silvery ridges have a narrow dark refraction fringe. */
-        int ribs=(spread>15?13:7)*strands/100;
-        for(int r=ribs-1;r>=0;r--){
-            int seed=(a.strength+17*b.strength+167*r*r+73*r)%1531;
-            int side=(r&1)?-1:1;
-            int width=s*(r==0?187:54+seed%78);
-            int sway=(seed%217-108)*phase/128+(seed%113-56)*env/128;
-            int offset=side*s*(r*(spread*13+2*sway)+seed%820)*env/256;
-            int ridge=center+offset;
-            int intensity=(r?65+seed%130:225)*clamp(env*2,0,256)/256;
-            intensity=clamp(intensity*brightness/100,0,255);
-            int mid=ridge/256;
-            int ref=clamp(mid,lo,hi);
-            int shade=line[ref];
-            int polarity=clamp(255-(shade-149)*4,0,255);
-            for(int v=mid-4*s;v<=mid+4*s;v++){
-                if(v<lo||v>hi)continue;
-                int d=magnitude(v*256-ridge)*256/width;
-                int light=clamp(350-d,0,255);
-                int dark=clamp(72-magnitude(d-385)/4,0,72);
-                int ink=light>dark?polarity:255-polarity;
-                int alpha=(light>dark?light:dark)*intensity/256;
-                uint8_t *q=base+v*stride;
-                *q=(uint8_t)((*q*(256-alpha)+ink*alpha)/256);
+        Pt tail=pin(sign*(48+rnd(44)),42+rnd(41),16);
+        ribbon(root,local(sign*81,4),local(sign*28,58),tail,6,23,-81);
+    }
+    ribbon(pin(vary(9),-39,12),local(-8,-5),local(12,21),base,5,9,36);
+}
+/* A twisting spine with membranous, periodically crossing ribs. */
+static void coil(void){
+    int amp=60+rnd(61),flip=rnd(2)?-1:1;
+    Pt a=pin(-108,vary(31),20),d=pin(110,vary(26),21);
+    Pt b=local(-36,-amp*flip),c=local(32,amp*flip);
+    ribbon(a,b,c,d,8,23,-115);
+    int n=many(22),span=26+rnd(29),len=48+rnd(39);
+    Arc spine={a,b,c,d,0,0};
+    for(int i=0;i<n;i++){
+        int t=i*(256-len)/n;
+        Pt l=cubic(spine,t),r=cubic(spine,t+len),mid=cubic(spine,t+len/2);
+        int dy=(i*2-n)*span*2/n;
+        thread(l,plus(mid,delta(-10,dy)),plus(mid,delta(12,dy)),r,11,214);
+        thread(l,plus(mid,delta(7,-dy)),plus(mid,delta(15,-dy)),r,7,176);
+    }
+    for(int k=-1;k<=1;k+=2)
+        ribbon(cubic(spine,130),local(34*k,-25*k),local(k*68,80*k),
+            pin(k*80,k*50,18),4,13,85);
+}
+/* Dendritic growth. Branch tangents inherit the trunk's direction. */
+static void dendrite(void){
+    Pt start=pin(-78,49,20),tip=pin(66,-54,19);
+    Arc trunk={start,local(-36,70),local(-27,-58),tip,0,0};
+    ribbon(trunk.a,trunk.b,trunk.c,trunk.d,8,18,-57);
+    int n=6+field.band+rnd(3);
+    for(int i=0;i<n;i++){
+        int t=27+i*180/n,sign=i%2?-1:1;
+        Pt root=cubic(trunk,t);
+        int ex=(t-128)*97/128+sign*37+vary(17),ey=sign*(41+rnd(36))-(t-128)/4;
+        Pt end=pin(ex,ey,17);
+        Pt fork=plus(root,delta(sign*12,sign*(23+rnd(20))));
+        Arc arm={root,plus(root,delta(23,-9)),fork,end,0,0};
+        ribbon(root,arm.b,fork,end,4,10,120);
+        int leaves=many(3+field.band);
+        for(int j=0;j<leaves;j++){
+            int k=73+135*j/leaves;
+            Pt a=cubic(arm,k);
+            Pt b=plus(a,delta((j%2?20:-20)+vary(9),sign*8));
+            Pt d=plus(a,delta((j%2?27:-31)+vary(13),sign*(13+rnd(24))));
+            thread(a,b,plus(d,delta(-16,-sign*18)),d,10,217);
+            thread(a,b,plus(d,delta(8,-sign*7)),d,6,165);
+        }
+    }
+}
+/* Quarter turns of a contracting spiral, with a free streaming tail. */
+static void vortex(void){
+    int r=54+rnd(23),fall=74+rnd(14);
+    Pt a=pin(-106,-46,17),d=pin(0,-r,15);
+    ribbon(a,local(-79,73),local(-102,-r-25),d,9,35,62);
+    const int vx[]={0,1,0,-1},vy[]={-1,0,1,0};
+    for(int i=0;i<10;i++){
+        int j=i%4,k=(i+1)%4,next=r*fall/100;
+        Pt b=plus(d,delta(vx[k]*r*59/100,vy[k]*r*59/100));
+        Pt e=local(vx[k]*next,vy[k]*next);
+        Pt c=plus(e,delta(vx[j]*r*53/100,vy[j]*r*53/100));
+        ribbon(d,b,c,e,i<5?5:3,r/5,90);
+        int n=many(i<4?5:2);
+        Arc arc={d,b,c,e,0,0};
+        for(int l=0;l<n;l++){
+            Pt g=cubic(arc,256*l/n);
+            Pt h=lerp(g,field.origin,100);
+            thread(g,lerp(g,h,112),plus(h,delta(-vx[k]*9,-vy[k]*9)),h,7,172);
+        }
+        d=e;r=next;
+    }
+    for(int i=0;i<3;i++)
+        ribbon(d,local(59,42+i*16),local(26,-50+i*29),
+            pin(80+rnd(25),vary(64),15),4,14,-72);
+}
+/* A folded fan, swept by a common current between two edge clusters. */
+static void plume(void){
+    Pt base=pin(-100,48,16),tip=pin(92,-41,18);
+    int bow=57+rnd(47);
+    Arc spine={base,local(-47,51),local(-45,-bow),tip,0,0};
+    ribbon(base,spine.b,spine.c,tip,7,16,131);
+    int n=many(24);
+    Pt end=pin(95,40,22);
+    for(int i=0;i<n;i++){
+        int t=i*242/n;
+        Pt a=cubic(spine,t);
+        Pt d=lerp(end,tip,t);
+        Pt b=plus(a,delta(18+vary(5),35+t/8));
+        Pt c=plus(d,delta(-53,65-t/3));
+        thread(a,b,c,d,8+rnd(8),170+rnd(80));
+    }
+    for(int i=0;i<4;i++){
+        Pt a=cubic(spine,20+i*30);
+        ribbon(a,plus(a,delta(-24,-30)),local(-86+i*24,-84),
+            pin(-55+i*32,-60,14),3,14,70);
+    }
+}
+
+/* Rasterize in short strips. Keep the peaks of overlapping fibres so that
+ * repeated samples never turn a fine luminous thread into a solid blob. */
+enum {ROWS=8};
+static uint8_t shadow[ROWS*640],glint[ROWS*640];
+static void segment(Pt a,Pt b,int radius,int alpha,int y0){
+    int dx=b.x-a.x,dy=b.y-a.y;
+    int nx=magnitude(dx),ny=magnitude(dy),w=field.w;
+    int n=(nx+ny+11)/12,reach=radius+22;
+    if(n==0)n=1;
+    for(int k=0;k<n;k++){
+        int x=a.x+dx*k/n,y=a.y+dy*k/n-y0*16;
+        int left=clamp((x-reach)/16,0,w-1),right=clamp((x+reach)/16,0,w-1);
+        int top=clamp((y-reach)/16,0,ROWS-1),bottom=clamp((y+reach)/16,0,ROWS-1);
+        for(int j=top;j<=bottom;j++){
+            int v=magnitude(j*16-y);
+            for(int i=left;i<=right;i++){
+                int u=magnitude(i*16-x);
+                int distance=u>v?u+3*v/8:v+3*u/8;
+                if(distance>=reach)continue;
+                int at=j*w+i;
+                int dark=clamp(128+(radius-distance)*13,0,255)*alpha/255;
+                int spec=clamp((radius*9/20-distance+7)*22,0,255)*clamp(radius-12,0,13)/13;
+                if(dark>shadow[at])shadow[at]=(uint8_t)dark;
+                if(spec>glint[at])glint[at]=(uint8_t)spec;
             }
         }
     }
-    return 1;
 }
-
+/* Shared, smooth pressure waves across the body. Ends stay pinned.
+ * This integer parabola approximates a sine, with a period of 256. */
+static int wave(int t){
+    int u=(int)((unsigned)t&127u);
+    int v=u*(128-u)/16;
+    return ((unsigned)t&128u)?-v:v;
+}
+static Pt drift(Pt pt,int env,int weight){
+    int x=pt.x/(field.s*16),y=pt.y/(field.s*16),z=field.phase;
+    int a=wave(2*x+y+z)+wave(x-4*y+z)/3;
+    int b=wave(x-2*y-z)+wave(5*x+y-z)/4;
+    int k=field.flow*env/256*field.s*bend/100;
+    pt.x+=a*k/112;
+    pt.y+=b*k/104;
+    if(weight<16){
+        pt.x+=wave(x+3*y+z*weight)*k/440;
+        pt.y+=wave(x*4-y+weight*41)*k/414;
+    }
+    return pt;
+}
+/* Free ends can still curl outside the paper. Compress only the last
+ * few millimeters, leaving every point pinned to a detected edge intact. */
+static int soft_edge(int x,int a,int b){
+    int u=x<a?a-x:x>b?x-b:0;
+    int edge=field.s*72;
+    if(!u)return x;
+    return x<a?a-edge*u/(edge+u):b+edge*u/(edge+u);
+}
+static Pt fit(Pt a){
+    int border=6*field.s*16,pad=(inset+6)*field.s*16;
+    return (Pt){soft_edge(a.x,border,field.w*16-border),
+                soft_edge(a.y,pad,field.h*16-pad)};
+}
+static void draw_arc(Arc a,int y0){
+    int lo=y0*16-96,hi=(y0+ROWS)*16+96;
+    int slack=field.s*field.flow*bend/22;
+    int pad=(inset+6)*field.s*16;
+    if((lo>pad&&a.a.y<lo-slack&&a.b.y<lo-slack&&a.c.y<lo-slack&&a.d.y<lo-slack)||
+       (hi<field.h*16-pad&&a.a.y>hi+slack&&a.b.y>hi+slack&&a.c.y>hi+slack&&a.d.y>hi+slack))return;
+    int len=magnitude(a.a.x-a.b.x)+magnitude(a.a.y-a.b.y)+
+        magnitude(a.b.x-a.c.x)+magnitude(a.b.y-a.c.y)+
+        magnitude(a.d.x-a.c.x)+magnitude(a.d.y-a.c.y);
+    int steps=clamp(len/122,12,80);
+    Pt prev=fit(a.a);
+    for(int k=1;k<=steps;k++){
+        int t=256*k/steps;
+        Pt q=fit(drift(cubic(a,t),4*t*(256-t)/256,a.width/field.s));
+        if(!((prev.y<lo&&q.y<lo)||(prev.y>hi&&q.y>hi))){
+            int m=t-128/steps;
+            int envelope=4*m*(256-m)/256;
+            int r=a.width*(45+211*envelope/256)/256;
+            r+=r*wave(m*3+a.a.x+a.d.y)/1400;
+            segment(prev,q,r,a.opacity*(120+136*envelope/256)/256,y0);
+        }
+        prev=q;
+    }
+}
+static void develop(uint8_t *p){
+    int w=field.w;
+    uint8_t line[640],paper[256],spread[640];
+    for(int i=0;i<256;i++)paper[i]=(uint8_t)(i+(255-i)*lift/100);
+    for(int y=0;y<field.h;y+=ROWS){
+        if(y+ROWS<inset*field.s||y>=field.h-inset*field.s)continue;
+        for(int i=0;i<w*ROWS;i++)shadow[i]=glint[i]=0;
+        for(int i=0;i<field.n;i++)draw_arc(field.arc[i],y);
+        for(int j=0;j<ROWS;j++){
+            uint8_t *dst=p+(y+j)*w;
+            const uint8_t *mask=shadow+j*w,*shine=glint+j*w;
+            /* A fading pressure field around each fibre displaces the
+             * surrounding photograph, including the spaces between ribs. */
+            int reach=0;
+            for(int i=0;i<w;i++){
+                line[i]=dst[i];
+                reach=reach*226/256;
+                if(mask[i]>reach)reach=mask[i];
+                spread[i]=(uint8_t)reach;
+            }
+            reach=0;
+            for(int i=w-1;i>=0;i--){
+                reach=reach*226/256;
+                if(mask[i]>reach)reach=mask[i];
+                spread[i]=(uint8_t)((reach+spread[i])/2);
+            }
+            for(int i=0;i<w;i++){
+                int left=mask[i>=2?i-2:0],right=mask[i<w-2?i+2:w-1];
+                int pressure=spread[i];
+                if(!pressure){dst[i]=paper[line[i]];continue;}
+                int dir=wave((i+2*(y+j))/field.s+field.phase);
+                int offset=(left-right+pressure*dir/128)*warp*field.s/3900;
+                int ref=clamp(i+offset,0,w-1);
+                int depth=clamp(pressure*field.s*warp/4550,0,field.h-1-y-j);
+                int shade=depth?dst[ref+depth*w]:line[ref];
+                int v=paper[shade];
+                int a=clamp((mask[i]+pressure*3/4)*brightness/100,0,255);
+                int light=clamp((shine[i]+left/8)*brightness/100,0,255);
+                int ink=(shade*shade)/1100;
+                /* Preserve a thin bright seam inside textured shadow. */
+                v+=((ink-v)*a)/255;
+                v+=((255-v)*light)/255;
+                dst[i]=(uint8_t)v;
+            }
+        }
+    }
+}
+static int last_form;
+int morphology(void){return last_form;}
 unsigned expose(uint8_t *p,int s,int x,int row,int band){
+    last_form=0;
     if(band<1||band>3||(s!=1&&s!=2))return 0;
     int w=320*s,h=240*s;
     x=clamp(x,33,286)*s;row=clamp(row,33,206)*s;
-    Edge c=anchor(p,w,h,x,row,34*s);
+    int crop=inset*s;
+    Edge c=anchor(p+crop*w,w,h-2*crop,x,row-crop,34*s);
+    c.y+=crop;
     if(!c.strength)return 0;
-    /* Offset searches follow different parts of the scene as the aim
-     * moves. Cross-links are always attached to the original photograph. */
-    const int dirs[8][2]={{-103,-24},{-54,-71},{19,-82},{92,-58},
-                          {107,19},{52,76},{-24,85},{-99,54}};
-    Edge a[8];
-    for(int i=0;i<8;i++){
-        int cx=clamp(x+dirs[i][0]*s,5*s,w-5*s);
-        int cy=clamp(row+dirs[i][1]*s,5*s,h-5*s);
-        a[i]=anchor(p,w,h,cx,cy,45*s);
+    unsigned fingerprint=(unsigned)(c.gx+257*c.gy+641*c.y+137*c.x);
+    for(int j=-24;j<=24;j+=12)for(int i=-24;i<=24;i+=12)
+        fingerprint=fingerprint*16777619u^p[(row+j*s)*w+x+i*s];
+    unsigned key=mix32(fingerprint);
+    int form=forced?forced:1+(int)((key%6+variation%6)%6);
+    last_form=form;
+    field.state=mix32(key+variation*2593u+form*733u);
+    field.w=w;field.h=h;field.s=s;field.src=p;
+    field.n=0;field.links=0;field.band=band;
+    field.phase=(int)(key%256);field.flow=(int)(field.state%45)+28;
+    /* Rotate around the detected edge. Steer inward near a frame boundary. */
+    int cx=clamp(c.x,76*s,244*s),cy=clamp(c.y,72*s,168*s);
+    field.origin=(Pt){cx*16,cy*16};
+    const int sn[16]={0,98,181,237,256,237,181,98,0,-98,-181,-237,-256,-237,-181,-98};
+    int angle=rnd(5)-2+(rnd(2)?8:0);
+    int co=sn[(angle+4)&15],si=sn[(angle+16)&15];
+    int scale=(88+rnd(22)+band*3)*s,aspect=(76+rnd(34))*s;
+    int shear=vary(49),flip=rnd(2)?1:-1;
+    field.ax=co*scale/100;field.ay=si*scale/(inset?127:110);
+    field.bx=(-si+shear)*aspect*flip/100;field.by=co*aspect*flip/(inset?111:100);
+    switch(form){
+        case 1:mantle();break;
+        case 2:sails();break;
+        case 3:coil();break;
+        case 4:dendrite();break;
+        case 5:vortex();break;
+        default:plume();break;
     }
-    unsigned count=0;
-    int phase=(c.strength+c.x+c.y)%4;
-    for(int i=0;i<band;i++){
-        int k=(phase+i)%4;
-        count+=bridge(p,w,h,a[k],a[k+4],s,i%2?1:-1,19);
-    }
-    for(int i=0;i<4;i++){
-        int k=(phase+2*i)%8;
-        count+=bridge(p,w,h,c,a[k],s,i%2?-1:1,12);
-    }
-    if(!count){
-        for(int i=0;i<8;i++){
-            Edge e=anchor(p,w,h,x+dirs[i][0]*s/3,row+dirs[i][1]*s/3,15*s);
-            count+=bridge(p,w,h,c,e,s,i%2?-1:1,10);
-        }
-    }
-    return count;
+    if(!field.n)return 0;
+    /* Preserve an attachment to the exact detection point even at the edge. */
+    Pt root={16*c.x,16*c.y};
+    Pt join=cubic(field.arc[0],128);
+    if(magnitude(join.x-root.x)+magnitude(join.y-root.y)>16*s*9)
+        ribbon(root,plus(root,delta(-10,6)),lerp(root,join,155),join,3,10,70);
+    develop(p);
+    return (unsigned)(field.links+1);
 }
 #ifdef __wasm__
 static uint8_t frame[640*480];
