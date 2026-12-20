@@ -1,5 +1,6 @@
 """Measure registration independently of the shutter gate on the local lab set."""
 import ctypes as c
+import json
 from pathlib import Path
 import tempfile
 import subprocess
@@ -19,7 +20,7 @@ def take(im,band=2):
 cases = [(1,0,0,0),(1,23,-13,9),(1.17,-10,6,-5),(.86,9,7,5),(1.5,0,0,0)]
 scores = [[0,0] for _ in cases]
 frames = [ImageOps.fit(Image.open(p).convert('L'),(480,360))
-          for p in sorted((lab/'photos').glob('*.jpg'))]
+          for p in sorted(lab/'photos'/f"{r['id']}.jpg" for r in json.loads((lab/'credits.json').read_text()))]
 assert len(frames)==100
 def view(pic,z=1,x=0,y=0,bias=0):
     out = pic.transform((320,240),Image.Transform.AFFINE,
