@@ -12,6 +12,7 @@ def data(name, mime):
 js = (web / 'game.js').read_text()
 js = js.replace("'hunt.wasm'", repr(data('hunt.wasm','application/wasm')))
 html = (web / 'index.html').read_text().replace('<script src="game.js"></script>', '<script>'+js+'</script>')
+html = html.replace('<script src="thermal.js"></script>', '<script>'+(web/'thermal.js').read_text()+'</script>')
 html = html.replace("camera.png",data("camera.png","image/png"))
 if (web/'printer.wav').is_file():
     html = html.replace('data-printer-audio="printer.wav"', 'data-printer-audio="'+data('printer.wav','audio/wav')+'"')

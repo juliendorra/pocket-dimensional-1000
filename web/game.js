@@ -338,23 +338,10 @@ dialog.onclose=()=>{
  clearInterval(fadeTimer);silence();$('content').replaceChildren();frame();
 };
 function thermal(canvas,type){
- const image=gray(input,640,480);
+ gray(input,640,480);
  const links=engine.expose(ptr,2,x,y,type);
- // Serpentine error diffusion. Never write into the LCD canvas.
- const errors=new Float32Array(640*481);
- for(let row=0;row<480;row++){
-  const step=row%2?-1:1;
-  for(let j=0;j<640;j++){
-   const col=step===1?j:639-j,i=row*640+col;
-   const val=yPlane[i]*.95+20+errors[i],dot=val<128?0:255,err=(val-dot)/16;
-   if(col+step>=0&&col+step<640){errors[i+step]+=7*err;errors[i+640+step]+=err}
-   if(col-step>=0&&col-step<640)errors[i+640-step]+=3*err;
-   errors[i+640]+=5*err;
-   image.data[4*i]=image.data[4*i+1]=image.data[4*i+2]=20;
-   image.data[4*i+3]=255-dot;
-  }
- }
- canvas.getContext('2d').putImageData(image,0,0);
+ const ctx=canvas.getContext('2d');
+ ThermalPaper.display(canvas,ThermalPaper.print(ctx,yPlane),canvas.clientWidth*(window.devicePixelRatio||1));
  yPlane.fill(0);
  return links;
 }
@@ -369,7 +356,7 @@ function shoot(){
  modal(`<div class="slot"></div><div class="feed"><div class="ticket"><div id="ink">
  <strong>POCKET DIMENSIONAL 1000</strong><div class="receipt-label">${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</div>
  <header>${t('N°','No.')} ${serial}<time>${new Date().toLocaleString(t('fr-FR','en-GB'))}</time></header>
- <canvas width="640" height="480" id="photo"></canvas>
+ <canvas width="1024" height="768" id="photo"></canvas>
  <div id="measurements"></div>
  <footer id="echo"></footer></div></div></div><p id="timer">${t('Impression en cours…','Printing…')}</p>`,true);
  m.links=thermal($('photo'),type);

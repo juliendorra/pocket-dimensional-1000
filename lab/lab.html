@@ -19,7 +19,35 @@ button:hover,select:hover{border-color:#d94b14}
 #mode{margin-left:auto}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));gap:26px 18px}
 figure{margin:0;min-width:0}figure button{border:0;padding:0;width:100%;background:#dfdfd2;display:block;overflow:hidden}
-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+canvas{display:block;width:100%;height:auto}
+#options{margin-top:12px}.row label{min-width:auto;flex:none}.row select{margin-left:4px}
+figure button{background:#e2e4da;padding:5.5%;border-radius:1px}
+figure .roll canvas{aspect-ratio:var(--shape)}
+figure .roll,.proofrow{background:linear-gradient(115deg,#ececeb,#fafafa 26%,#eeeeed 74%,#f8f8f8);padding:4% 6%;box-shadow:0 2px 3px #16262045,0 6px 12px #20352e15;position:relative}
+figure .roll:after,.proofrow:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(91deg,transparent 71%,#1111 75%,#fff2 75.5%,transparent 77%);opacity:.38}
+#grid.tall{grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr))}
+.tall .roll{padding:14% 7% 18%}
+#compare.tall{width:min(100%,36vh)}
+#proof{margin:16px 0;padding:16px;background:#d9ddd5;border-radius:4px}
+.proofrow,.captions{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:5%;padding:1.6% 3%}
+.captions{text-align:center;font:bold 12px monospace;letter-spacing:.1em;line-height:2}
+#proof h3{text-align:center;margin:15px 0;font:700 14px monospace;letter-spacing:.14em}
+#proof h3:first-child{margin-top:0}
+#proof.tall .proofrow{padding-block:3%}
+#proof canvas{cursor:zoom-in}
+#detail.zoom{width:98vw;max-width:none;padding:12px}
+#detail.zoom #compare{width:100%;max-width:1366px}
+#detail.zoom #compare.tall{max-width:768px}
+#detail.zoom #proof{overflow:auto}
+#detail.zoom #proof>div{min-width:2200px}
+#detail.zoom #proof canvas{cursor:zoom-out}
+#detail .row{gap:6px}
+#detail{max-height:96svh}
+#detail nav{position:sticky;top:-20px;z-index:2;padding:10px 0;background:#fffcf2}
+#detail #wipe{max-width:690px;margin:12px auto}
+#detail #comparison{margin-top:12px;text-align:center;font-size:14px}#comparison select{padding:7px;max-width:37%;font-size:13px}
+@media(max-width:600px){#detail{padding:10px}#detail nav{top:-10px}#proof{padding:7px}.captions{font-size:10px}#detail .row{gap:4px}#options{gap:6px}#options label{font-size:12px}}
+
 figcaption{display:flex;justify-content:space-between;margin-top:8px;gap:10px;overflow-wrap:anywhere}
 a{color:inherit}p{line-height:1.55}.note{font-size:14px;color:#405b52;margin:0 0 20px}
 dialog{background:#fffcf2;color:#123e3c;border:none;width:min(960px,96vw);padding:20px;border-radius:10px}
@@ -35,16 +63,22 @@ dialog::backdrop{background:#002628df}
 <nav>
 <div class="sliders" id="controls"></div>
 <div class="row"><div id="groups" class="row"></div>
-<select id="mode" aria-label="View"><option value="print">Thermal print</option><option value="develop">Filaments</option><option value="gray">Original grayscale</option><option value="diff">Difference</option><option value="color">Source photo</option></select>
 <button id="reset">Reset</button><button id="save">Save settings</button></div>
+<div class="row" id="options"><label>View <select id="mode"><option value="print">Dot print</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="gray">Original grayscale</option><option value="diff">Difference</option><option value="color">Source photo</option></select></label>
+<label>Density <select id="density"><option value="2">High</option><option value="1" selected>Medium</option><option value="0">Low</option></select></label>
+<label>Dither <select id="dither"><option value="reference">Camera profile</option><option value="adaptive">Adaptive</option></select></label>
+<label>Frame <select id="format"><option value="wide">16:9 strip</option><option value="portrait">9:16 strip</option><option value="full">4:3 camera</option></select></label></div>
 </nav>
-<main><p class="note">Select a photo to compare it with the original. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
-<p class="note" style="margin-top:32px">100 contributor photographs from Wikimedia Commons. Open a frame for the author, source and license. Each preview is cropped to 4:3 and processed locally. Adapted images retain their individual licenses.</p></main>
-<dialog id="detail"><div class="row"><b id="title"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div>
+<main><p class="note">Open a photo for all six prints or drag the split view to compare dithering. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
+<p class="note" style="margin-top:32px">100 contributor photographs from Wikimedia Commons. Open a frame for the author, source and license. The selected crop and print simulation run locally. Adapted images retain their individual licenses.</p></main>
+<dialog id="detail"><nav><div class="row"><b id="title"></b><button id="proofBtn">Six prints</button><button id="zoom">Enlarge</button><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></nav>
+<div id="proof" hidden></div><div id="single">
+<div id="comparison">Left <select id="baseline" aria-label="Left image"><option value="previous">Previous print</option><option value="gray">Original grayscale</option><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option></select> · Right <select id="right" aria-label="Right image"><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="diff">Difference</option></select></div>
 <div id="compare"><canvas id="before"></canvas><canvas id="after"></canvas><div id="split"></div></div>
 <input type="range" min="0" max="100" value="50" id="wipe" aria-label="Comparison split">
-<p id="info"></p><div class="row"><button id="aim">Auto aim</button><span>Click the image to move the scan point.</span></div></dialog>
+</div><p id="info"></p><div class="row"><button id="aim">Auto aim</button><span id="help">Click the image to move the scan point.</span></div></dialog>
 <script>
+/*THERMAL*/
 const photos=/*PHOTOS*/;
 const $=id=>document.getElementById(id);
 const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),c=>c.charCodeAt(0)))).exports;
@@ -61,27 +95,48 @@ function gray(data){
  for(let i=0,k=0;i<data.length;i+=4,k++)output[k]=(data[i]*77+data[i+1]*150+data[i+2]*29)>>8;
  return output
 }
-async function load(p){
- if(p.gray)return;
- if(!p.loading)p.loading=(async()=>{
-  const img=new Image();img.src=p.data;await img.decode();
-  const w=Math.min(img.width,img.height*4/3),h=w*.75;
-  original.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,0,0,640,480);
-  sample.drawImage(original.canvas,0,0,320,240);
-  p.gray=gray(original.getImageData(0,0,640,480).data);
-  p.small=gray(sample.getImageData(0,0,320,240).data);
-  yPlane.set(p.small);let top=-1e9;
-  for(let y=36;y<=204;y+=12)for(let x=34;x<=286;x+=14){
-   const code=wasm.scan(ptr,320,x,y);
-   const merit=(code>>8?500:0)+(code&255)*.08-Math.hypot(x-160,y-120);
-   if(merit>top){top=merit;p.auto=[x,y]}
-  }
-  p.aim=p.auto;
- })();
- return p.loading;
+const frame=()=>$('format').value;
+const adaptive=()=>$('dither').value==='adaptive';
+const mode=()=>$('mode').value==='print'&&adaptive()?'adaptive':$('mode').value;
+function source(img){
+ const portrait=frame()==='portrait',w=portrait?360:640,h=portrait?640:frame()==='wide'?360:480;
+ const scale=Math.max(w/img.width,h/img.height);
+ original.save();
+ original.translate(320,240);
+ if(portrait)original.rotate(-Math.PI/2);
+ original.scale(scale,scale);
+ const dx=-img.width/2,dy=-img.height/2;
+ // Pad any unused sensor rows by extending the outermost source pixels.
+ if(portrait){
+  original.drawImage(img,0,0,1,img.height,dx-240/scale,dy,240/scale,img.height);
+  original.drawImage(img,img.width-1,0,1,img.height,-dx,dy,240/scale,img.height);
+ }else{
+  original.drawImage(img,0,0,img.width,1,dx,dy-240/scale,img.width,240/scale);
+  original.drawImage(img,0,img.height-1,img.width,1,dx,-dy,img.width,240/scale);
+ }
+ original.drawImage(img,dx,dy);
+ original.restore();
 }
-async function draw(p,target,mode){
- await load(p);
+async function load(p){
+ if(p.gray&&p.frame===frame())return;
+ if(!p.loading){
+  p.img=new Image();p.img.src=p.data;p.loading=p.img.decode();
+ }
+ await p.loading;
+ source(p.img);
+ sample.drawImage(original.canvas,0,0,320,240);
+ p.gray=gray(original.getImageData(0,0,640,480).data);
+ p.small=gray(sample.getImageData(0,0,320,240).data);
+ yPlane.set(p.small);let top=-1e9;
+ const lo=frame()==='full'?36:72;
+ for(let y=lo;y<=240-lo;y+=12)for(let x=34;x<=286;x+=14){
+  const code=wasm.scan(ptr,320,x,y);
+  const merit=(code>>8?500:0)+(code&255)*.08-Math.hypot(x-160,y-120);
+  if(merit>top){top=merit;p.auto=[x,y]}
+ }
+ p.frame=frame();p.aim=p.aims?.[p.frame]||p.auto;
+}
+function expose(p){
  const [x,y]=p.aim;
  yPlane.set(p.small);
  const code=wasm.scan(ptr,320,x,y),level=code>>8;
@@ -90,30 +145,71 @@ async function draw(p,target,mode){
  p.links=wasm.expose(ptr,2,x,y,level||1);
  p.reading=(level?(code&255)+'%':'—')+' · '+p.links+' links';
  p.tag.textContent=p.reading;
+}
+function paint(p,target,method,density,thumbnail=false){
+ const portrait=frame()==='portrait',full=frame()==='full';
+ const w=portrait?768:full?1024:1366,h=portrait?1366:768;
+ const scale=thumbnail?0.32:1;
+ target.width=Math.round(w*scale);target.height=Math.round(h*scale);
  const ctx=target.getContext('2d');
- if(mode==='color'){const img=new Image();img.src=p.data;await img.decode();const w=Math.min(img.width,img.height*4/3),h=w*.75;ctx.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,0,0,target.width,target.height);return}
- const image=work.createImageData(640,480);
- if(mode==='print'){
- /*DITHER*/
+ if(['print','adaptive','continuous'].includes(method)){
+  const image=ThermalPaper.print(ctx,yPlane,frame(),method==='continuous',density,method==='adaptive');
+  const displayWidth=thumbnail?target.width:target.clientWidth*devicePixelRatio;
+  ThermalPaper.display(target,image,displayWidth);
+  return;
  }
- for(let i=0;i<640*480;i++){
-  const j=i*4;
-  const v=mode==='gray'?p.gray[i]:mode==='diff'?Math.min(255,Math.abs(yPlane[i]-p.gray[i])*3):mode==='print'?image.data[j+3]?20:248:yPlane[i];
-  image.data[j]=image.data[j+1]=image.data[j+2]=v;image.data[j+3]=255;
+ if(method==='color')source(p.img);
+ else{
+  const image=work.createImageData(640,480);
+  if(method==='previous'){
+ // Serpentine error diffusion. Never write into the LCD canvas.
+ const errors=new Float32Array(640*481);
+ for(let row=0;row<480;row++){
+  const step=row%2?-1:1;
+  for(let j=0;j<640;j++){
+   const col=step===1?j:639-j,i=row*640+col;
+   const val=yPlane[i]*.95+20+errors[i],dot=val<128?0:255,err=(val-dot)/16;
+   if(col+step>=0&&col+step<640){errors[i+step]+=7*err;errors[i+640+step]+=err}
+   if(col-step>=0&&col-step<640)errors[i+640-step]+=3*err;
+   errors[i+640]+=5*err;
+   image.data[4*i]=image.data[4*i+1]=image.data[4*i+2]=20;
+   image.data[4*i+3]=255-dot;
+  }
  }
- work.putImageData(image,0,0);ctx.drawImage(work.canvas,0,0,target.width,target.height);
+
+  }
+  for(let i=0;i<640*480;i++){
+   const j=i*4;
+   const v=method==='gray'?p.gray[i]:method==='diff'?Math.min(255,Math.abs(yPlane[i]-p.gray[i])*3):method==='previous'?image.data[j+3]?20:248:yPlane[i];
+   image.data[j]=image.data[j+1]=image.data[j+2]=v;image.data[j+3]=255;
+  }
+  work.putImageData(image,0,0);
+ }
+ ctx.translate(target.width/2,target.height/2);
+ if(portrait)ctx.rotate(Math.PI/2);
+ const tw=portrait?target.height:target.width,th=portrait?target.width:target.height;
+ ctx.drawImage(method==='color'?original.canvas:work.canvas,0,full?0:60,640,full?480:360,-tw/2,-th/2,tw,th);
 }
 function schedule(){
  const id=++version;
+ $('grid').classList.toggle('tall',frame()==='portrait');
+ $('grid').style.setProperty('--shape',frame()==='portrait'?'9/16':frame()==='full'?'4/3':'16/9');
+ $('density').disabled=!['print','continuous'].includes($('mode').value);
+ $('dither').disabled=!['print','continuous'].includes($('mode').value);
+ $('progress').textContent='0 / '+subset().length;
  clearTimeout(delay);delay=setTimeout(async()=>{
   const list=subset();
   $('grid').replaceChildren(...list.map(p=>p.el));
   let n=0;
-  for(const p of list){
+  // Redraw the part of the contact sheet the designer is looking at first.
+  const sorted=list.map(p=>[p,Math.abs(p.el.getBoundingClientRect().top-innerHeight*.4)]);
+  sorted.sort((a,b)=>a[1]-b[1]);
+  for(const [p] of sorted){
    if(version!==id)return;
-   await draw(p,p.canvas,$('mode').value);
+   await load(p);if(version!==id)return;
+   expose(p);paint(p,p.canvas,mode(),+ $('density').value,true);
    $('progress').textContent=(++n)+' / '+list.length;
-   if(n%4===0)await new Promise(r=>requestAnimationFrame(r));
+   if(n%2===0)await new Promise(r=>requestAnimationFrame(r));
   }
  },80);
 }
@@ -131,19 +227,51 @@ for(const group of ['All',...new Set(photos.map(p=>p.group))]){
 }
 photos.forEach((p,i)=>{
  p.index=i;p.el=document.createElement('figure');
- p.el.innerHTML='<button><canvas width="400" height="300"></canvas></button><figcaption><span></span><b>…</b></figcaption>';
+ p.el.innerHTML='<button><div class="roll"><canvas width="400" height="225"></canvas></div></button><figcaption><span></span><b>…</b></figcaption>';
  p.label=String(i+1).padStart(3,'0')+' / '+p.subject;
  p.el.querySelector('span').textContent=p.label;
  p.canvas=p.el.querySelector('canvas');p.tag=p.el.querySelector('b');
  const btn=p.el.querySelector('button');btn.ariaLabel=p.label;btn.onclick=()=>openDetail(i)
 });
+let six=false;
 async function openDetail(i){
  selected=i;
- const p=photos[i],mode=$('mode').value;
- if(!$('detail').open)$('detail').showModal();
- for(const id of ['before','after']){$(id).width=640;$(id).height=480}
- await draw(p,$('before'),'gray');
- await draw(p,$('after'),['color','gray'].includes(mode)?'develop':mode);
+ const p=photos[i];
+ await load(p);
+ if(selected!==i)return;
+ if(!$('detail').open){
+  $('detail').showModal();
+  $('right').value=['color','gray'].includes(mode())?'develop':mode();
+  $('baseline').value=mode()==='adaptive'?'print':mode()==='print'?'adaptive':'gray';
+ }
+ redraw();
+ $('detail').scrollTop=0;
+}
+function redraw(){
+ const p=photos[selected],density=+$('density').value;
+ p.aims??={};
+ if(p.aim!==p.auto)p.aims[p.frame]=p.aim;else delete p.aims[p.frame];
+ expose(p);
+ paint(p,p.canvas,mode(),density,true);
+ $('single').hidden=six;$('proof').hidden=!six;
+ $('compare').classList.toggle('tall',frame()==='portrait');
+ $('proof').classList.toggle('tall',frame()==='portrait');
+ $('proofBtn').textContent=six?'Split view':'Six prints';
+ $('help').textContent=six?'Select a strip to enlarge it.':'Click the image to move the scan point.';
+ if(six){
+  $('proof').innerHTML='<h3>GRAYSCALE</h3><div class="proofrow"></div><div class="captions"><span>HIGH</span><span>MEDIUM</span><span>LOW</span></div><div class="proofrow"></div><h3>DOT PRINT · '+(adaptive()?'ADAPTIVE':'CAMERA PROFILE')+'</h3>';
+  $('proof').querySelectorAll('.proofrow').forEach((row,i)=>{
+   for(const heat of [2,1,0]){
+    const target=document.createElement('canvas');
+    row.append(target);
+    paint(p,target,i===0?'continuous':adaptive()?'adaptive':'print',heat)
+   }
+  });
+ }else{
+  const right=$('right').value;
+  paint(p,$('before'),$('baseline').value,density);
+  paint(p,$('after'),right,density);
+ }
  $('title').textContent=p.label+' · '+p.reading;
  const link=(text,url)=>{const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener';return a};
  $('info').replaceChildren(link(p.title,p.source),' · '+p.author+' · ',link(p.license,p.terms),' · aim '+p.aim.join(', '));
@@ -153,18 +281,35 @@ function move(d){
 }
 $('compare').onclick=e=>{
  const b=$('compare').getBoundingClientRect(),p=photos[selected];
- p.aim=[Math.round((e.clientX-b.left)*320/b.width),Math.round((e.clientY-b.top)*240/b.height)].map((v,i)=>Math.min(i?206:286,Math.max(33,v)));
- openDetail(selected)
+ const u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
+ const [x,y]=frame()==='portrait'?[v*320,210-u*180]:[u*320,frame()==='full'?v*240:30+v*180];
+ const min=frame()==='full'?33:62;
+ p.aim=[Math.min(286,Math.max(33,Math.round(x))),Math.min(240-min,Math.max(min,Math.round(y)))];
+ redraw()
 };
-$('aim').onclick=()=>{photos[selected].aim=photos[selected].auto;openDetail(selected)};
+$('aim').onclick=()=>{photos[selected].aim=photos[selected].auto;redraw()};
 $('wipe').oninput=()=>{$('split').style.left=$('wipe').value+'%';$('after').style.clipPath='inset(0 0 0 '+$('wipe').value+'%)'};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('close').onclick=()=>$('detail').close();
-$('detail').onclose=()=>draw(photos[selected],photos[selected].canvas,$('mode').value);
-$('mode').onchange=schedule;
-$('reset').onclick=()=>{for(const n of controls){$(n).value=100;$(n).oninput()}for(const p of photos)p.aim=p.auto};
+$('detail').onclose=()=>{$('proof').replaceChildren();$('detail').classList.remove('zoom');$('zoom').textContent='Enlarge'};
+for(const name of ['mode','density','dither','format'])$(name).onchange=schedule;
+$('baseline').onchange=$('right').onchange=redraw;
+$('proofBtn').onclick=()=>{six=!six;redraw()};
+$('zoom').onclick=()=>{$('zoom').textContent=$('detail').classList.toggle('zoom')?'Fit':'Enlarge';redraw()};
+$('proof').onclick=()=>$('zoom').click();
+$('reset').onclick=()=>{for(const n of controls){$(n).value=100;$(n).oninput()}for(const p of photos){p.aim=p.auto;p.aims={}}};
 $('save').onclick=()=>{
- const preset={parameters:Object.fromEntries(controls.map(n=>[n,+$(n).value])),mode:$('mode').value,aims:photos.filter(p=>p.aim&&p.aim!==p.auto).map(p=>[p.id,...p.aim])};
+ const preset={parameters:Object.fromEntries(controls.map(n=>[n,+$(n).value])),mode:mode(),frame:frame(),density:+$('density').value,aims:photos.filter(p=>p.frame===frame()&&p.aim&&p.aim!==p.auto).map(p=>[p.id,...p.aim])};
  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(preset,null,2));a.download='pd1000-settings.json';a.click()
 };
-schedule()
+// A shared link may select a proof without including any user photo.
+function fromHash(){
+ const m=location.hash.match(/^#(\d{1,3})(-six)?$/);
+ if(!m||+m[1]<1||+m[1]>photos.length)return;
+ if(active!=='All')$('groups').firstElementChild.click();
+ six=!!m[2];
+ openDetail(+m[1]-1);
+}
+window.addEventListener('hashchange',fromHash);
+schedule();
+fromHash()
 </script></html>

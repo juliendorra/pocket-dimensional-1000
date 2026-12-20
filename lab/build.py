@@ -16,7 +16,6 @@ for m in rows:
         if not data.startswith(b'\xff\xd8'):raise ValueError(m['url'])
         file.write_bytes(data)
     m['data']='data:image/jpeg;base64,'+enc(file)
-game=(root.parent/'web/game.js').read_text()
-dither=game[game.index(' // Serpentine'):game.index(" canvas.getContext('2d').putImageData")]
-page=(root/'lab.html').read_text().replace('/*DITHER*/',dither).replace('WASM64',enc(root/'lab.wasm')).replace('/*PHOTOS*/',json.dumps(rows,ensure_ascii=False).replace('</','<\\/'))
+thermal=(root.parent/'web/thermal.js').read_text()
+page=(root/'lab.html').read_text().replace('/*THERMAL*/',thermal).replace('WASM64',enc(root/'lab.wasm')).replace('/*PHOTOS*/',json.dumps(rows,ensure_ascii=False).replace('</','<\\/'))
 (root/'preview.html').write_text(page)

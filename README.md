@@ -17,7 +17,7 @@ Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du H
 
 Il faut sept blocs actifs et un score de 32 ou plus. Les seuils internes 32, 55 et 82 séparent trois plages de texture. Ils devront être étalonnés avec le bruit et l’accentuation du vrai capteur.
 
-Le rendu recherche des points de fort gradient autour du viseur et les relie par des courbes guidées par les gradients. Il déplace les pixels d’origine le long de chaque courbe et module leur luminosité en faisceaux de filaments. Le voile bleu reste dans le viseur. La déformation agit sur le plan de luminance de la copie destinée au papier. Le navigateur diffuse l’erreur de quantification en serpentin.
+Le rendu recherche des points de fort gradient autour du viseur et les relie par des courbes guidées par les gradients. Il déplace les pixels d’origine le long de chaque courbe et module leur luminosité en faisceaux de filaments. Le voile bleu reste dans le viseur. La déformation agit sur le plan de luminance de la copie destinée au papier. Le navigateur simule une tête de 384 points. Il tourne la photo, applique une diffusion serpentine à trois lignes de type Jarvis–Judice–Ninke, puis simule le recouvrement des points et la texture du papier. Le reçu conserve le cadre 4:3 complet. Le profil de référence s’inspire du SDK Silvergear, avec une légère accentuation des contours et des paramètres optiques estimés à partir de tirages photographiés. Les niveaux de densité ne règlent pas la puissance du matériel. Le modèle utilisé par cette carte reste à confirmer.
 
 Le ticket interprète les mesures sous la forme de quatre propriétés fictives. Elles sont reproductibles pour une même image et un même cadrage.
 

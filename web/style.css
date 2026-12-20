@@ -135,3 +135,20 @@ body>header{border-bottom:1px solid #fff3;background:#001d221f}
 .receipt-label{font-size:12px;letter-spacing:.1em;margin:0 0 12px}
 @media(max-width:480px){.brand{font-size:13px}.brand b{font-size:2.2em}}
 @media(max-width:360px){.brand{font-size:11px}}
+/* Coated thermal stock with a shallow feed crease and a fine toothed tear. */
+.ticket{
+ background:linear-gradient(180deg,#c8c8c6,#f3f3f2 6%,#fafafa 22%,#f3f3f2 67%,#eee 95%,#f8f8f7);
+ color:#232323;
+ padding:25px 6.3% 30px;
+ clip-path:none;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,
+  conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) bottom left/4px 3px repeat-x;
+}
+.ticket:after{opacity:.115}
+.ticket:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(178deg,transparent 48%,#393b4110 49.8%,#fff5 50%,transparent 50.55%),
+ linear-gradient(94deg,transparent 75%,#24252809 78%,#fff2 78.3%,transparent 79.5%);}
+.ticket canvas{margin:18px auto;mix-blend-mode:multiply}
+.ticket header{font-size:clamp(10px,2.7vw,13px)}
+.ticket .stats{font-size:clamp(12px,3.2vw,14px)}
+main{overflow-x:clip}
