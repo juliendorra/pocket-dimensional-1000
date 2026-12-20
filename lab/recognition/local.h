@@ -2,7 +2,7 @@
  * an 80x60 working grid. Store only landmark coordinates and binary tests. */
 enum { PLACES=12, POINTS=48, GW=80, GH=60 };
 typedef struct { unsigned lo,hi; } Code;
-typedef struct { Code codes[POINTS]; uint8_t x[POINTS],y[POINTS]; int n,x0,y0,band; unsigned key,used; } Place;
+typedef struct { Code codes[POINTS],rotated[POINTS]; uint8_t x[POINTS],y[POINTS]; int n,x0,y0,band; unsigned key,used; } Place;
 typedef struct { uint8_t x,y,distance; } Vote;
 static Place places[PLACES];
 static unsigned tick;
@@ -71,6 +71,35 @@ static Code describe(const uint8_t *p,const int16_t *d){
     }
     return (Code){a,b};
 }
+/* A second, rotation-normalised code. Estimate the direction of brightness
+ * change using opposed samples, then steer the comparison pattern. */
+static Code oriented(const uint8_t *p,int z){
+    static const int sn[32]={0,50,98,142,181,213,237,251,256,251,237,213,181,142,98,50,
+                            0,-50,-98,-142,-181,-213,-237,-251,-256,-251,-237,-213,-181,-142,-98,-50};
+    int u=0,v=0;
+    for(int a=0;a<16;a++){
+        int dx=sn[a+8]*z,dy=sn[a]*z;
+        int g=0;
+        for(int t=3;t<=6;t+=3){
+            int k=((65536+2048+dx*t)/4096-16)+GW*((65536+2048+dy*t)/4096-16);
+            g+=p[k]-p[-k];
+        }
+        u+=g*sn[a+8];v+=g*sn[a];
+    }
+    int k=0,peak=-1;
+    for(int a=0;a<32;a++){
+        int r=u*sn[(a+8)%32]+v*sn[a];
+        if(r>peak){peak=r;k=a;}
+    }
+    int A=sn[(k+8)%32]*z,B=sn[k]*z;
+    int16_t d[128];
+    for(int i=0;i<64;i++)for(int j=0;j<2;j++){
+        const int8_t *q=pattern[i]+2*j;
+        d[2*i+j]=(65536+2048+A*q[0]-B*q[1])/4096-16+
+                GW*((65536+2048+B*q[0]+A*q[1])/4096-16);
+    }
+    return describe(p,d);
+}
 static int distance(Code a,Code b){
     unsigned x=a.lo^b.lo,y=a.hi^b.hi;
     x-=(x>>1)&0x55555555u;y-=(y>>1)&0x55555555u;
@@ -104,9 +133,10 @@ static void remember(Place *a,const uint8_t *g){
         int i=a->n++;
         a->x[i]=k%GW;a->y[i]=k/GW;
         a->codes[i]=code;
+        a->rotated[i]=oriented(g+k,16);
     }
 }
-static void search(const uint8_t *g,Vote votes[][POINTS]){
+static void search(const uint8_t *g,Vote votes[][POINTS],int rotate){
     int16_t d[128];
     static const int scales[]={16,12,23};
     for(int t=0;t<3;t++){
@@ -119,11 +149,11 @@ static void search(const uint8_t *g,Vote votes[][POINTS]){
                 if(feature(g,x,y,4,4,&k)<22)continue;
                 int u=k%GW,v=k/GW;
                 if(u<r||u>=GW-r||v<r||v>=GH-r)continue;
-                Code code=describe(g+k,d);
+                Code code=rotate?oriented(g+k,z):describe(g+k,d);
                 for(int h=0;h<PLACES;h++)if(places[h].used){
                     const Place *a=places+h;
                     for(int i=0;i<a->n;i++){
-                        int dist=distance(a->codes[i],code);
+                        int dist=distance(rotate?a->rotated[i]:a->codes[i],code);
                         Vote *b=&votes[h][i];
                         if(dist<b->distance)*b=(Vote){u,v,dist};
                     }
@@ -148,7 +178,8 @@ static Fit verify(const Place *a,const Vote *v,int x,int y){
             if(den<225)continue;
             int u=v[j].x-v[i].x,w=v[j].y-v[i].y;
             int A=(dx*u+dy*w)*256/den,B=(dx*w-dy*u)*256/den;
-            if(A<150||A>470||magnitude(B)*3>A)continue;
+            int sq=A*A+B*B;
+            if(sq<150*150||sq>470*470)continue;
             int tx=v[i].x*256-A*a->x[i]+B*a->y[i],ty=v[i].y*256-A*a->y[i]-B*a->x[i];
             int count=0,score=0,mask=0,sx=0,sy=0;
             for(int t=0;t<n;t++){
@@ -167,7 +198,9 @@ static Fit verify(const Place *a,const Vote *v,int x,int y){
             int px=2+((tx+sx/count)*4+A*ax-B*ay+128)/256;
             int py=2+((ty+sy/count)*4+A*ay+B*ax+128)/256;
             if(magnitude(px-x)>96||magnitude(py-y)>80||px<4||px>315||py<4||py>235)continue;
-            best=(Fit){px,py,(A+8)/16,score,A,B,tx+sx/count,ty+sy/count};
+            int z=9;
+            while(sq>(z*16+8)*(z*16+8))z++;
+            best=(Fit){px,py,z,score,A,B,tx+sx/count,ty+sy/count};
         }
         if(!(l&7))pd_service();
     }
@@ -216,8 +249,9 @@ static int locate(const uint8_t *p,int s,Edge *root,unsigned *key,int *band,int 
         for(int i=0;i<a->n;i++)votes[h][i].distance=65;
     }
     shrink(p,s,gray);
-    if(tick){
-        search(gray,votes);
+    for(int pass=0;tick&&!best&&pass<2;pass++){
+        if(pass)for(int i=0;i<PLACES;i++)for(int j=0;j<POINTS;j++)votes[i][j].distance=65;
+        search(gray,votes,pass);
         for(int i=0;i<PLACES;i++)if(places[i].used){
             Fit f=verify(places+i,votes[i],x,y);
             if(f.score>top.score&&confirms(places+i,gray,f)){top=f;best=places+i;}

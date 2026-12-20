@@ -36,6 +36,7 @@ int main(void){
     }
     tick=PLACES;
     measure(1,100);
+    measure(15,102);
     measure(14,101);
     printf("end benchmark\n");
     for(;;)pd_service();
