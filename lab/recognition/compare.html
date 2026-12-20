@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Dimensional 1000 · Retour sur site</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1140px,94%);padding:22px 0 42px;background:#101b22;color:#e5eee9;font:16px/1.45 system-ui,sans-serif}
+header,section,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #415259;padding-bottom:15px}header b,small,output,.tag{font:600 13px ui-monospace,monospace;letter-spacing:.06em}
+header b,output,.yes{color:#87eccb}h1{font-size:clamp(28px,5vw,47px);letter-spacing:-.04em;margin:20px 0 5px}
+p{margin:0 0 22px;max-width:76ch;color:#bacace}button,.pick{cursor:pointer;background:#21323d;color:inherit;border:1px solid #465961;
+font:inherit;font-weight:550;padding:9px 14px;border-radius:8px;display:inline-flex;align-items:center;min-height:44px}
+button:hover,.pick:hover,.pick:focus-within{border-color:#a6f6dd}button[aria-pressed=true]{background:#86eac9;color:#0c2527}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+nav{justify-content:start;gap:7px}.prints{margin:22px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+figure{margin:0;min-width:0}figcaption{font-size:16px;font-weight:650;margin-bottom:8px}
+canvas{display:block;width:100%;border:8px solid #e4e6df;background:#e4e6df;image-rendering:pixelated}
+.tag{display:block;letter-spacing:0;margin-top:8px;min-height:18px}.no{color:#ffb595}
+.controls{border-block:1px solid #415259;padding:18px 0;margin-bottom:20px}
+.sliders{display:grid;grid-template-columns:repeat(5,1fr);gap:17px;margin-top:18px}
+input[type=range]{accent-color:#92ebd0;display:block;width:100%;margin:12px 0;cursor:pointer}
+footer{color:#a6baba;font-size:14px;margin-top:16px}a{color:inherit}#error{color:#ffb595} [hidden]{display:none!important}
+@media(max-width:740px){.sliders{grid-template-columns:1fr 1fr}.prints{grid-template-columns:1fr 1fr;gap:12px}
+figure:first-child{grid-column:span 2;width:58%;justify-self:center}canvas{border-width:5px}figcaption{font-size:14px}.tag{font-size:12px}nav button,.pick{font-size:14px;padding:7px 10px}header b{font-size:12px}}
+#real{margin:14px 0 0}#atlas{margin-top:14px;border:1px solid #415259;padding:14px;border-radius:10px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+select{display:block;color:#f4f9f8;font:inherit;background:#20313b;border:1px solid #465961;padding:8px;min-height:44px;width:100%;margin-top:4px;border-radius:6px}
+#atlas label{min-width:0}#credit{grid-column:1/-1;color:#acc0c6;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:740px){#atlas{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style></head>
+<body>
+<header><b>POCKET DIMENSIONAL 1000 &nbsp; / &nbsp; LAB</b><button id="lang">EN</button></header>
+<h1 data-t="title"></h1><p data-t="intro"></p>
+<nav><label class="pick"><span data-t="a"></span><input id="a" type="file" accept="image/*"></label>
+<label class="pick"><span data-t="b"></span><input id="b" type="file" accept="image/*"></label>
+<button id="reset" data-t="reset"></button></nav>
+<div id="atlas" hidden>
+<label><span data-t="place"></span><select id="where"></select></label>
+<label><span data-t="second"></span><select id="which"></select></label>
+<button id="swap" data-t="swap"></button>
+<small style="grid-column:1/-1">↔ <span data-t="pair"></span></small><div id="credit"></div></div>
+<div id="error" role="alert"></div>
+<div class="prints" aria-live="polite">
+<figure><figcaption data-t="ref"></figcaption><canvas width="320" height="240"></canvas><span class="tag"></span></figure>
+<figure><figcaption data-t="old"></figcaption><canvas width="320" height="240"></canvas><span class="tag"></span></figure>
+<figure><figcaption data-t="local"></figcaption><canvas width="320" height="240"></canvas><span class="tag"></span></figure>
+</div>
+<div class="controls"><nav id="presets"></nav><div class="sliders" id="sliders"></div>
+<p id="real" data-t="real" hidden></p></div>
+<p data-t="note"></p>
+<footer><span data-t="privacy"></span> · <a href="https://commons.wikimedia.org/wiki/File:Beautiful_Trees_In_A_Backyard.jpg">Beautiful Trees In A Backyard</a> · Chase Bohannon, CC0</footer>
+<script>
+'use strict';
+const places=/*PLACES*/;
+const modules=/*MODULES*/;
+const $=id=>document.getElementById(id);
+let en=navigator.language.slice(0,2)!=='fr',source,other=null,active=4;
+let revision=0;
+const labels={
+place:['Lieu de départ','Reference place'],second:['Comparer avec','Compare with'],swap:['Inverser','Swap views'],
+demo:['Jardin témoin','Sample backyard'],mine:['Photo locale','Local photo'],sim:['Mouvement simulé','Simulated motion'],
+pair:['Autre vue du même sujet','Another view of this subject'],credit:['Recadrage et filaments','Crop and filaments'],
+title:['Retour sur site','Revisiting a place'],
+intro:['Retrouve-t-on le même être quand on bouge ? Comparez les tirages après un mouvement simulé ou chargez deux photos du même lieu.','Does the same being return when you move? Compare the prints after a simulated motion or load two photos of the same place.'],
+a:['Photo de départ','First photo'],b:['Photo du retour','Return photo'],reset:['Exemple','Example'],
+ref:['01   Premier tirage','01   First print'],old:['02   Moteur actuel','02   Current engine'],local:['03   Empreintes locales','03   Local hashes'],
+found:['Même identité','Same identity'],new:['Nouvelle identité','New identity'],none:['Aucun point net','No clear anchor'],
+real:['Deux prises de vue réelles. Choisissez un mouvement pour revenir aux simulations sur la première photo.','Two real photos. Pick a motion to switch back to simulations using your first photo.'],
+note:['Le résultat indique si le moteur a réutilisé la même identité. Une forme semblable peut apparaître par hasard. Le laboratoire force le tirage au centre, même sous le seuil du jeu. Il faut un contour net pour développer l’image.','The result tells you whether the engine reused the identity. Similar shapes can occur by chance. The lab forces a print at the center even below the game threshold. It still needs a distinct edge to develop the image.'],
+privacy:['Traitement local. Les photos restent sur cet appareil.','Local processing. Photos stay on this device.'],
+err:['Impossible de lire la photo. Essayez un fichier JPEG ou PNG.','Could not open this photo. Try a JPEG or PNG.'],
+pan:['Panoramique','Pan'],shift:['Vertical','Vertical'],roll:['Rotation','Roll'],zoom:['Distance','Scale'],tilt:['Inclinaison','Tilt'],
+back:['Reculer','Step back'],near:['Avancer','Step closer'],mix:['En marchant','Walking'],zero:['Immobile','Still'],form:['Forme','Form']};
+const t=k=>labels[k][+en];
+const presets=[['zero',0,0,100,0,0],['pan',66,4,100,0,0],['tilt',5,-41,100,0,11],['roll',0,0,108,44,0],['mix',-32,14,122,-7,-8],['near',-8,4,148,0,0],['back',8,-6,73,0,0]];
+const fields=[['pan',-80,80,' px'],['shift',-50,50,' px'],['zoom',70,165,'%'],['roll',-180,180,'°'],['tilt',-14,14,'%']];
+const engines=Object.values(modules).map(s=>new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))).exports);
+const canvases=document.querySelectorAll('canvas'),tags=document.querySelectorAll('.tag');
+const controls=fields.map(([name,min,max],i)=>{
+ const l=document.createElement('label');
+ l.innerHTML='<span class="line"><span data-t="'+name+'"></span><output></output></span><input type="range" min="'+min+'" max="'+max+'">';
+ $('sliders').append(l);const el=l.querySelector('input');el.oninput=()=>{active=-1;requestAnimationFrame(draw)};return el;
+});
+const buttons=presets.map(([k],i)=>{
+ const b=document.createElement('button');b.dataset.t=k;b.onclick=()=>preset(i);$('presets').append(b);return b;
+});
+function preset(i){revision++;active=i;other=null;$('which').value='sim';controls.forEach((v,j)=>v.value=presets[i][j+1]);draw()}
+function localize(){
+ document.documentElement.lang=en?'en':'fr';$('lang').textContent=en?'FR':'EN';
+ document.querySelectorAll('[data-t]').forEach(o=>o.textContent=t(o.dataset.t));draw();
+}
+$('lang').onclick=()=>{en=!en;localize()};
+function warp(data,params,extent=1){
+ const [dx,dy,z,angle,k]=params,cs=Math.cos(angle*Math.PI/180)*100*extent/z,sn=Math.sin(angle*Math.PI/180)*100*extent/z;
+ const out=new Uint8Array(76800);
+ for(let y=0;y<240;y++)for(let x=0;x<320;x++){
+  const u=x-159.5-dx,v=y-119.5-dy,a=cs*u+sn*v,b=cs*v-sn*u,d=1-k*b/12000;
+  const X=Math.max(0,Math.min(638.999,a/d+319.5)),Y=Math.max(0,Math.min(478.999,b/d+239.5));
+  const i=Math.floor(X),j=Math.floor(Y),p=j*640+i,r=X-i,s=Y-j;
+  out[320*y+x]=Math.round((1-s)*((1-r)*data[p]+r*data[p+1])+s*((1-r)*data[p+640]+r*data[p+641]));
+ }
+ return out;
+}
+function print(w,data,index,valid){
+ const ptr=w.buffer(),pixels=new Uint8Array(w.memory.buffer,ptr,76800);
+ pixels.set(data);
+ const ok=w.encounter(ptr,1,160,120,2);
+ if(index<0)return ok;
+ const c=canvases[index].getContext('2d'),im=c.createImageData(320,240);
+ for(let i=0;i<76800;i++){
+  const n=pixels[i];im.data.set([n,n,n,255],4*i);
+ }
+ c.putImageData(im,0,0);
+ const match=!!w.matched(),status=tags[index];
+ status.textContent=!ok||!valid?t('none'):(index?t(match?'found':'new')+' · ':'')+t('form')+' '+w.morphology();
+ status.className='tag '+(!ok||!valid?'no':index?(match?'yes':'no'):'');
+ return ok;
+}
+function draw(){
+ if(!source)return;
+ $('swap').disabled=!other;
+ const sources=[];
+ for(const id of ['where','which']){
+  const r=places[+$(id).value];
+  if(!r)continue;
+  const a=document.createElement('a'),license=document.createElement('a');
+  a.href=r.source;a.textContent=r.title;license.href=r.terms;license.textContent=r.license;
+  for(const node of [a,license]){node.target='_blank';node.rel='noopener noreferrer'}
+  const line=document.createElement('div');line.append(a,' · '+r.author+' · ',license);
+  sources.push(line);
+ }
+ $('credit').replaceChildren(...sources);
+ $('credit').hidden=!sources.length;
+ if(sources.length)$('credit').append(t('credit'));
+
+ const params=controls.map((c,i)=>{c.parentElement.querySelector('output').value=c.value+fields[i][3];return +c.value});
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!other&&active===i)));
+ $('sliders').hidden=!!other;$('real').hidden=!other;
+ const extent=other?2:1;
+ const base=warp(source,presets[0].slice(1),extent),query=warp(other||source,other?presets[0].slice(1):params,extent);
+ engines.forEach((w,i)=>{w.forget();const ok=print(w,base,i?-1:0,true);print(w,query,i+1,ok)});
+}
+const sample='data:image/jpeg;base64,PHOTO64';
+async function decode(url){
+ if(url.startsWith('y8,')){
+  const src=atob(url.slice(3)),out=new Uint8Array(640*480);
+  for(let i=0;i<src.length;i++){
+   const j=2*i+640*Math.floor(i/320);
+   out[j]=out[j+1]=out[j+640]=out[j+641]=src.charCodeAt(i);
+  }
+  return out;
+ }
+  const img=new Image();img.src=url;await img.decode();
+  const c=document.createElement('canvas');c.width=640;c.height=480;
+  const ctx=c.getContext('2d'),w=Math.min(img.width,img.height*4/3),h=w*.75;
+  ctx.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,0,0,640,480);
+  const bytes=ctx.getImageData(0,0,640,480).data;
+  const data=Uint8Array.from({length:640*480},(_,i)=>(77*bytes[i*4]+150*bytes[i*4+1]+29*bytes[i*4+2]+128)>>8);
+  return data;
+}
+function option(select,key,value){
+ const o=new Option(t(key),value);o.dataset.t=key;select.add(o);return o;
+}
+const from=$('where'),to=$('which');
+option(from,'demo','sample');option(to,'sim','sim');
+for(const el of [from,to]){
+ const mine=option(el,'mine','mine');mine.hidden=true;
+ const groups=new Map();
+ places.forEach((p,i)=>{
+  if(!groups.has(p.group)){
+   const g=document.createElement('optgroup');g.label=p.group;groups.set(p.group,g);el.append(g);
+  }
+  const twin=places[i-1]?.subject===p.subject?' B':places[i+1]?.subject===p.subject?' A':'';
+  groups.get(p.group).append(new Option((p.overlap?'↔  ':'')+p.subject+twin,String(i)));
+ });
+}
+async function load(a,b,fromURL,toURL){
+ const r=++revision;
+ try{
+  const [first,second]=await Promise.all([a?decode(a):source,b?decode(b):null]);
+  if(r!==revision)return;
+  $('error').textContent='';source=first;other=second;
+  from.value=fromURL;to.value=toURL;
+  if(!other)preset(4);else draw();
+ }catch(e){if(r===revision)$('error').textContent=t('err')}
+ finally{for(const url of [a,b])if(url?.startsWith('blob:'))URL.revokeObjectURL(url)}
+}
+function choose(){
+ const i=+from.value,p=places[i];
+ if(!p){load(sample,null,'sample','sim');return}
+ const j=p.overlap?places.findIndex((v,k)=>k!==i&&v.subject===p.subject):-1;
+ load(p.data,places[j]?.data,String(i),j<0?'sim':String(j));
+}
+from.onchange=choose;
+to.onchange=()=>load(null,to.value==='sample'?sample:places[+to.value]?.data,from.value,to.value);
+$('swap').onclick=()=>{
+ if(!other)return;
+ revision++;[source,other]=[other,source];
+ const prev=from.value;
+ if(prev==='sample'&&!to.querySelector('[value=sample]'))option(to,'demo','sample');
+ from.value=to.value;to.value=prev;draw();
+};
+for(const id of ['a','b'])$(id).onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);e.target.value='';
+ if(id==='a')load(url,null,'mine','sim');else load(null,url,from.value,'mine');
+};
+$('reset').onclick=()=>load(sample,null,'sample','sim');
+$('atlas').hidden=!places.length;
+if(places.length)from.value=String(Math.max(0,places.findIndex(p=>p.subject.startsWith('Gullfoss'))));
+localize();choose();
+</script></body></html>

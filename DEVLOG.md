@@ -138,3 +138,21 @@ The [next four upstream commits](https://github.com/jonathanperret/vision-print-
 We start at 5593d90. The field observation is that recognition works sometimes, then loses the creature when the photographer moves. The existing matcher tries translations at eight-pixel intervals and fourteen scales on a fixed grid. It cannot estimate a rotation. Its 25-sample seed is deliberately sensitive to the first image. Any missed return therefore looks like a completely new creature.
 
 This investigation will compare the existing C code, a global perceptual hash and small local hashes with geometric verification. We want to measure identity reuse, wrong identities, position error and time on the emulated processor. We will separate generated camera motions from real repeat visits and keep the deployed game unchanged while comparing methods.
+
+## 18 · Matching an attachment across motion
+
+We implemented local binary comparisons at up to 48 landmarks. Two well-separated matches propose a pose. The first prototype recovered every eligible return on the initial eight synthetic movements in the development sample, then falsely recognized 26 of 190 unrelated gallery queries. This exposed the weakness of counting only landmarks that voted for a pose. We now check the pose against all visible patches and suppress repeated codes. This brought false recognitions down to zero in the revised development galleries. Gallery sizes changed slightly because fewer references merged during enrollment.
+
+A rotation of ten degrees in a simulated scene is a modest test. Four real Oxford sequences revealed how easily the model lost track at wider angles. The fixed-pattern matcher recovered 11 of 40 directed pairs. A second code steered by the local brightness direction raised that to 32. We run that pass only when the first one fails. Twenty-four real Oxford frames were used for this investigation.
+
+The [research builds](lab/recognition/README.md) include a two-engine comparator and a timer probe on the emulated OpenRISC. The final candidate used 10,656 bytes for twelve places. With the cache full, the combined movement took 305 ms, a wider rotation took 672 ms, and a new scene took 695 ms. The earlier 237 ms intermediate result predates the orientation feature. The full application linked with 3,648 bytes spare in the main window. Neither the published game nor a physical camera was changed.
+
+## 19 · More places, more difficult returns
+
+After fixing the matcher, we added [200 Commons photographs](lab/places.json) from 130 additional areas, preserving the original 100 and their regression tests. Photos were selected from 500-pixel thumbnails with author and license data. A location label refers to the vicinity searched. We reviewed contact sheets and marked 35 pairs with shared subjects before testing either matcher. The two directions are separate trials. The other photos let us try similar-looking streets, landscapes and structures as distractors. Fifteen Middlebury stereo pairs supplied a smaller, controlled change in viewpoint.
+
+The local matcher retrieved 413 of 416 eligible synthetic returns, 30 of 30 directed stereo pairs and 25 of 70 real Commons returns. The existing matcher retrieved 227, 27 and 17 respectively. Similar crop tests alone greatly overstate field performance. The prototype avoided false matches on the first photograph from each of the 130 new areas, where the old matcher made one. Repeated façades and moving foregrounds remain difficult. On the Brooklyn photographs an extra browser resampling changed the decision. The offline field comparator now embeds the same luminance planes used in the host test.
+
+Keep the current game as the control until field trials with the actual camera establish what changes between captures. The next question is whether a second verified view per location can bridge larger viewpoint changes without letting the identity migrate to a neighboring building.
+
+During browser verification, the simulator also applied the motion demo’s center crop to actual pairs. This discarded half the width and height. We separated the two paths so the full frame reaches the matcher for real pairs. The browser now reproduces the C test totals of 17 and 25 on the 70 trials. All 200 new photos rendered in the filament gallery.

@@ -50,7 +50,7 @@ La page web/kit/index.html regroupe la maquette de la boîte, le livret A6 et le
 
 ## Atelier de filaments
 
-L’atelier est indépendant du jeu. Voir lab/README.md pour reconstituer la planche interactive de 100 photos et retrouver leurs crédits. Les images de test ne sont pas incluses dans les sources.
+L’atelier est indépendant du jeu. Voir [les deux planches](lab/README.md) pour les 100 photos initiales et les 200 photos supplémentaires de 130 endroits. Le [comparateur de lieux](lab/recognition/README.md) propose 35 paires de vues réelles et deux moteurs de reconnaissance. Les images de test ne sont pas incluses dans les sources.
 
 ## Reproduire les tests
 

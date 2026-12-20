@@ -34,3 +34,7 @@ Open #60 for a split view or #60-six for a two-strip proof of the same photograp
 Run `node lab/test-thermal.cjs` to check layout, deterministic rendering, density order and 8 × 8 dot coverage on nine flat fields. This measures a single property of the simulated raster. It cannot rank all possible photos or predict the response of physical paper.
 
 **Same spot** or `#2-spot` runs the live matcher on six reframings of one image. The matcher receives pixels, never the filename or camera transform. “Match” means it reused an identity. A repeated form number alone is insufficient. New variation rerolls the group. The test starts with empty memory on every redraw.
+
+## More places and real return visits
+
+The original 100 photos retain their numbers. Run `python3 lab/build.py --places` for a second gallery of 200 snapshots from 130 areas in `lab/places.html`. Its five filters each cover 40 frames. [Recognition lab](recognition/README.md) compares the original and experimental matchers, including 35 marked pairs of real views. Both galleries have individual source and license links. The new metadata lives in [places.json](places.json). JPEGs and generated pages remain local.
