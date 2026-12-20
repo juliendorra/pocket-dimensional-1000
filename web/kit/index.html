@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Dimensional 1000</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#00383b;background:#fff3dd;font:17px/1.45 Arial,sans-serif}
+html:lang(en) [lang=fr],html:lang(fr) [lang=en]{display:none}
+header,article,footer,section{max-width:1180px;margin:auto;padding:0 5%}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:22px}
+header{font-weight:900;letter-spacing:-.04em}
+header b,em{color:#c63d05}
+header b{font-size:1.55em;vertical-align:-.05em}
+button{color:inherit;border:1px solid currentColor;font:bold 15px Arial;background:none;padding:9px 16px;cursor:pointer}
+main{border-block:4px solid #e15216;background:#00383b;color:#fff3dd}
+article{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:4%;padding-block:4%}
+img{display:block;width:100%;height:auto}
+h1{font-size:clamp(42px,5vw,72px);line-height:.96;letter-spacing:-.055em;margin:0}
+p{margin:20px 0;max-width:42ch}
+strong{display:block;color:#ff9969}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+.play{display:inline-block;background:#fff3dd;color:#00383b;margin-top:22px;padding:13px 20px;font-weight:bold}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding-block:30px}
+section a{border-top:2px solid;padding-block:14px}
+section b{display:block;font-size:21px}
+small{font-size:14px}
+footer{padding-top:0;font-size:14px}
+@media(max-width:740px){article,section{display:flex;flex-direction:column;align-items:stretch;gap:18px}article{padding-block:24px}article img{order:-1;max-width:400px;margin:auto}section{gap:0;padding-block:20px}header{font-size:14px}footer{display:block}}
+</style></head>
+<body>
+<header><div>POCKET DIMENSIONAL <b>1000</b></div><button id="lang"><span lang="fr">EN</span><span lang="en">FR</span></button></header>
+<main><article>
+<div>
+<h1 lang="en">Who else<br>is home?</h1><h1 lang="fr">Qui vit<br>chez vous&nbsp;?</h1>
+<p lang="en">Start with the corner your cat keeps watching. Sweep the room until the light turns green. Press once. Your dimensional receipt reveals what the screen can’t show.</p>
+<p lang="fr">Commencez par le coin que votre chat fixe du regard. Balayez la pièce jusqu’au signal vert. Une pression suffit. Votre reçu dimensionnel révèle ce que l’écran ne montre pas.</p>
+<strong lang="en">Only 7,000 Units · 2 rolls included</strong>
+<strong lang="fr">7 000 Units seulement · 2 rouleaux inclus</strong>
+<a class="play" href="../"><span lang="en">Try it with your camera</span><span lang="fr">Essayer avec votre caméra</span> ↗</a>
+</div><a href="box.png"><img src="box.png" width="1254" height="1254" alt="Pocket Dimensional 1000"></a>
+</article></main>
+<section>
+<a href="carton-A3.pdf"><b lang="en">Print the box ↓</b><b lang="fr">Imprimer la boîte ↓</b><small>PDF · A3 · 130 × 130 × 55 mm</small></a>
+<a href="manual.pdf"><b lang="en">First survey ↓</b><b lang="fr">Première exploration ↓</b><small>PDF · A6 · EN / FR</small></a>
+<a href="ads.pdf"><b lang="en">Campaign posters ↓</b><b lang="fr">Affiches publicitaires ↓</b><small>PDF · 4 <span lang="en">posters</span><span lang="fr">affiches</span> · EN / FR</small></a>
+</section>
+<footer><span lang="en">Fictional product. Print page 1 of the box at 100% on plain paper to check the fit before cutting card.</span><span lang="fr">Produit fictif. Imprimez la page 1 du patron à 100 % sur papier pour vérifier les dimensions avant de découper le carton.</span></footer>
+<script>
+const root=document.documentElement;
+let locale=navigator.language.startsWith('fr')?'fr':'en';
+try{if(['en','fr'].includes(localStorage.phasmeLanguage))locale=localStorage.phasmeLanguage}catch{}
+root.lang=locale;
+document.querySelector('#lang').onclick=()=>{root.lang=root.lang==='en'?'fr':'en';try{localStorage.phasmeLanguage=root.lang}catch{}};
+</script></body></html>

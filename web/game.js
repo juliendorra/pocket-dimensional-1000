@@ -26,7 +26,7 @@ function soundLabel(){
 }
 function localize(){
  document.documentElement.lang=lang;
- document.title='Pocket Dimensional 1000 — '+t('Chasse spectrale','Spectral Hunt');
+ document.title='Pocket Dimensional 1000 — '+t('Détecteur de résonance','Resonance Camera');
  $('language').textContent=t('EN','FR');
  const names={
   language:t('Switch to English','Passer en français'),
@@ -40,7 +40,7 @@ function localize(){
   $(id).setAttribute('aria-label',label);$(id).title=label;
  }
  soundLabel();
- $('shell').alt=t('Dos de la caméra Vision','Back of the Vision camera');
+ $('shell').alt=t('Dos du Pocket Dimensional 1000','Back of the Pocket Dimensional 1000');
  $('band').textContent=t('RÉSONANCE DIMENSIONNELLE','DIMENSIONAL RESONANCE');
  if(cameraState==='ready'){
   noticeUntil=0;setAction(t('Capturer l’image','Capture image'));status();
@@ -367,6 +367,7 @@ function shoot(){
  playCue(2);
  const serial=String(shots).padStart(3,'0');
  modal(`<div class="slot"></div><div class="feed"><div class="ticket"><div id="ink">
+ <strong>POCKET DIMENSIONAL 1000</strong><div class="receipt-label">${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</div>
  <header>${t('N°','No.')} ${serial}<time>${new Date().toLocaleString(t('fr-FR','en-GB'))}</time></header>
  <canvas width="640" height="480" id="photo"></canvas>
  <div id="measurements"></div>

@@ -4,7 +4,7 @@ Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonct
 
 ## Jouer
 
-Ouvrir PHASME.html dans un navigateur moderne ou servir web/ avec `python3 -m http.server 3000 --directory web`. Pour le flux caméra, utiliser HTTPS ou localhost et autoriser la vidéo. Le jeu demande la caméra arrière à l’ouverture. La caméra en direct est la seule source. Le bouton EN ou FR et la touche M permettent de changer de langue.
+Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ avec `python3 -m http.server 3000 --directory web`. Pour le flux caméra, utiliser HTTPS ou localhost et autoriser la vidéo. Le jeu demande la caméra arrière à l’ouverture. La caméra en direct est la seule source. Le bouton EN ou FR et la touche M permettent de changer de langue.
 
 * Déplacer le réticule au toucher, à la souris ou avec les flèches. Chercher différents niveaux de détail. Le zoom change l’échelle des contours analysés.
 * Au signal vert, appuyer sur le bouton du dessus, Capturer l’image, l’imprimante ou Espace. Aucun tirage en l’absence de signal.
@@ -35,6 +35,14 @@ Le ticket interprète les mesures sous la forme de quatre propriétés fictives.
 Le bouton haut-parleur active les sons dans le navigateur. Le rythme du signal se resserre quand la résonance augmente. Un battement entre deux fréquences annonce la présence. La capture produit un claquement suivi du bruit du papier. Le navigateur et le port C utilisent le même synthétiseur entier dans core/sound.h avec une seule voix mono en PCM 16 bits à 8 kHz, soit 6 400 octets pour le tampon de 400 ms.
 
 Sur la caméra, le moteur réel assure le bruit du papier. Le chemin de lecture du SDK reste désactivé par défaut. Le pilote de référence écrit dans les registres 0x886c et 0x8874 également liés à la réinitialisation de l’écran sur la Vision. Vérifier le routage de l’amplificateur, les horloges, la coexistence avec le panneau, le budget mémoire et l’alimentation avant d’envisager PHASME_AUDIO=1. Les tests sur ordinateur vérifient les échantillons et les déclarations, sans exécuter le pilote physique.
+
+## Boîte, livret et affiches
+
+La page web/kit/index.html regroupe la maquette de la boîte, le livret A6 et les quatre affiches en français et anglais. Le gabarit carton-A3.pdf propose un prototype de 130 × 130 × 55 mm. Imprimer la première page en A3 à 100 %, contrôler la règle de 50 mm, essayer le pliage sur papier et vérifier le volume avec l’appareil et les deux rouleaux avant de passer au carton. La page 2 est le visuel sans le tracé de découpe. Pour reconstruire les PDF, utiliser Python 3, ReportLab et les polices Liberation Sans aux chemins indiqués dans art/print.py, puis exécuter `python3 art/print.py`.
+
+## Atelier de filaments
+
+L’atelier est indépendant du jeu. Voir lab/README.md pour reconstituer la planche interactive de 100 photos et retrouver leurs crédits. Les images de test ne sont pas incluses dans les sources.
 
 ## Reproduire les tests
 

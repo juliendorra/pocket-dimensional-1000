@@ -12,16 +12,16 @@ def data(name, mime):
 js = (web / 'game.js').read_text()
 js = js.replace("'hunt.wasm'", repr(data('hunt.wasm','application/wasm')))
 html = (web / 'index.html').read_text().replace('<script src="game.js"></script>', '<script>'+js+'</script>')
-html = html.replace("vision.png",data("vision.png","image/png"))
+html = html.replace("camera.png",data("camera.png","image/png"))
 if (web/'printer.wav').is_file():
     html = html.replace('data-printer-audio="printer.wav"', 'data-printer-audio="'+data('printer.wav','audio/wav')+'"')
 html = html.replace('<link rel="stylesheet" href="style.css">', '<style>'+(web/'style.css').read_text()+'</style>')
-(root.parent/'PHASME.html').write_text(html)
-with ZipFile(root.parent/'PHASME.zip','w',ZIP_DEFLATED) as z:
-    for folder in ('web','core','camera'):
-        for src in sorted((root/folder).glob('*')):
-            if src.is_file():
+(root.parent/'Pocket-Dimensional-1000.html').write_text(html)
+with ZipFile(root.parent/'Pocket-Dimensional-1000.zip','w',ZIP_DEFLATED) as z:
+    for folder in ('web','core','camera','lab','art'):
+        for src in sorted((root/folder).rglob('*')):
+            if src.is_file() and 'photos' not in src.parts and '__pycache__' not in src.parts and src.name != 'preview.html':
                 z.write(src,src.relative_to(root))
     for name in ('README.md','Makefile','package.py'):
         z.write(root/name,name)
-    z.writestr('PHASME.html',html)
+    z.writestr('Pocket-Dimensional-1000.html',html)
