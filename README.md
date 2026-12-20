@@ -15,7 +15,7 @@ Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ av
 
 ## Mesure et fabrication du tirage
 
-Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. La résonance dimensionnelle affichée dans le viseur correspond au score de détection. Les 100 barres affichent la densité de détails sur une bande de 64 lignes. Le soulignement suit la zone mesurée. « Agrandir le viseur » conserve les 320 × 240 pixels de l’écran RGB565. La palette bleue du viseur code la luminosité visible, sans mesure de température.
+Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. La résonance dimensionnelle affichée dans le viseur correspond au score de détection. Les 100 barres affichent la densité de détails sur une bande de 64 lignes. Le soulignement suit la zone mesurée. « Agrandir le viseur » conserve les 320 × 240 pixels de l’écran RGB565. Les 30 lignes d’état et les 52 lignes de l’analyseur laissent 320 × 158 pixels visibles pour la scène. Comme le transfert NV21 du port Survey, le simulateur partage une paire de composantes couleur entre quatre pixels, soit 160 × 79 paires pour la scène. La palette bleue du viseur code la luminosité visible, sans mesure de température.
 
 À chaque capture, le moteur compare les contrastes locaux avec ceux des douze derniers lieux. Un léger déplacement ou changement de distance peut ainsi conserver le même être. Le bouton marche/arrêt du simulateur et le rechargement effacent cette mémoire. Aucun cliché ni coordonnée GPS n’y est stocké.
 
@@ -61,7 +61,9 @@ L’atelier est indépendant du jeu. Voir lab/README.md pour reconstituer la pla
 
 ## Vision instantanée Action 3222538 · carte 211646
 
-Le [port dédié à cette carte](camera/vision211646/README.md) utilise le dépôt de Jonathan Perret. L’écran, les touches, le moteur de jeu et le tirage en mémoire sont communs aux deux versions, l’une avec une image injectée dans l’émulateur, l’autre avec le pilote expérimental du capteur 0. Le tirage fait 384 × 672 points. SHUTTER ou PRINT prépare les pixels dans la RAM. La tête et le moteur restent éteints. Aucun essai physique n’a été réalisé.
+Le [port dédié à cette carte](camera/vision211646/README.md) utilise le dépôt de Jonathan Perret. La version expérimentale **Survey** utilise les deux capteurs et peut activer la tête thermique et le moteur. En présence d’une anomalie, maintenir SHUTTER ou PRINT une seconde confirme un tirage de 384 × 48 points. Seul l’émulateur a servi à tester ce port. La tension de la batterie reste inconnue.
+
+Les deux versions antérieures partagent le tirage virtuel, l’une avec une image injectée dans l’émulateur, l’autre avec le pilote expérimental du capteur 0. Le tirage fait 384 × 672 points. SHUTTER ou PRINT prépare les pixels dans la RAM. La tête et le moteur restent éteints. Aucun essai physique n’a été réalisé.
 
 Avec Python, Pillow et un compilateur C, on peut aussi traiter une copie de photo sur ordinateur. Le JPEG de sortie est destiné à un essai avec le menu d’impression du firmware d’origine. Sa reconnaissance par l’appareil reste à vérifier.
 

@@ -112,3 +112,23 @@ This is the host JPEG, made from [Beautiful Trees In A Backyard](https://commons
 Starting point for integration is a04aefe. We checked [32 upstream commits](https://github.com/jonathanperret/vision-print-cam/compare/2233f60...deb2e4a), including the standalone SDK, two-lens live preview, the panel tear fix, the Rust SDK and web emulator, and the staged printer tests. The published firmware image supplies the verified sensor tables. The [owner’s test report](https://github.com/jonathanperret/vision-print-cam/commit/c33a763) supersedes the older “emulator only” note in printer4. The owner saw a successful mirrored-buffer print. Reversing the order of dots on the head makes the text readable.
 
 The verified job is 384 × 48 dots, followed by 80 feed lines. Our earlier 384 × 672 virtual print is fourteen times as long. We will preserve the tested job length, pass budget and interlocks for a first compact receipt. The full photo remains available through the existing offline and simulation paths. We will test the combined image in software without connecting to a camera.
+
+## 15 · Matching the live display
+
+The previous simulator already used the 320 × 240 RGB565 framebuffer. We traced what happens between that buffer and the glass. The status bar occupies 30 rows and the analyzer occupies 52. They move out of the way of the aiming square. In every position, 320 × 158 samples remain visible. Survey sends the panel an NV21 image with one pair of colour values for every 2 × 2 block. That gives the live area 160 × 79 colour pairs. We reproduced the conversion and the emulator’s RGB565 output in [panel.js](web/panel.js). Enlarging the view shows the same pixels. Detection still sees all 320 × 240 samples, and the web receipt keeps its 640 × 480 source.
+
+The rendered web panel and emulator output agreed on all 76,800 pixels after printing with both lenses, including the English and French overlays. This verifies the software conversion against the model. Actual optics, sensor scaling and physical colour reproduction remain unmeasured. The managed browser preview relay timed out during this pass. The public deployment succeeded. The phone layout was not rechecked on a device.
+
+![Survey LCD](camera/vision211646/proofs/survey.png)
+
+## 16 · From a photograph to head pulses
+
+[Survey](camera/vision211646/README.md) shares the game’s scene development code and uses the standalone SDK at 2ba7db6. We kept Jonathan’s 48-line job and replaced the fixed test pattern with an in-memory strip. A thumbnail gives context and a second view brings the filaments closer. The four readings occupy the other half. We adjusted photo darkness to reserve headroom below the upstream limit. The hardware path assumes a full battery. It has no voltage measurement. This is a reason to keep the first experiment short.
+
+![Simulated dot passes viewed from the paper side](camera/vision211646/proofs/strip.png)
+
+The first integrated test showed a live scene but missed button presses. The colour conversion was taking longer than the ADC’s five-millisecond timeout between polls. Polling every two rows fixed it. The next test printed successfully but failed to recover the same lens. The preview model checked lens power only at selected events, missing a power pulse between bus operations. We taught the combined model to observe the writes that select a sensor. The board still requires a valid ID before it will proceed.
+
+We ran the integrated emulator twice, with a synthetic pattern and the same CC0 backyard photograph as section 13. For each input we tested front capture with SHUTTER and mirrored selfie capture with PRINT held through recovery. For each complete job Jonathan’s checker reconstructed 3,072 passes, 512 motor half-steps including the feed, and 18,432 dot positions with zero differences from the host renderer. The display recovered without revealing the developed image. A short press, a flat scene, a supply already high and a bad sensor ID produced no print. Missing paper, a hot head and open or shorted thermistor readings produced zero strobes. Losing paper or simulating a rapid temperature rise during a job stopped it after 1,344 of the 3,072 pulses and the supply returned low.
+
+The [next four upstream commits](https://github.com/jonathanperret/vision-print-cam/compare/deb2e4a...6e20b26) added Rust toolchain setup and a key-ladder pitch demo. The preview and printer code stayed unchanged. We kept the tested revision pinned. There has been no physical launch of Survey, no flash write and no full-length hardware print.

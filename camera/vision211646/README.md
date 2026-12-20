@@ -1,10 +1,48 @@
 # Vision Print Camera 211646
 
+## Survey · experimental RAM application
+
+**Survey can drive the physical motor and thermal head.** It is for the Vision Print Camera 211646 only. No hardware run or flash write was performed for this port. The SDK manifest describes the generic board profile (one camera, printer false). Our application adds two sensor selections and a printer driver outside the SDK. Treat the binary as printer capable.
+
+Jonathan Perret [confirmed a short print on the camera](https://github.com/jonathanperret/vision-print-cam/commit/c33a763). Survey keeps that 384 × 48 geometry and 80 unheated feed lines. It uses [preview](https://github.com/jonathanperret/vision-print-cam/tree/deb2e4a/preview) and [printer4](https://github.com/jonathanperret/vision-print-cam/tree/deb2e4a/printer4). The fixed printer test pattern becomes a writable buffer in external RAM. The driver logic and timing loops stay unchanged.
+
+![Simulated phone panel](proofs/survey.png)
+
+![Reconstruction of simulated head passes, doubled in size](proofs/strip.png)
+
+BACK switches between the front and mirrored selfie sensors. M switches between English and French. UP and DOWN change the scan row. A positive detection unlocks SHUTTER or PRINT. Hold one key for a second to confirm the frozen frame. Release early to cancel. The print shows the whole frame, an enlarged crop around the scan and four readings. Only the paper path receives the developed image. The five-second cooldown and fresh keypress prevent automatic repeats. A printer fault disables further captures until restart.
+
+The app lowers PA9 before enabling any print, checks startup pins, stops capture, drains the LCD transfer and waits for the UART queue before handing shared pins to the printer. The driver checks the supply, paper, thermistor, timing, watchdog and motor state. The strip targets at most 22% of all dot passes, below printer4’s 25% rejection threshold. The driver assumes battery level 4 and does not measure voltage. Electrical timing, image quality, thermal response, recovery and battery behavior need bench verification. Do not extend the job or chain strips on the strength of the simulation.
+
+### Build and test without a camera
+
+From this directory, use a separate sibling checkout for Survey. Keep the older builds on their own revision. Python 3, Pillow, pyelftools, Node, make, zlib headers, a native compiler and the AppoTech toolchain are required.
+
+```sh
+git clone https://github.com/jonathanperret/vision-print-cam ../../../vision-survey
+git -C ../../../vision-survey checkout deb2e4a50cd49de1e221a24f09d73756dcc551cb
+git -C ../../../vision-survey submodule update --init appotech-sdk
+git -C ../../../vision-survey/appotech-sdk submodule update --init third_party/tinyusb third_party/picolibc
+```
+
+Build the [standalone SDK toolchain](https://github.com/jonathanperret/appotech-sdk/tree/2ba7db60d9759cf46881cdc783196a923cfa2bc7) under appotech-sdk/toolchain/install. An existing compatible patched toolchain in the older Doom submodule of the same upstream checkout also works. The upstream public stock image supplies the verified sensor tables at build time. The scripts do not communicate with a USB device.
+
+```sh
+python3 survey.py --root ../../../vision-survey
+python3 survey_test.py --root ../../../vision-survey
+# Optional local photo with strong detail in the central square
+python3 survey_test.py --root ../../../vision-survey /path/to/scene.jpg
+```
+
+The test combines the preview and printer4 emulator models, adds sensor power transition tracking, and substitutes a deterministic scene for their test ramp. It simulates key presses, checks for bus conflicts, compares the restored panel to the web simulator and reconstructs the head trace with Jonathan’s checker. The output under `out/survey/build` includes the RAM manifest, `front.png`, `front-hold.png`, `front-after.png`, `front-strip.png` and `selfie-strip.png`. Local test photos and traces stay in the ignored build directory. Rebuild before testing any change to the board sources.
+
+## Earlier emu and sensor builds · virtual paper only
+
 This is a RAM application for the board documented by [Jonathan Perret](https://github.com/jonathanperret/vision-print-cam/tree/2233f60411d6ab08d35c6a2479cf74d254c5e9aa). It uses the SDK's vision-211646 profile, its rotated NV3030B and ADC keys. Both application builds share the browser's detector, RGB565 display, registration and filament engine. The device uses a 320 × 240 luma plane for development while the phone retains a 640 × 480 print source. That difference can change the initial seed between devices.
 
 The sensor build is experimental. The mock can check register requests and software behavior. It cannot verify hardware timing, lens selection, image quality, power or temperature. No board has been programmed. There is no flash writer, heater, motor, SD or audio driver in the app. **SHUTTER and PRINT develop a private 384 × 672 raster in RAM. They do not feed paper.** Nothing sends the developed photo to the LCD.
 
-## Reproduce
+### Reproduce the earlier builds
 
 From this directory, with a C compiler, Python 3, Pillow, pyelftools, zlib headers and make installed, fetch the two upstream revisions as siblings of the game repository.
 
@@ -33,7 +71,7 @@ The tests press SHUTTER then M, compare `panel.png` before and `after.png` after
 
 M switches language. UP and DOWN change the scan row. BACK recenters it. Either capture key develops the next positive frame. Long POWER requests shutdown after the initial key release. No USB launch or flashing command is part of these scripts.
 
-## Printer boundary
+### Virtual printer boundary
 
 The [sensor notes](https://github.com/jonathanperret/vision-print-cam/blob/2233f60411d6ab08d35c6a2479cf74d254c5e9aa/re/sensor/notes.md) explain why the generic PD0 reset pulse is wrong here. The board-specific source transformation checks the upstream camera.c digest, uses the index 0 probe at 16 MHz, the 24 MHz setup table with CB and CC set to 30 hex, and avoids the other profile's PD0 writes. Sensor index 0 still needs a physical lens and orientation check.
 
@@ -58,7 +96,7 @@ node compare.cjs sensor
 
 This loads the actual shipped game WebAssembly, feeds it the same luma plane, reduces each emulated panel screenshot back to RGB565, then compares every pixel. It checks the English and French labels, aim, numeric score, trace, palette and absence of filaments after capture.
 
-## Bench result
+### Earlier emulator result
 
 The [native panel](proofs/panel.png) and [French panel](proofs/french.png) are direct emulator captures. The [roll](proofs/receipt.png) is the private virtual paper buffer in feed order. The [French playback JPEG](proofs/playback.jpg) is an offline export, rotated for landscape playback. The input photo is lab frame 002, [Beautiful Trees In A Backyard](https://commons.wikimedia.org/wiki/File:Beautiful_Trees_In_A_Backyard.jpg) by Chase Bohannon, CC0.
 
