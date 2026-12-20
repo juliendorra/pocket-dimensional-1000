@@ -3,3 +3,5 @@ test-sdk
 __pycache__/
 .DS_Store
 *.pyc
+lab/photos/
+lab/preview.html

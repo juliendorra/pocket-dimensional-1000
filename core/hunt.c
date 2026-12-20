@@ -45,6 +45,18 @@ static Edge anchor(const uint8_t *p,int w,int h,int x,int y,int radius){
     return best;
 }
 
+/* The comparison lab can change these four multipliers live. The camera
+ * build folds them away at compile time. 100 is the production baseline. */
+#ifdef PD_LAB
+static int bend=100,warp=100,strands=100,brightness=100;
+void tune(int a,int b,int c,int d){
+    bend=clamp(a,0,200);warp=clamp(b,0,200);
+    strands=clamp(c,0,200);brightness=clamp(d,0,200);
+}
+#else
+enum { bend=100,warp=100,strands=100,brightness=100 };
+#endif
+
 /* Bend scanlines perpendicular to the dominant axis of each bridge.
  * One scratch line keeps the image deformation independent of write order.
  * All curve and strand coordinates below use 8 fractional bits. */
@@ -65,6 +77,7 @@ static int bridge(uint8_t *p,int w,int h,Edge a,Edge b,int s,int winding,int spr
         int t=256*k/n,u=256-t,env=4*t*u/256;
         int phase=(t-128)*2;
         int curve=bow+(bendA*u-bendB*t)/256 + twist*phase/256;
+        curve=curve*bend/100;
         int center=start*256+dy*256*k/n+curve*env/256;
         int radius=s*spread*env/256+2*s;
         int pos=(vertical?a.y:a.x)+(dx>0?k:-k);
@@ -78,6 +91,7 @@ static int bridge(uint8_t *p,int w,int h,Edge a,Edge b,int s,int winding,int spr
             int d=v*256-center;
             int falloff=clamp(256-magnitude(d)/radius,0,256);
             int shift=(d*falloff/135+winding*s*640)*falloff/256;
+            shift=shift*warp/100;
             int at=clamp(v*256-shift*env/256,lo*256,hi*256);
             int f=at%256,j=at/256;
             int value=(line[j]*(256-f)+line[j<hi?j+1:j]*f)/256;
@@ -85,7 +99,7 @@ static int bridge(uint8_t *p,int w,int h,Edge a,Edge b,int s,int winding,int spr
         }
         /* Split the folded texture into asymmetrical caustics. Taper at
          * both ends. Silvery ridges have a narrow dark refraction fringe. */
-        int ribs=spread>15?13:7;
+        int ribs=(spread>15?13:7)*strands/100;
         for(int r=ribs-1;r>=0;r--){
             int seed=(a.strength+17*b.strength+167*r*r+73*r)%1531;
             int side=(r&1)?-1:1;
@@ -94,6 +108,7 @@ static int bridge(uint8_t *p,int w,int h,Edge a,Edge b,int s,int winding,int spr
             int offset=side*s*(r*(spread*13+2*sway)+seed%820)*env/256;
             int ridge=center+offset;
             int intensity=(r?65+seed%130:225)*clamp(env*2,0,256)/256;
+            intensity=clamp(intensity*brightness/100,0,255);
             int mid=ridge/256;
             int ref=clamp(mid,lo,hi);
             int shade=line[ref];

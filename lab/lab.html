@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Dimensional 1000 · Filament lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ea;color:#073938;font:16px Arial,sans-serif}
+header{padding:28px 4%;color:#fff7e2;background:#003b3c;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;margin:8px 0 0}
+small,figcaption,output,#progress{font:bold 12px monospace;letter-spacing:.03em}
+header small{color:#86e5ce}#progress{color:#fff;background:#b03b0f;padding:10px;border-radius:4px}
+nav,main{padding:18px 4%}nav{background:#fffcf2;border-bottom:1px solid #cdd8cd}
+.row,.sliders{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sliders{margin-bottom:20px;gap:22px}
+label{flex:1;min-width:120px;font-size:14px;font-weight:bold}
+output{float:right}
+input{display:block;width:100%;margin:12px 0 0;accent-color:#c44214}
+button,select{cursor:pointer;border:1px solid #bdcbc6;border-radius:5px;color:inherit;background:#fffdf6;font:600 14px Arial;padding:9px 13px}
+button:hover,select:hover{border-color:#d94b14}
+.selected,#save{background:#064d4b;color:white}
+#mode{margin-left:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));gap:26px 18px}
+figure{margin:0;min-width:0}figure button{border:0;padding:0;width:100%;background:#dfdfd2;display:block;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+figcaption{display:flex;justify-content:space-between;margin-top:8px;gap:10px;overflow-wrap:anywhere}
+a{color:inherit}p{line-height:1.55}.note{font-size:14px;color:#405b52;margin:0 0 20px}
+dialog{background:#fffcf2;color:#123e3c;border:none;width:min(960px,96vw);padding:20px;border-radius:10px}
+dialog::backdrop{background:#002628df}
+#compare{position:relative;margin:15px auto 0;width:min(100%,76vh);cursor:crosshair}
+#after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+#split{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #f16621;pointer-events:none}
+#title{flex:1}#info{font-size:14px;overflow-wrap:anywhere}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:1}}
+@media(max-width:600px){header{padding-top:18px;padding-bottom:18px}button,select{padding:8px;font-size:13px}.sliders{gap:15px}#mode{margin-left:0}#title{min-width:100%}}
+</style>
+<header><div><small>POCKET DIMENSIONAL 1000</small><h1>Filament lab</h1></div><b id="progress">0 / 100</b></header>
+<nav>
+<div class="sliders" id="controls"></div>
+<div class="row"><div id="groups" class="row"></div>
+<select id="mode" aria-label="View"><option value="print">Thermal print</option><option value="develop">Filaments</option><option value="gray">Original grayscale</option><option value="diff">Difference</option><option value="color">Source photo</option></select>
+<button id="reset">Reset</button><button id="save">Save settings</button></div>
+</nav>
+<main><p class="note">Select a photo to compare it with the original. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
+<p class="note" style="margin-top:32px">100 contributor photographs from Wikimedia Commons. Open a frame for the author, source and license. Each preview is cropped to 4:3 and processed locally. Adapted images retain their individual licenses.</p></main>
+<dialog id="detail"><div class="row"><b id="title"></b><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div>
+<div id="compare"><canvas id="before"></canvas><canvas id="after"></canvas><div id="split"></div></div>
+<input type="range" min="0" max="100" value="50" id="wipe" aria-label="Comparison split">
+<p id="info"></p><div class="row"><button id="aim">Auto aim</button><span>Click the image to move the scan point.</span></div></dialog>
+<script>
+const photos=/*PHOTOS*/;
+const $=id=>document.getElementById(id);
+const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('WASM64'),c=>c.charCodeAt(0)))).exports;
+const ptr=wasm.buffer(), yPlane=new Uint8Array(wasm.memory.buffer,ptr,640*480);
+const controls=['Curvature','Displacement','Strands','Intensity'],params=()=>controls.map(n=>+$(n).value);
+let active='All',selected=0,version=0,delay;
+const subset=()=>photos.filter(p=>active==='All'||active===p.group);
+function canvas(w=640,h=480){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})
+}
+const original=canvas(),sample=canvas(320,240),work=canvas();
+function gray(data){
+ const output=new Uint8Array(data.length/4);
+ for(let i=0,k=0;i<data.length;i+=4,k++)output[k]=(data[i]*77+data[i+1]*150+data[i+2]*29)>>8;
+ return output
+}
+async function load(p){
+ if(p.gray)return;
+ if(!p.loading)p.loading=(async()=>{
+  const img=new Image();img.src=p.data;await img.decode();
+  const w=Math.min(img.width,img.height*4/3),h=w*.75;
+  original.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,0,0,640,480);
+  sample.drawImage(original.canvas,0,0,320,240);
+  p.gray=gray(original.getImageData(0,0,640,480).data);
+  p.small=gray(sample.getImageData(0,0,320,240).data);
+  yPlane.set(p.small);let top=-1e9;
+  for(let y=36;y<=204;y+=12)for(let x=34;x<=286;x+=14){
+   const code=wasm.scan(ptr,320,x,y);
+   const merit=(code>>8?500:0)+(code&255)*.08-Math.hypot(x-160,y-120);
+   if(merit>top){top=merit;p.auto=[x,y]}
+  }
+  p.aim=p.auto;
+ })();
+ return p.loading;
+}
+async function draw(p,target,mode){
+ await load(p);
+ const [x,y]=p.aim;
+ yPlane.set(p.small);
+ const code=wasm.scan(ptr,320,x,y),level=code>>8;
+ yPlane.set(p.gray);
+ wasm.tune(...params());
+ p.links=wasm.expose(ptr,2,x,y,level||1);
+ p.reading=(level?(code&255)+'%':'—')+' · '+p.links+' links';
+ p.tag.textContent=p.reading;
+ const ctx=target.getContext('2d');
+ if(mode==='color'){const img=new Image();img.src=p.data;await img.decode();const w=Math.min(img.width,img.height*4/3),h=w*.75;ctx.drawImage(img,(img.width-w)/2,(img.height-h)/2,w,h,0,0,target.width,target.height);return}
+ const image=work.createImageData(640,480);
+ if(mode==='print'){
+ /*DITHER*/
+ }
+ for(let i=0;i<640*480;i++){
+  const j=i*4;
+  const v=mode==='gray'?p.gray[i]:mode==='diff'?Math.min(255,Math.abs(yPlane[i]-p.gray[i])*3):mode==='print'?image.data[j+3]?20:248:yPlane[i];
+  image.data[j]=image.data[j+1]=image.data[j+2]=v;image.data[j+3]=255;
+ }
+ work.putImageData(image,0,0);ctx.drawImage(work.canvas,0,0,target.width,target.height);
+}
+function schedule(){
+ const id=++version;
+ clearTimeout(delay);delay=setTimeout(async()=>{
+  const list=subset();
+  $('grid').replaceChildren(...list.map(p=>p.el));
+  let n=0;
+  for(const p of list){
+   if(version!==id)return;
+   await draw(p,p.canvas,$('mode').value);
+   $('progress').textContent=(++n)+' / '+list.length;
+   if(n%4===0)await new Promise(r=>requestAnimationFrame(r));
+  }
+ },80);
+}
+for(const name of controls){
+ const label=document.createElement('label');
+ label.innerHTML=name+'<output>100%</output><input type="range" id="'+name+'" min="0" max="200" value="100" step="5">';
+ $('controls').append(label);
+ $(name).oninput=()=>{label.querySelector('output').textContent=$(name).value+'%';schedule()};
+}
+for(const group of ['All',...new Set(photos.map(p=>p.group))]){
+ const b=document.createElement('button');b.textContent=group;
+ b.onclick=()=>{active=group;for(const btn of $('groups').children)btn.classList.toggle('selected',btn===b);schedule()};
+ if(group===active)b.classList.add('selected');
+ $('groups').append(b)
+}
+photos.forEach((p,i)=>{
+ p.index=i;p.el=document.createElement('figure');
+ p.el.innerHTML='<button><canvas width="400" height="300"></canvas></button><figcaption><span></span><b>…</b></figcaption>';
+ p.label=String(i+1).padStart(3,'0')+' / '+p.subject;
+ p.el.querySelector('span').textContent=p.label;
+ p.canvas=p.el.querySelector('canvas');p.tag=p.el.querySelector('b');
+ const btn=p.el.querySelector('button');btn.ariaLabel=p.label;btn.onclick=()=>openDetail(i)
+});
+async function openDetail(i){
+ selected=i;
+ const p=photos[i],mode=$('mode').value;
+ if(!$('detail').open)$('detail').showModal();
+ for(const id of ['before','after']){$(id).width=640;$(id).height=480}
+ await draw(p,$('before'),'gray');
+ await draw(p,$('after'),['color','gray'].includes(mode)?'develop':mode);
+ $('title').textContent=p.label+' · '+p.reading;
+ const link=(text,url)=>{const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener';return a};
+ $('info').replaceChildren(link(p.title,p.source),' · '+p.author+' · ',link(p.license,p.terms),' · aim '+p.aim.join(', '));
+}
+function move(d){
+ const list=subset();openDetail(list[(list.indexOf(photos[selected])+d+list.length)%list.length].index);
+}
+$('compare').onclick=e=>{
+ const b=$('compare').getBoundingClientRect(),p=photos[selected];
+ p.aim=[Math.round((e.clientX-b.left)*320/b.width),Math.round((e.clientY-b.top)*240/b.height)].map((v,i)=>Math.min(i?206:286,Math.max(33,v)));
+ openDetail(selected)
+};
+$('aim').onclick=()=>{photos[selected].aim=photos[selected].auto;openDetail(selected)};
+$('wipe').oninput=()=>{$('split').style.left=$('wipe').value+'%';$('after').style.clipPath='inset(0 0 0 '+$('wipe').value+'%)'};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('close').onclick=()=>$('detail').close();
+$('detail').onclose=()=>draw(photos[selected],photos[selected].canvas,$('mode').value);
+$('mode').onchange=schedule;
+$('reset').onclick=()=>{for(const n of controls){$(n).value=100;$(n).oninput()}for(const p of photos)p.aim=p.auto};
+$('save').onclick=()=>{
+ const preset={parameters:Object.fromEntries(controls.map(n=>[n,+$(n).value])),mode:$('mode').value,aims:photos.filter(p=>p.aim&&p.aim!==p.auto).map(p=>[p.id,...p.aim])};
+ const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(preset,null,2));a.download='pd1000-settings.json';a.click()
+};
+schedule()
+</script></html>
