@@ -23,6 +23,6 @@ with ZipFile(root.parent/'Pocket-Dimensional-1000.zip','w',ZIP_DEFLATED) as z:
         for src in sorted((root/folder).rglob('*')):
             if src.is_file() and 'photos' not in src.parts and '__pycache__' not in src.parts and src.name != 'preview.html':
                 z.write(src,src.relative_to(root))
-    for name in ('README.md','Makefile','package.py'):
+    for name in ('README.md','DEVLOG.md','Makefile','package.py'):
         z.write(root/name,name)
     z.writestr('Pocket-Dimensional-1000.html',html)

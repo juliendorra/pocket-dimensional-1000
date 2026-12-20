@@ -1,0 +1,63 @@
+# Pocket Dimensional 1000 · Development log
+
+What if an inexpensive instant camera could sense a being it could never show on its screen? The one piece of evidence would be a thermal print, already beginning to fade.
+
+The first four entries reconstruct decisions made before this repository existed, using the design conversation, the supplied hardware report and the publication history. Later entries refer to commits in this repository. Hardware details from the report have yet to be verified on the bench.
+
+## 01 · The camera that ran Doom
+
+A friend had demonstrated Doom on an Action Vision instant camera, product 3222538. This suggested enough computing power for a game. The report described an AppoTech JT5295 in the AX3295B family, little-endian OpenRISC, 2 MiB SPI NOR, a 240 × 320 NV3030B display, and seven keys sharing ADC channel 3. We carried the measured button thresholds into [the decoder](camera/vision.h).
+
+The warning about the unanalysed printer and sensor described the state of the earlier investigation. The actual goal was to use both. We looked for [the public Doom port](https://github.com/matu6968/Action_Digital_Kids_Camera_DOOM) and [the related SDK](https://github.com/matu6968/appotech-sdk/tree/9d2445caa5373ccbdcdfd69f813b705e9a3f2b78). Neither supplied a verified board profile for this unit. Even PA7 changes roles, from the reported status LED to the Silvergear paper input.
+
+We split the project into a shared integer C engine, an experimental [camera integration](camera/main.c) and a playable browser version. The host tests exercise the shutter, camera suspension, print submission and error paths with simulated devices. The real sensor, motor, head, thermal protections, power budget, screen reset and audio routing still need board-specific verification. PE15 stays untouched. See the [port notes](README.md#vision-instantanée-action-3222538--état-du-port).
+
+## 02 · Finding something in the trees
+
+The original idea was to hide beings between zones of high spatial frequency, especially in foliage. We chose gradients and their distribution across small blocks, cheap enough to try on a pocket device. A textured patch must have enough active blocks before the shutter unlocks. A single bright edge is less persuasive than detail spread throughout the reticle.
+
+The early web prototype was called PHASME. We switched to the phone’s live rear camera, used the supplied photograph of the device as the reference for its back and controls, and separated the 320 × 240 analysis from the 640 × 480 exposure. A simulated print fades in 60 seconds. Physical fading depends on paper, light and heat.
+
+## 03 · Invisible until printed
+
+A creature pasted over the image felt detached from the scene. We moved to filaments stretching between real contours and bending the original luminance. The blue false-color preview gives the impression of thermography. It encodes visible light. The screen reports dimensional resonance and never renders the being.
+
+We replaced a register, hunting guide and photo-source switch with a live-only camera, bilingual French and English controls, a gray shutter when locked and a white ring around red when ready. The receipt gives four fictional properties instead of a species name. Edge density became Earth tether, mean luminance became temporal drift, standard deviation became tachyon pulse and the connections inspired ubiquity. These are game readings.
+
+## 04 · Sound, fiction and the product
+
+The proximity cues, detection beat and shutter came from a shared 8 kHz mono synthesizer. We considered [a real printer recording](https://youtu.be/A8_HfgsX9HQ?t=156). No verified sample was bundled. The browser has a synthesized fallback, and physical audio remains disabled pending routing checks.
+
+After exploring names, the premise became a household survey product from a parallel world. The owner checks the corners of a room for resonance, presses once and receives a dimensional receipt. The smallest, friendliest appliance on the shelf still leaves the question of what lives in the house unanswered.
+
+## 05 · First repository snapshot · 8691ea3
+
+The first Git snapshot collected the game, shared renderer, camera code and first carton artwork. The role of the paper was already fixed. The visual identity was still changing. The public game retained the original PHASME URL so existing links would survive the new product name.
+
+## 06 · A repeatable photo lab · 5c12577
+
+One scene could make almost any renderer look convincing. We selected 100 everyday-looking photographs from 97 Wikimedia Commons contributors, 25 each for homes, holidays, landscapes and cities. We could judge framing, but could not verify the contributors’ professional status. The [manifest](lab/credits.json) preserves sources, authors and licenses. Photos are downloaded when rebuilding the offline lab and kept out of the public camera.
+
+The lab uses the same C exposure code as the game. We added curvature, displacement, strand and intensity controls, split comparisons and manual aiming. Automatic aiming first favored maximum resonance, which hid the interesting near-threshold cases. We changed it to prefer a valid patch near the center.
+
+## 07 · From mystical packaging to a household appliance · 6bef66b
+
+The first purple sky, luminous eye and rainbow aura pushed the fiction too far toward the mystical. We kept a hint of strangeness in a reassuring cream, teal and orange carton. The packaging dropped the real-world brand. The offer settled on 7,000 Units, including two rolls. A cat watching a corner and a family picnic became the two ad concepts.
+
+[The print generator](art/print.py) builds a bilingual eight-page A6 manual, four ads and an A3 cutting template. The 130 × 130 × 55 mm volume is provisional. Test the folds and fit with the camera and both rolls before committing to card.
+
+## 08 · What the thermal head does · d6707b3
+
+Scanned prints showed soft blacks, interlocking dots and bare paper. A comparison of the same flower at three strengths distinguished grayscale from binary dot printing. The [printer simulation](web/thermal.js) approximates a 384-dot head, optical spread and feed variation. The reference profile follows the related SDK’s serpentine 48-weight diffusion. The alternative uses a shorter kernel and varies its threshold more in smooth midtones than at edges.
+
+On nine flat fields, adaptive diffusion reduced variation in 8 × 8 dot coverage in eight cases. The reference profile retained the characteristic winding patterns in the scans, so it stayed the default. Neither test establishes how this exact camera prints. We added six-print proofs, portrait and landscape strips and prefiltered small previews to avoid screen aliasing.
+
+## 09 · A fauna instead of one repeated shape · 9f598fb
+
+The first renderer kept connecting opposite edges with four spokes. Varying curvature alone left the same silhouette. The backyard photograph in frame 002 became a controlled comparison for six structures, including branching growth, coiling ribs and trailing membranes. The first curves looked too much like line art. We refracted more of the underlying photograph, added dark edges around bright seams, lifted the background 30% toward white and kept a separate intensity control. We also constrained the free ends near the cropped paper edges.
+
+The 100-image check produced all six families. The lab preserves the previous renderer for comparisons. The full-frame game and lab agreed on identical test inputs. See [the lab guide](lab/README.md) for reproduction.
+
+## 10 · What makes it the same being?
+
+The checkpoint before this experiment is 9f598fb. That generator is repeatable for identical bytes, aim, detection band and settings. It mixes the strongest edge coordinates and gradient with 25 brightness samples. A tiny pan or a change in exposure can therefore replace the entire creature. The next test is whether nearby views retain a distinctive body, move with the scene and vary in their finer strands. Unrelated views and repeated patterns must be checked too.

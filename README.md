@@ -1,5 +1,7 @@
 # Pocket Dimensional 1000
 
+[Journal de développement depuis le premier prototype](DEVLOG.md)
+
 Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonctionne sans dépendance distante. Les filaments sont calculés à partir des contours de chaque cliché.
 
 ## Jouer
