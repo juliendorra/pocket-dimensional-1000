@@ -15,7 +15,9 @@ Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ av
 
 ## Mesure et fabrication du tirage
 
-Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. La résonance dimensionnelle affichée dans le viseur correspond au score de détection. La courbe représente une coupe horizontale. La palette bleue du viseur code la luminosité visible, sans mesure de température.
+Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. La résonance dimensionnelle affichée dans le viseur correspond au score de détection. Les 100 barres affichent la densité de détails sur une bande de 64 lignes. Le soulignement suit la zone mesurée. « Agrandir le viseur » conserve les 320 × 240 pixels de l’écran RGB565. La palette bleue du viseur code la luminosité visible, sans mesure de température.
+
+À chaque capture, le moteur compare les contrastes locaux avec ceux des douze derniers lieux. Un léger déplacement ou changement de distance peut ainsi conserver le même être. Le bouton marche/arrêt du simulateur et le rechargement effacent cette mémoire. Aucun cliché ni coordonnée GPS n’y est stocké.
 
 Il faut sept blocs actifs et un score de 32 ou plus. Les seuils internes 32, 55 et 82 séparent trois plages de texture. Ils devront être étalonnés avec le bruit et l’accentuation du vrai capteur.
 

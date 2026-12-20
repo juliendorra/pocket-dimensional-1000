@@ -21,13 +21,11 @@
 <button id="mode" aria-label="Changer de langue" title="Changer de langue"></button>
 <button id="print" aria-label="Tirage thermique" title="Tirage thermique"></button>
 <div class="screen waiting" id="screen">
-<canvas width="640" height="480" id="view"></canvas>
-<div class="hud">
-<div class="top"><span id="state">CAMÉRA</span><span class="battery"></span></div>
-<div id="target"><i></i><i></i><i></i><i></i><span>+</span></div>
-<div class="meter"><span id="band">RÉSONANCE DIMENSIONNELLE</span><strong id="percent">00%</strong><canvas id="wave" width="640" height="64"></canvas></div>
-</div></div>
+<canvas width="320" height="240" id="view" aria-describedby="state band percent"></canvas>
+<div class="hud"><span id="state"></span> <span id="band"></span> <span id="percent"></span></div>
 </div>
+</div>
+<button hidden id="expand" data-icon="expand"></button>
 <p id="hint" role="status">Autorisez la caméra pour explorer les alentours.</p>
 <button id="action" data-icon="cam">Activer la caméra</button>
 </main>

@@ -476,3 +476,12 @@ static int16_t pcm[SOUND_SAMPLES] __attribute__((aligned(32)));
 int16_t *audio_buffer(void){return pcm;}
 unsigned synth(unsigned cue,unsigned level){return render_sound(pcm,cue,level);}
 #endif
+
+#if defined(__wasm__) && !defined(PD_LAB)
+#include "lcd.h"
+static uint16_t screen[LCD_W*LCD_H];
+uint16_t *lcd(int x,int y,unsigned code,int fr){
+    lcd_draw(screen,frame,x,y,code,fr);
+    return screen;
+}
+#endif

@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
  mute:'M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6',
  volume:'M11 4 5 9H2v6h3l6 5z M15 8q4 4 0 8m3-11q7 7 0 14',
  power:'M12 2v10M6 5a9 9 0 1 0 12 0',
@@ -39,6 +40,7 @@ function localize(){
  for(const [id,label] of Object.entries(names)){
   $(id).setAttribute('aria-label',label);$(id).title=label;
  }
+ displayLabel();
  soundLabel();
  $('shell').alt=t('Dos du Pocket Dimensional 1000','Back of the Pocket Dimensional 1000');
  $('band').textContent=t('RÉSONANCE DIMENSIONNELLE','DIMENSIONAL RESONANCE');
@@ -56,21 +58,31 @@ const view=$('view').getContext('2d',{willReadFrequently:true});
 const sample=document.createElement('canvas');
 sample.width=320;sample.height=240;
 const sampler=sample.getContext('2d',{willReadFrequently:true});
-const wave=$('wave').getContext('2d');
+
 // Keep original pixels off-screen. Only the LCD uses the false-colour LUT.
 const raw=document.createElement('canvas');
 raw.width=640;raw.height=480;
 const input=raw.getContext('2d',{willReadFrequently:true});
 const display=view.createImageData(320,240);
-const palette=new Uint32Array(256);
+function displayLabel(){
+ const big=document.body.classList.contains('large');
+ $('expand').textContent=big?t('Voir le boîtier','Show camera body'):t('Agrandir le viseur','Enlarge viewfinder');
+ $('expand').setAttribute('aria-pressed',String(big));
+ icon($('expand'),'expand');
+}
+$('expand').onclick=()=>{
+ document.body.classList.toggle('large',!document.body.classList.contains('large'));
+ displayLabel();
+};
 function showPreview(){
  const pixel=display.data;
- for(let i=0;i<320*240;i++){
-  const rgb=palette[yPlane[i]],j=i*4;
-  pixel[j]=rgb>>>16;pixel[j+1]=(rgb>>>8)&255;pixel[j+2]=rgb&255;pixel[j+3]=255;
+ const lcd=new Uint16Array(engine.memory.buffer,engine.lcd(x,y,resonance|(bandIndex<<8),lang==='fr'),320*240);
+ for(let i=0;i<lcd.length;i++){
+  const rgb=lcd[i],j=i*4;
+  pixel[j]=(rgb>>11)*255/31;pixel[j+1]=(rgb>>5&63)*255/63;
+  pixel[j+2]=(rgb&31)*255/31;pixel[j+3]=255;
  }
- sampler.putImageData(display,0,0);
- view.drawImage(sample,0,0,640,480);
+ view.putImageData(display,0,0);
 }
 function measure(){
  let sum=0,squares=0,edges=0;
@@ -187,16 +199,6 @@ function status(){
   t('Présence détectée. Déclenchez maintenant.','Presence detected. Capture now.'):
   t('Visez des feuillages, un tissu ou des contours nets.','Aim at foliage, fabric or sharp edges.');
 }
-function drawWave(){
- wave.clearRect(0,0,640,64);
- wave.fillStyle='#87faff';
- for(let i=0;i<160;i++){
-  const p=Math.floor((i+.5)*2),offset=(Math.min(239,y)*320+p);
-  let edge=Math.abs(yPlane[offset+1]-yPlane[offset-1]);
-  const h=Math.min(62,3+Math.sqrt(edge)*4.5);
-  wave.fillRect(i*4,32-h/2,2,h);
- }
-}
 function gray(ctx,w,h){
  const image=ctx.getImageData(0,0,w,h),data=image.data;
  for(let i=0,j=0;i<data.length;i+=4,j++){
@@ -217,12 +219,12 @@ function frame(){
  resonance=result&255;
  const next=result>>8;
  scanSound(next);
- bandIndex=next;showPreview();status();drawWave();
+ bandIndex=next;showPreview();status();
 }
 function aim(a,b){
  x=Math.min(286,Math.max(33,Math.round(a)));
  y=Math.min(206,Math.max(33,Math.round(b)));
- $('target').style.left=x/3.2+'%';$('target').style.top=y/2.4+'%';frame();
+ frame();
 }
 function point(e){
  const r=$('screen').getBoundingClientRect();
@@ -242,7 +244,7 @@ function stop(){
  silence();
  request++;pending=false;
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
- view.clearRect(0,0,640,480);input.clearRect(0,0,640,480);bandIndex=resonance=0;
+ view.clearRect(0,0,320,240);input.clearRect(0,0,640,480);bandIndex=resonance=0;
  $('action').classList.remove('ready','shutter');
  for(const id of ['capture','print'])$(id).disabled=true;
  $('screen').classList.remove('found');
@@ -281,6 +283,7 @@ function showPrompt(){
   load:[t('Erreur de chargement','Loading error'),t('Rechargez la page via HTTPS.','Reload the page over HTTPS.'),t('Recharger','Reload')]
  };
  const [message,detail,button]=messages[cameraState];
+ $('expand').hidden=true;document.body.classList.remove('large');displayLabel();
  $('screen').classList.add('waiting');
  $('screen').dataset.message=message;
  $('state').textContent=t('CAMÉRA','CAMERA');
@@ -308,6 +311,7 @@ async function startCamera(){
   await video.play();
   if(request!==id)return;
   pending=false;cameraState='ready';
+  $('expand').hidden=false;
   $('screen').classList.remove('waiting');
   setAction(t('Capturer l’image','Capture image'));
   noticeUntil=0;zoom=1;aim(160,120);
@@ -322,7 +326,7 @@ $('back').onclick=()=>{
 $('power').onclick=()=>{
  if(!on){startCamera();return}
  if(cameraState==='load')return;
- stop();on=false;document.body.classList.add('off');
+ engine?.forget();stop();on=false;document.body.classList.add('off');
  cameraState='off';showPrompt();
 };
 window.addEventListener('pagehide',()=>{
@@ -380,7 +384,7 @@ window.onkeydown=e=>{
 };
 fetch('hunt.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b)).then(module=>{
  engine=module.instance.exports;ptr=engine.buffer();
- for(let i=0;i<256;i++)palette[i]=engine.palette(i);
+
  yPlane=new Uint8Array(engine.memory.buffer,ptr,640*480);
  frame();setInterval(()=>{if(!document.hidden)frame()},100);
 }).catch(()=>{stop();cameraState='load';showPrompt()});
