@@ -81,6 +81,7 @@ static int locate(const uint8_t *p,int s,Edge *root,unsigned *key,int *band,int 
             *band=a->band;a->used=++tick;reused=1;return 16;
         }
         for(int z=11;z<=24;z++)for(int dy=-5;dy<=5;dy++)for(int dx=-6;dx<=6;dx++){
+            if(dx==-6&&dy==-5)pd_service();
             int px=160+(a->x-160)*z/16+8*dx,py=120+(a->y-120)*z/16+8*dy;
             if(magnitude(px-x)>72||magnitude(py-y)>64)continue;
             int votes=0,bad=0,support=0,k=0;

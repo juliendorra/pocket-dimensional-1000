@@ -64,7 +64,7 @@ def prepare(root,live):
     recipe=(ref/'Makefile').read_text()
     recipe=recipe.replace('$(abspath ..)',str(root)).replace('main.c sensor_stock.c stubs.c',' '.join(sources))
     recipe=recipe.replace('sensor_stock.h font.inc','$(wildcard *.h)').replace('sensorid.','pd.').replace('pd.ld','sensorid.ld')
-    recipe=recipe.replace('EXTRA_CFLAGS ?=', 'EXTRA_CFLAGS := -I.'+(' -DLIVE' if live else ''))
+    recipe=recipe.replace('EXTRA_CFLAGS ?=', 'EXTRA_CFLAGS := -I. -DPD_COOPERATIVE'+(' -DLIVE' if live else ''))
     (folder/'Makefile').write_text(recipe)
     return folder
 

@@ -1,4 +1,9 @@
 #include "hunt.h"
+#ifdef PD_COOPERATIVE
+extern void pd_service(void);
+#else
+#define pd_service() ((void)0)
+#endif
 
 static int clamp(int x,int a,int b){return x<a?a:x>b?b:x;}
 static int magnitude(int n){return n<0?-n:n;}
@@ -355,6 +360,7 @@ static void develop(uint8_t *p){
     uint8_t line[640],paper[256],spread[640];
     for(int i=0;i<256;i++)paper[i]=(uint8_t)(i+(255-i)*lift/100);
     for(int y=0;y<field.h;y+=ROWS){
+        pd_service();
         if(y+ROWS<inset*field.s||y>=field.h-inset*field.s)continue;
         for(int i=0;i<w*ROWS;i++)shadow[i]=glint[i]=0;
         for(int i=0;i<field.n;i++)draw_arc(field.arc[i],y);

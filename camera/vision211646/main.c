@@ -23,7 +23,8 @@ static uint8_t frame[320*240*3/2] EXT,scratch[320*240] EXT;
 uint8_t paper[DOTS] EXT;
 volatile unsigned paper_ready;
 
-static void service(void){
+void pd_service(void){
+    (void)apx_ticks();
     apx_debug_poll();apx_buttons_poll();apx_display_poll();apx_maintenance();
 }
 static int acquire(void){
@@ -32,7 +33,7 @@ static int acquire(void){
     if(stk_printer_supply_high())return -1;
     if(apx_camera_scaled_start(frame,sizeof frame,320,240,320))return -1;
     do{
-        service();apx_camera_poll();apx_camera_get_info(&cam);
+        pd_service();apx_camera_poll();apx_camera_get_info(&cam);
     }while(cam.state==APX_CAMERA_CAPTURING);
     return cam.state==APX_CAMERA_DONE?0:-1;
 #else
@@ -46,14 +47,14 @@ int main(void){
     apx_usb_init();apx_buttons_init();apx_display_init();
     uint32_t end=apx_ticks()+3*32768;
     while(apx_display_status()!=APX_DISPLAY_READY){
-        service();
-        if(apx_deadline_expired(end)){printf("LCD timeout\n");for(;;)service();}
+        pd_service();
+        if(apx_deadline_expired(end)){printf("LCD timeout\n");for(;;)pd_service();}
     }
-    int fr=0,y=120,dirty=1,failed=0,armed=0;
-    uint32_t prev=0,held=0;
+    int fr=0,y=120,dirty=1,failed=0,armed=0,acquired=0;
+    uint32_t prev=0,held=0,expiry=0;
     paper_ready=0;
     for(;;){
-        service();
+        pd_service();
         struct apx_buttons_info keys;
         apx_buttons_get_info(&keys);
         unsigned pressed=keys.state&~prev;
@@ -64,21 +65,33 @@ int main(void){
         if(pressed&APX_BUTTON_UP){if(y>48)y-=16;dirty=1;}
         if(pressed&APX_BUTTON_DOWN){if(y<192)y+=16;dirty=1;}
         if(pressed&APX_BUTTON_EXIT){y=120;dirty=1;}
-        if(!failed&&(pressed&(APX_BUTTON_SHUTTER|APX_BUTTON_PRINT))){
+        if(paper_ready&&apx_deadline_expired(expiry)){
+            paper_ready=0;
+            memset(paper,0,sizeof paper);
+        }
+        if(acquired&&!failed&&(pressed&(APX_BUTTON_SHUTTER|APX_BUTTON_PRINT))){
             paper_ready=0;
             unsigned n=receipt(paper,scratch,frame,160,y,fr);
+            memset(scratch,0,sizeof scratch);
             if(n){
+                expiry=apx_ticks()+60u*32768u;
                 paper_ready=1;
                 printf("PD1000 receipt %u links, return %d\n",n,matched());
             }else printf("PD1000 no signal\n");
         }
         if(!dirty||apx_display_status()!=APX_DISPLAY_READY)continue;
         dirty=0;
-        if(!failed&&acquire())failed=1;
+        if(!failed&&acquire()){
+            failed=1;
+#ifdef LIVE
+            apx_camera_shutdown();
+#endif
+        }
         if(failed){
             memset(panel,0,sizeof panel);
             label(panel,16,112,fr?"CAPTEUR INDISPONIBLE":"SENSOR UNAVAILABLE",0xffff);
         }else{
+            acquired=1;
             unsigned code=scan(frame,320,160,y);
             lcd_draw(panel,frame,160,y,code,fr);
 #ifdef LIVE

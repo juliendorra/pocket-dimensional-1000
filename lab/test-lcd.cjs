@@ -28,3 +28,17 @@ for(let y=189;y<214;y++){
 }
 assert.notDeepEqual(active.slice(193*320,200*320),blank.slice(193*320,200*320));
 console.log('LCD 320x240, light/dark fields, edge aim, FR/EN, isolated texture and source preservation passed.');
+function luminance(rgb){
+ const [r,g,b]=[(rgb>>11)/31,((rgb>>5)&63)/63,(rgb&31)/31]
+  .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return .2126*r+.7152*g+.0722*b;
+}
+const bg=luminance(active[0]);
+const ratios=[];
+for(const [start,stop] of [[0,30],[188,240]]){
+ const tones=new Set(active.slice(start*320,stop*320));
+ assert(tones.size>1);
+ for(const tone of tones)if(tone!==active[0])ratios.push((luminance(tone)+.05)/(bg+.05));
+}
+assert(Math.min(...ratios)>=7);
+console.log('Minimum RGB565 text and trace contrast',Math.min(...ratios).toFixed(1));

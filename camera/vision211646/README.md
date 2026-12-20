@@ -48,3 +48,12 @@ python3 stock.py original.jpg receipt.jpg --fr
 ```
 
 The output is a candidate for the camera's original playback and print menu. The stock file browser's naming requirements, rotation, scaling and actual print result have not been tested. This is a separate offline experiment. It makes no writes to the device.
+
+For a pixel comparison after both emulator runs, use Node.js and Pillow.
+
+```sh
+node compare.cjs emu
+node compare.cjs sensor
+```
+
+This loads the actual shipped game WebAssembly, feeds it the same luma plane, reduces each emulated panel screenshot back to RGB565, then compares every pixel. It checks the English and French labels, aim, numeric score, trace, palette and absence of filaments after capture.

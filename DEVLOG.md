@@ -85,3 +85,9 @@ At phone scale, the whole camera only leaves about 169 CSS pixels for the LCD on
 The application renders the shared LCD and accepts the ladder keys. The sensor path selects index 0, checks for a powered printer supply and verifies the 0x39 ID before sending a setup table. The emulator has no image sensor. We added a host-only test that supplies a luma frame plus a second test with a mock sensor bus and DMA completion, including failure cases. We are building the AppoTech toolchain from its pinned sources. The compiler needs little-endian OpenRISC and no branch delay slots.
 
 The printer code in the reference repository is a model based on static analysis. We translated the comparisons into 0–32 positive passes per dot in memory. An initial paper proof forced the reader to turn the camera photo sideways to read the values. The second version puts both upright in landscape orientation. A host test checked all 33 levels, rejected a flat field, retained photo pixels across a language change and encoded a baseline JPEG for an optional stock playback experiment. We have no measurements for safe heating, and no stock playback or physical sensor test. The app never enables printer power.
+
+### Timing and readability checks
+
+The SDK extends a 14-bit timer in software. A computation that monopolizes the processor for half a second could miss a wrap. The board now services the timer and peripherals between scale hypotheses and between strips of the rendered image. It clears the working copy after development and expires the virtual receipt after one minute.
+
+`node lab/test-return.cjs` now exercises the shipped 640 × 480 WebAssembly path, including a return after another capture, a different detection band, the 12-place replacement policy and memory reset. The LCD test measures a minimum nominal contrast of 16.3 to 1 for the text and analyzer against their backing, computed from RGB565 values. The physical display and ambient light remain unmeasured.
