@@ -174,3 +174,11 @@ Both simulator routes passed the video-stream harness, shutter, language, ticket
 ## 22 · Field camera protocol
 
 Checkpoint 1def303. Compare the two shipped WebAssembly builds on the same live exposure. Keep the public game independent. The private field camera will record a reference, a candidate, the operator's judgment and the GPS/time suggestion separately. Location must never reach either generator. A nearby building, a new floor or a camera turned around in place can invalidate the suggestion. Preserve the exact input pixels for replay and make saving a deliberate action.
+
+## 23 · Paired captures for future benchmarks
+
+The private field camera runs the two published 1def303 WebAssembly engines on copies of one 640 × 480 luminance frame. Each review presents both simulated thermal prints, the color source and the pinned reference. Only explicit saves reach the archive. Discarding restores a snapshot of the landmark engine so a rejected shot cannot become a hidden part of the next test. New series and archive reference selections start with a cold matcher.
+
+The GPS/time suggestion combines distance, two accuracy radii and a ten-minute visit window. Missing or imprecise fixes can leave the label unresolved. An operator can correct the suggestion and both values remain available to measure labeling error. A later return to the same spot is a separate visit. The [field protocol](field/README.md) records the thresholds and replay instructions.
+
+The private Site stores metadata in D1 and images in R2. The two read-only analysis tools omit coordinates. The first deployment had no observations table. Packaging the migration journal and SQL at the archive root fixed it. We verified the production columns and owner-only policy. The local harness tested simulated capture, GPS, pairing, discard, retry, owner isolation, read-only tools, deletion and exact result replay. No user photographs went into the repo or the tests. The managed preview relay timed out, so physical camera, browser GPS and hosted image retrieval still require a field test.

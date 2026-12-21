@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111416"><title>Pocket Dimensional 1000 · Field Camera</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="brand"><svg width="35" height="35" viewBox="-20 -20 40 40" fill="none" stroke="#ff6338" stroke-width="2.4"><ellipse rx="17" ry="7" transform="rotate(-45)"/><ellipse rx="7" ry="17" transform="rotate(-45)"/><circle r="3" fill="#ff6338"/></svg><strong>POCKET<br>DIMENSIONAL <b>1000</b></strong></div>
+<nav><button id="lang">FR</button><button id="library"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 5h18v4H3zM5 9v11h14V9M9 13h6"/></svg><span id="count">0</span></button></nav></header>
+<main>
+<section id="live">
+<div class="line"><h1 data-i="field"></h1><span id="clock"></span></div>
+<div class="glass">
+<video autoplay muted playsinline hidden></video><canvas id="view" width="320" height="240"></canvas>
+<div id="cover"><div class="dial"><i></i></div><button id="start" class="primary" data-i="start"></button><span id="hint" role="status"></span></div>
+</div>
+<div class="bar"><button id="gps"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle r="7" cx="12" cy="12"/><circle r="2" cx="12" cy="12"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg><span id="fix"></span></button><button id="off" disabled data-i="pause"></button></div>
+<div class="controls"><button id="minus" disabled>−</button><output id="zoom">1×</output><button id="shutter" disabled><i></i></button><button id="plus" disabled>+</button></div>
+<p id="status" role="status"></p>
+<div id="refbar"><div id="thumb"></div><div><b data-i="ref"></b><span id="reference"></span></div><button id="reset" data-i="reset"></button></div>
+<p class="minor" data-i="how"></p>
+</section>
+<section id="review" hidden>
+<div class="line"><h1 id="reviewTitle"></h1><span id="reviewTime"></span></div>
+<div id="proof"></div>
+<div id="labeling"><div class="line"><h2 data-i="same"></h2><span id="distance"></span></div>
+<p id="suggest"></p>
+<div id="choices"><button data-label="same" data-i="yes"></button><button data-label="different" data-i="no"></button><button data-label="unsure" data-i="unknown"></button></div>
+</div>
+<p class="minor" id="disclosure"></p>
+<div class="actions"><button id="discard" data-i="discard"></button><button class="primary" id="send" data-i="send"></button></div>
+</section>
+<section id="archive" hidden>
+<div class="line"><h1 data-i="archive"></h1><button id="back" data-i="back"></button></div>
+<p class="minor" data-i="archiveHelp"></p><div id="list"></div>
+<button id="more" data-i="more" hidden></button>
+</section>
+<p id="error" role="alert"></p>
+</main>
+<dialog id="detail"><div class="line"><strong id="caption"></strong><button id="close" data-i="close"></button></div><img id="image" alt=""><div id="files"></div></dialog>
+<script>/*CODE*/</script></body></html>

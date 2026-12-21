@@ -90,3 +90,7 @@ make check-sdk SDK=../appotech-sdk
 ```
 
 Le test utilise les en-têtes Silvergear uniquement pour valider l’API. Il vérifie l’absence de capture sur image uniforme, la suspension avant impression, le contenu de la copie et l’intégrité du viseur. Il ne valide ni une édition de liens OpenRISC ni le matériel.
+
+## Caméra de terrain privée
+
+La [caméra de test](field/README.md) applique les deux moteurs à la même prise de vue. On peut comparer leurs tirages, corriger la suggestion de lieu issue du GPS et de l’heure, puis envoyer les photos et mesures aux archives privées pour de futurs essais. Le jeu public ne collecte aucune de ces données.
