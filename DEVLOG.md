@@ -212,3 +212,7 @@ The follow-up restored confirmation. Capture now freezes the graphs and develops
 “Echo from the future” is already in [our baseline](https://github.com/juliendorra/pocket-dimensional-1000/blob/8691ea3/web/game.js#L376-L377). Positive rounded temporal drift chooses the future, negative the past and zero the synchronous message. [Jonathan’s port](https://github.com/jonathanperret/vision-print-cam/blob/f010c4e/rust-sdk/pd1000/core/src/receipt.rs#L75-L85) explicitly describes the browser rule. Neither commit cites an external source.
 
 Both routes passed Node tests using their shipped WebAssembly modules and simulated live frames, including a language round trip during review, the two confirmation buttons, discard and expiry. We inspected both languages at native LCD size and rendered a sample receipt. The managed browser relay timed out. Physical phone testing remains open. Published as Site version 13. The Mac RAM package was left unchanged.
+
+## 28 · Dimension discretization
+
+The original “Développement” banner was in the Rust RAM port. A source patch against 9dde170 replaces it with two fixed lines and one to three cyan dots. The simulator holds the same frozen exposure for three quarter-second phases before the readings appear. Changing language keeps the current phase. Discard, power off or camera loss cancels pending callbacks. The one-minute confirmation window starts with the readings.

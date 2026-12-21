@@ -44,7 +44,7 @@ function localize(){
  soundLabel();
  $('shell').alt=t('Dos du Pocket Dimensional 1000','Back of the Pocket Dimensional 1000');
  $('band').textContent=t('RÉSONANCE DIMENSIONNELLE','DIMENSIONAL RESONANCE');
- if(review){showAnalysis();return}
+ if(review){if(review.dots)showProcessing();else showAnalysis();return}
  if(cameraState==='ready'){
   noticeUntil=0;setAction(t('Capturer l’image','Capture image'));status();
   if(engine&&!dialog.open&&detector.last!==null)showPreview();
@@ -116,7 +116,7 @@ function stats(m){
 }
 const x=160,y=120;
 const detector=new Resonance();
-let review=null,expiry;
+let review=null,expiry,processingTimer;
 const reviewLCD=new Uint16Array(320*240);
 function resetLock(){
  detector.reset();
@@ -350,6 +350,48 @@ dialog.onclose=()=>{
 function echoText(shift){
  return shift<0?t('ÉCHO DU PASSÉ','ECHO FROM THE PAST'):shift>0?t('ÉCHO DU FUTUR','ECHO FROM THE FUTURE'):t('SYNCHRONE','IN SYNC');
 }
+function showProcessing(){
+ const first=t('DISCRÉTISATION','DIMENSION'),second=t('DIMENSIONNELLE','DISCRETIZATION');
+ rect(reviewLCD,0,0,320,52,0x0044);
+ lcdText(reviewLCD,160-first.length*6,8,first,0xbfe9);
+ const left=160-(second.length+3)*6;
+ lcdText(reviewLCD,left,30,second,0xbfe9);
+ lcdText(reviewLCD,left+second.length*12,30,'.'.repeat(review.dots),0x5fff);
+ renderPanel(reviewLCD,display.data);
+ view.putImageData(display,0,0);
+ $('state').textContent=first+' '+second;
+ $('hint').textContent=t('Discrétisation dimensionnelle…','Dimension discretization…');
+ $('action').textContent=t('Analyse en cours','Analysing');
+}
+function beginProcessing(){
+ // Preserve the locked LCD before the engine reuses the luma buffer.
+ reviewLCD.set(new Uint16Array(engine.memory.buffer,engine.lcd(x,y,resonance|(bandIndex<<8),lang==='fr'),320*240));
+ detector.draw(reviewLCD);
+ for(const id of ['capture','print','action'])$(id).disabled=true;
+ $('action').classList.remove('ready');
+ showProcessing();
+ const shot=review;
+ function advance(){
+  if(shot!==review)return;
+  if(shot.dots===1){
+   gray(input,640,480);
+   shot.m.links=engine.encounter(ptr,2,x,y,bandIndex);
+  }
+  if(shot.dots<3){
+   shot.dots++;
+   showProcessing();
+   processingTimer=setTimeout(advance,250);
+   return;
+  }
+  shot.dots=0;
+  shot.until=Date.now()+60000;
+  for(const id of ['capture','print','action'])$(id).disabled=false;
+  $('action').classList.add('ready');
+  showAnalysis();
+  expiry=setTimeout(discard,60000);
+ }
+ processingTimer=setTimeout(advance,250);
+}
 function showAnalysis(){
  const {anchor,shift,pulse,planes}=signature(review.m);
  const title=t('SIGNAL CAPTURÉ','SIGNAL CAPTURED');
@@ -378,7 +420,7 @@ function showAnalysis(){
  $('hint').textContent=t('Analyse terminée. Imprimez dans la minute pour voir la présence.','Analysis complete. Print within a minute to reveal the presence.');
 }
 function clearReview(undo){
- clearTimeout(expiry);
+ clearTimeout(processingTimer);clearTimeout(expiry);
  if(undo&&review.snapshot)new Uint8Array(engine.memory.buffer).set(review.snapshot);
  yPlane.fill(0);
  review=null;
@@ -395,6 +437,7 @@ $('discard').onclick=discard;
 function shoot(){
  if(!on||!stream){startCamera();return}
  if(review){
+  if(review.dots)return;
   if(Date.now()>=review.until){discard();return}
   if(!dialog.open&&!document.hidden)printReceipt();
   return;
@@ -403,13 +446,10 @@ function shoot(){
  // Freeze the two graphs and readings. Keep development off the LCD.
  const m=measure(),time=new Date();
  const snapshot=landmarks?new Uint8Array(engine.memory.buffer).slice():null;
- gray(input,640,480);
- m.links=engine.encounter(ptr,2,x,y,bandIndex);
- review={m,time,snapshot,until:time.getTime()+60000};
+ review={m,time,snapshot,dots:1,until:Infinity};
  $('plus').disabled=$('minus').disabled=true;
  playCue(2);
- showAnalysis();
- expiry=setTimeout(discard,60000);
+ beginProcessing();
 }
 function printReceipt(){
  const {m,time}=review;

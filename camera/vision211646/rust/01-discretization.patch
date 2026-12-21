@@ -1,0 +1,58 @@
+diff --git a/rust-sdk/pd1000/src/lib.rs b/rust-sdk/pd1000/src/lib.rs
+index 5541ab1..15b845b 100644
+--- a/rust-sdk/pd1000/src/lib.rs
++++ b/rust-sdk/pd1000/src/lib.rs
+@@ -265,6 +265,34 @@ fn message(lines: &[&str], green: bool) {
+     display_idle();
+ }
+ 
++// The engine already calls its service hook during matching and every eight
++// rows. Only the main loop runs the hook. Do not touch the camera or printer.
++static mut DOTS_STATE: (u32, u8, bool) = (0, 0, false);
++
++fn processing_banner(fr: bool, dots: u8) {
++    let (a, b) = if fr { ("DISCR@TISATION", "DIMENSIONNELLE") } else { ("DIMENSION", "DISCRETIZATION") };
++    let d = rgb();
++    lcd::fill(d, 0, 0, 320, 52, 0x0044);
++    lcd::label(d, 160 - a.len() as i32 * 6, 8, a, 0xbfe9);
++    let x = 160 - (b.len() as i32 + 3) * 6;
++    lcd::label(d, x, 30, b, 0xbfe9);
++    let suffix = match dots { 1 => ".", 2 => "..", _ => "..." };
++    lcd::label(d, x + b.len() as i32 * 12, 30, suffix, 0x5fff);
++    present();
++    display_idle();
++}
++
++fn processing_poll() {
++    poll();
++    let (last, dots, fr) = unsafe { DOTS_STATE };
++    let now = ticks();
++    if now.wrapping_sub(last) >= TICKS_PER_S / 4 {
++        let next = dots % 3 + 1;
++        unsafe { DOTS_STATE = (now, next, fr); }
++        processing_banner(fr, next);
++    }
++}
++
+ /// A band over the current viewfinder picture (the frozen frame while the photograph is being developed and printed).
+ fn banner(top: &str, bottom: &str) {
+     let d = rgb();
+@@ -646,7 +674,9 @@ impl Game {
+         play(sound::SHUTTER, self.resonance);
+         banner(self.t("CAPTURE", "CAPTURE"), "");
+         let have_photo = cam.take_photo();
+-        banner(self.t("DEVELOPING...", "D@VELOPPEMENT..."), "");
++        processing_banner(self.fr, 1);
++        unsafe { DOTS_STATE = (ticks(), 1, self.fr); }
++        engine().set_service(processing_poll);
+         let photo = unsafe { &mut (&mut (*&raw mut PHOTO).0)[..PHOTO_W * PHOTO_H] };
+         let t0 = ticks();
+         let mut links = if have_photo { engine().encounter(photo, 2, RETICLE_X, RETICLE_Y, band) } else { 0 };
+@@ -663,6 +693,7 @@ impl Game {
+             links = engine().encounter(&mut photo[..], 2, RETICLE_X, RETICLE_Y, band);
+             scale = 1;
+         }
++        engine().set_service(poll);
+         let develop_ms = ticks().wrapping_sub(t0) * 1000 / TICKS_PER_S;
+         let form = engine().morphology();
+         let returned = engine().matched();
