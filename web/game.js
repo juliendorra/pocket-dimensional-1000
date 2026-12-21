@@ -77,6 +77,7 @@ $('expand').onclick=()=>{
 function showPreview(){
  const pixel=display.data;
  const lcd=new Uint16Array(engine.memory.buffer,engine.lcd(x,y,resonance|(bandIndex<<8),lang==='fr'),320*240);
+ detector.draw(lcd);
  renderPanel(lcd,pixel);
  view.putImageData(display,0,0);
 }
@@ -112,6 +113,11 @@ function stats(m){
  '<dt>'+t('Ubiquité','Ubiquity')+'</dt><dd>'+planes+(planes===1?t(' plan',' plane'):t(' plans',' planes'))+'</dd></dl>';
 }
 const x=160,y=120;
+const detector=new Resonance();
+function resetLock(){
+ detector.reset();
+ bandIndex=resonance=0;
+}
 let resonance=0,engine,ptr,yPlane,zoom=1,stream,request=0,on=true;
 let bandIndex=0,shots=0,noticeUntil=0,audio,sound=false;
 let fadeTimer,voice,nextPulse=0,nextContact=0;
@@ -194,7 +200,8 @@ function status(){
  $('percent').textContent=resonance+' %';
  if(Date.now()>noticeUntil)$('hint').textContent=bandIndex?
   t('Présence détectée. Déclenchez maintenant.','Presence detected. Capture now.'):
-  t('Visez des feuillages, un tissu ou des contours nets.','Aim at foliage, fabric or sharp edges.');
+  detector.standing?t('Gardez la cible au centre une seconde.','Hold steady for one second.'):
+  t('Centrez un détail isolé, comme une branche sur le ciel.','Centre a detail that stands out, like a branch against the sky.');
 }
 function gray(ctx,w,h){
  const image=ctx.getImageData(0,0,w,h),data=image.data;
@@ -205,22 +212,24 @@ function gray(ctx,w,h){
 }
 function frame(){
  if(!engine||dialog.open||cameraState!=='ready'||!stream)return;
- if(video.readyState<2||video.paused){bandIndex=0;status();return}
+ if(document.hidden||video.readyState<2||video.paused||!video.videoWidth||!video.videoHeight){resetLock();status();return}
  const w=video.videoWidth,h=video.videoHeight;
- if(!w||!h)return;
  const width=Math.min(w,h*4/3)/zoom,height=width*.75;
  input.drawImage(video,(w-width)/2,(h-height)/2,width,height,0,0,640,480);
  sampler.drawImage(raw,0,0,320,240);
  gray(sampler,320,240);
  const result=engine.scan(ptr,320,x,y);
- resonance=result&255;
- const next=result>>8;
+ detector.update(yPlane,result,performance.now());
+ resonance=detector.strength;
+ const next=detector.band;
  scanSound(next);
  bandIndex=next;showPreview();status();
 }
 function changeZoom(d){
  if(cameraState!=='ready')return;
- zoom=Math.min(3,Math.max(1,zoom+d));
+ const next=Math.min(3,Math.max(1,zoom+d));
+ if(next!==zoom)resetLock();
+ zoom=next;
  hint('Zoom × '+decimal(zoom),1000);frame();
 }
 $('plus').onclick=()=>changeZoom(.5);
@@ -230,14 +239,14 @@ function stop(){
  silence();
  request++;pending=false;
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
- view.clearRect(0,0,320,240);input.clearRect(0,0,640,480);bandIndex=resonance=0;
+ view.clearRect(0,0,320,240);input.clearRect(0,0,640,480);resetLock();
  $('action').classList.remove('ready','shutter');
  for(const id of ['capture','print'])$(id).disabled=true;
  $('screen').classList.remove('found');
 }
 function canCapture(){
  return cameraState==='ready'&&!!stream&&video.readyState>=2&&!video.paused&&
-  !dialog.open&&!!engine&&bandIndex>0;
+  !dialog.open&&!document.hidden&&!!engine&&bandIndex>0&&performance.now()-detector.last<=350;
 }
 function updateShutter(){
  const enabled=canCapture();
@@ -306,6 +315,7 @@ async function startCamera(){
 $('mode').onclick=()=>$('language').click();
 $('back').onclick=()=>{
  if(!on)return;
+ if(zoom!==1)resetLock();
  zoom=1;frame();
  if(!stream)startCamera();
 };
@@ -315,6 +325,9 @@ $('power').onclick=()=>{
  engine?.forget();stop();on=false;document.body.classList.add('off');
  cameraState='off';showPrompt();
 };
+document.addEventListener('visibilitychange',()=>{
+ if(cameraState==='ready'){resetLock();status();frame()}
+});
 window.addEventListener('pagehide',()=>{
  if(on&&cameraState!=='load'){
   stop();cameraState='paused';showPrompt();
@@ -325,7 +338,7 @@ function modal(html,paper=false){
 }
 $('close').onclick=()=>dialog.close();
 dialog.onclose=()=>{
- clearInterval(fadeTimer);silence();$('content').replaceChildren();frame();
+ clearInterval(fadeTimer);silence();$('content').replaceChildren();resetLock();frame();
 };
 function thermal(canvas,type){
  gray(input,640,480);
