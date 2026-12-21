@@ -438,7 +438,8 @@ void forget(void){shape=(Zone){0};}
 #endif
 static int last_form;
 int morphology(void){return last_form;}
-static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
+static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,const uint8_t *chroma){
+    (void)chroma;
 #ifndef PD_ZONE
     reused=0;
 #endif
@@ -452,7 +453,7 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
     if(!c.strength)return 0;
 #ifdef PD_ZONE
     (void)remember;
-    shape=zone_seed(p,s,x/s,row/s);
+    shape=zone_seed(p,s,x/s,row/s,chroma?palette_tint(chroma,0):(Tint){0,0});
     int form=shape.form;
     /* Hold the random sequence for small branching details fixed per
      * family. A single-bit change must never reroll the entire anatomy. */
@@ -511,8 +512,17 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
 #endif
     return (unsigned)(field.links+1);
 }
-unsigned expose(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,0);}
-unsigned encounter(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,1);}
+unsigned expose(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,0,0);}
+unsigned encounter(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,1,0);}
+#ifdef PD_ZONE
+unsigned encounter_color(uint8_t *p,int band,const uint8_t *vu){
+    return render(p,2,160,120,band,0,vu);
+}
+#ifdef __wasm__
+static uint8_t swatches[COLOR_BYTES];
+uint8_t *chroma_buffer(void){return swatches;}
+#endif
+#endif
 #ifdef __wasm__
 static uint8_t frame[640*480];
 uint8_t *buffer(void){return frame;}

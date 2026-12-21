@@ -4,6 +4,10 @@
 
 Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonctionne sans dépendance distante. Les filaments sont calculés à partir des contours de chaque cliché.
 
+## Version paysage pour la 211646
+
+Le [nouveau programme en C](camera/vision211646/landscape/README.md) utilise le même moteur sans index que le simulateur public. Les couleurs de la photo influencent la famille et les proportions de l’être. Les contours de luminance déterminent son point d’attache. Le cliché occupe 408 × 306 points sur les 512 × 384 du tirage. Les quatre mesures se lisent à droite. Le choix de langue se fait avec M. Le lancement sur Mac reste temporaire, en RAM. Essais sur émulateur uniquement.
+
 ## Jouer
 
 Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ avec `python3 -m http.server 3000 --directory web`. Pour le flux caméra, utiliser HTTPS ou localhost et autoriser la vidéo. Le jeu demande la caméra arrière à l’ouverture. La caméra en direct est la seule source. Le bouton EN ou FR et la touche M permettent de changer de langue.

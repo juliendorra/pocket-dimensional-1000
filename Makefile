@@ -5,8 +5,8 @@ SIM_CORE = core/hunt.c core/hunt.h core/sound.h core/lcd.h core/glyphs.h
 .PHONY: simulator
 simulator: web/zone.wasm web/landmarks.wasm
 
-web/zone.wasm: $(SIM_CORE) core/zone.h core/zone_features.h core/zone_axes.h
-	$(ZIG) cc $(SIM_FLAGS) -DPD_ZONE -o $@ $<
+web/zone.wasm: $(SIM_CORE) core/zone.h core/zone_features.h core/zone_axes.h core/chroma.h
+	$(ZIG) cc $(SIM_FLAGS) -Wl,--export=encounter_color -Wl,--export=chroma_buffer -DPD_ZONE -o $@ $<
 
 web/hunt.wasm: $(SIM_CORE) core/place.h
 	$(ZIG) cc $(SIM_FLAGS) -o $@ $<

@@ -222,3 +222,20 @@ The original “Développement” banner was in the Rust RAM port. A source patc
 The working RAM image is now C. The Rust banner patch is an optional upstream reference. We pinned printer5 from Jonathan Perret at 9dde170 and built the game with the web engine's own PD_ZONE and PD_COOPERATIVE. The program and buffers exceeded the original runtime bank together, so we used the Rust port's existing RAM reservations and moved the hunt object into the extra bank. The capture, print and sensor drivers and printer caps are unchanged. French is the startup language. Short M changes language. Either shutter or print can confirm the pending shot after a release.
 
 The original 384 × 288 image becomes 408 × 306 within a single stock 512-line job. No scene crop. The right-hand strip is 104 dots wide. The simulator in Jonathan's emulator rendered build f9a1ec4b0c3b534c with the same form 5, six connections and developed Y8 checksum f49df596 as zone.wasm on the 640 × 480 test scene. The two confirmation orders both gave 512 printed lines, 80 feed lines and 32,768 strobes. No paper, a hot head and a discard produced zero printed or fed lines. These are emulation results. The Mac launcher was dry-run only.
+
+## 30 · Colour as a habitat cue
+
+The six families remain Mantle, Sails, Coil, Dendrite, Vortex and Plume. Colour acts on the two family axes and the shape coordinates before drawing the ribbons. It cannot change the measured resonance or choose a new anchor. The on-screen blue palette is applied later and never enters the descriptor. A 40 × 30 grid of V,U pairs is sufficient, 2,400 bytes. The browser estimates chroma from the original RGB frame. The camera reads four NV21 chroma pairs per tile in the captured photo. Neutral inputs reproduce the previous luminance-only seed. The landmarks comparison and archive replay retain their old inputs.
+
+We tested all 300 images from credits.json and places.json using `python3 lab/recognition/colour.py`. Each source was centre-fitted to 800 × 600. We compared its reference crop with a horizontal move, vertical shift, closer crop and wider crop. These are synthetic transformations. We tested the family decision independently of the live lock. Percentages describe identical family assignments across 1,200 pairs, not exact filament geometry or recognition accuracy in the wild.
+
+| Seed | Changed reference families vs luma | Same family after movement |
+| --- | ---: | ---: |
+| Luminance alone | 0 | 83.0% |
+| Rarest supported central hue | 47 | 80.4% |
+| Regional palette | 87 | 84.8% |
+| Regional plus central accents | 102 | 83.7% |
+
+We chose the blend for more changes with comparable stability. A hue needs five central samples to get an accent bonus. The most common family still exceeds the least common by 77 to 18. This algorithm responds to colours, not semantic place names. A forest and a city can still share a family. No new anatomy was added.
+
+The native C and WebAssembly engines agreed on every developed luma byte for all 300 reference crops given identical colour grids. Camera build 1886866962f242e5 passed the clock check and the same emulator print, discard, no-paper and hot-head cases as the baseline. The emulator synthesizes neutral chroma. Its neutral print matched the original test exposure. Sensor colour and white balance remain unverified. Mac dry run only. The public simulator shipped as version 14, with a landscape ticket, bilingual processing dots and colour on its indexless route.

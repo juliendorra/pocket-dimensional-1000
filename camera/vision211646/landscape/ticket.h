@@ -97,15 +97,29 @@ static uint32_t checksum(const uint8_t *p,unsigned n){
     while(n--)v=(v^*p++)*16777619u;
     return v;
 }
+/* Stock NV21 has one V,U pair per 2 x 2 luma samples. Read four
+ * chroma pairs per tile before encounter modifies any luminance. */
+static uint8_t vu_grid[40*30*2] BANK;
+static void sample_colors(void){
+    const uint8_t *vu=photo_frame+640*480;
+    for(int y=0;y<30;y++)for(int x=0;x<40;x++){
+        const uint8_t *p=vu+(y*8+2)*640+16*x+4;
+        for(int i=0;i<2;i++){
+            int sum=p[i]+p[i+6]+p[i+1920]+p[i+1926]-512;
+            vu_grid[(y*40+x)*2+i]=128+sum/4;
+        }
+    }
+}
 static void capture_game(void){
     measure();play(SHUTTER_SOUND);
     take_photo();
     if(!photo_ok){reset_lock();return;}
     dots=1;dot_time=apx_ticks();processing();
-    unsigned links=encounter(photo_frame,2,160,120,band);
+    sample_colors();
+    unsigned links=encounter_color(photo_frame,band,vu_grid);
     if(!links){
         for(int y=0;y<480;y++)for(int x=0;x<640;x++)photo_frame[y*640+x]=scene[(y/2)*320+x/2];
-        links=encounter(photo_frame,2,160,120,band);
+        links=encounter_color(photo_frame,band,vu_grid);
     }
     dots=0;
     if(!links){notice(LANG("AUCUN SIGNAL","NO SIGNAL"));wait_ms(750);reset_lock();live_resume();return;}
@@ -165,7 +179,7 @@ static void game_loop(int ok){
             int accept=released&&!expire&&(press==APX_BUTTON_PRINT||press==APX_BUTTON_SHUTTER);
             if(!expire&&!accept&&!(press&APX_BUTTON_EXIT))continue;
             if(accept)print_game(ok);
-            memset(print_buffer,255,sizeof print_buffer);memset(photo_frame,0,sizeof photo_frame);
+            memset(print_buffer,255,sizeof print_buffer);memset(photo_frame,0,sizeof photo_frame);memset(vu_grid,0,sizeof vu_grid);
             reset_lock();released=0;
             if(state!=ABORTED)live_resume();
         }else if(state==RUNNING&&released&&(press==APX_BUTTON_SHUTTER||press==APX_BUTTON_PRINT)){

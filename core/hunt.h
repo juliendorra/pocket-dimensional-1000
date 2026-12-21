@@ -7,6 +7,10 @@ unsigned scan(const uint8_t *y,int stride,int x,int row);
 unsigned expose(uint8_t *paper,int scale,int x,int row,int band);
 /* Session-local identity for overlapping views. expose() remains stateless. */
 unsigned encounter(uint8_t *paper,int scale,int x,int row,int band);
+#ifdef PD_ZONE
+/* Full-size 640 x 480 Y8 + 40 x 30 VU pairs. */
+unsigned encounter_color(uint8_t *p,int band,const uint8_t *vu);
+#endif
 int matched(void);
 int morphology(void);
 void forget(void);

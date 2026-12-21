@@ -109,10 +109,28 @@ function signature(m){
 function stats(m){
  const {anchor,shift,pulse,planes}=signature(m);
  const sign=shift<0?'−':shift>0?'+':'';
- return '<dl class="stats"><dt>'+t('Ancrage terrestre','Earth tether')+'</dt><dd>'+decimal(anchor)+' %</dd>'+
- '<dt>'+t('Dérive temporelle','Temporal drift')+'</dt><dd>'+sign+decimal(Math.abs(shift))+' s</dd>'+
- '<dt>'+t('Pouls tachyonique','Tachyon pulse')+'</dt><dd>'+decimal(pulse)+' Hz</dd>'+
- '<dt>'+t('Ubiquité','Ubiquity')+'</dt><dd>'+planes+(planes===1?t(' plan',' plane'):t(' plans',' planes'))+'</dd></dl>';
+ const readings=[
+  [t('Ancrage terrestre','Earth tether'),t('Ancrage','Tether'),decimal(anchor)+' %'],
+  [t('Dérive temporelle','Temporal drift'),t('Dérive','Drift'),sign+decimal(Math.abs(shift))+' s'],
+  [t('Pouls tachyonique','Tachyon pulse'),t('Pouls','Pulse'),decimal(pulse)+' Hz'],
+  [t('Ubiquité','Ubiquity'),t('Ubiquité','Ubiquity'),planes]
+ ];
+ return '<dl class="stats">'+readings.map(([label,short,value])=>
+  `<dt title="${label}" aria-label="${label}">${short}</dt><dd>${value}</dd>`).join('')+'</dl>';
+}
+// V,U means for the same four 2 × 2 samples per tile as the 211646 NV21 capture.
+// Always use the actual photo before the viewfinder palette and filament pass.
+function sampleChroma(data,lum,vu){
+ let n=0;
+ for(let y=0;y<480;y+=16)for(let x=0;x<640;x+=16){
+  let r=0,b=0;
+  for(const j of [4,5,10,11])for(const i of [4,5,10,11]){
+   const k=(y+j)*640+x+i;
+   r+=data[4*k]-lum[k];b+=data[4*k+2]-lum[k];
+  }
+  vu[n++]=128+Math.trunc(r*182/4096);
+  vu[n++]=128+Math.trunc(b*144/4096);
+ }
 }
 const x=160,y=120;
 const detector=new Resonance();
@@ -374,8 +392,13 @@ function beginProcessing(){
  function advance(){
   if(shot!==review)return;
   if(shot.dots===1){
-   gray(input,640,480);
-   shot.m.links=engine.encounter(ptr,2,x,y,bandIndex);
+   const frame=gray(input,640,480);
+   if(!landmarks&&engine.encounter_color){
+    const address=engine.chroma_buffer(),vu=new Uint8Array(engine.memory.buffer,address,2400);
+    sampleChroma(frame.data,yPlane,vu);
+    shot.m.links=engine.encounter_color(ptr,bandIndex,address);
+    vu.fill(0);
+   }else shot.m.links=engine.encounter(ptr,2,x,y,bandIndex);
   }
   if(shot.dots<3){
    shot.dots++;
@@ -452,16 +475,17 @@ function shoot(){
  beginProcessing();
 }
 function printReceipt(){
- const {m,time}=review;
+ const {m}=review;
  shots++;
  const serial=String(shots).padStart(3,'0');
  modal(`<div class="slot"></div><div class="feed"><div class="ticket"><div id="ink">
- <strong>POCKET DIMENSIONAL 1000</strong><div class="receipt-label">${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</div>
- <header>${t('N°','No.')} ${serial}<time>${time.toLocaleString(t('fr-FR','en-GB'))}</time></header>
+ <header><strong>POCKET DIMENSIONAL 1000</strong><span>${t('N°','No.')} ${serial}</span></header>
  <canvas width="1024" height="768" id="photo"></canvas>
  <div id="measurements"></div>
- <footer id="echo"></footer></div></div></div><p id="timer">${t('Impression en cours…','Printing…')}</p>`,true);
+ <footer><span>${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</span><b id="echo"></b></footer>
+ </div></div></div><p id="timer">${t('Impression en cours…','Printing…')}</p>`,true);
  const canvas=$('photo');
+ canvas.setAttribute('aria-label',t('Photographie thermique du ','Thermal photograph from ')+review.time.toLocaleString(t('fr-FR','en-GB')));
  ThermalPaper.display(canvas,ThermalPaper.print(canvas.getContext('2d'),yPlane),canvas.clientWidth*(window.devicePixelRatio||1));
  clearReview(false);
  localize();

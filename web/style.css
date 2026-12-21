@@ -146,3 +146,15 @@ main{overflow-x:clip}
 #discard{padding:0 12px;min-height:48px;color:#f9f1dc;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 #action.ready:not(.shutter){background:#bfff86;color:#0a322d}
 @media(max-height:550px) and (orientation:landscape){.controls{flex-wrap:wrap;gap:4px}}
+/* One landscape receipt, in the same proportions as a 512 × 384 head job. */
+dialog.paper{width:min(94vw,800px,calc((100svh - 140px)*1.32));min-width:min(90vw,290px)}
+.paper .ticket{width:98%;min-height:0;aspect-ratio:4/3;padding:0;container-type:inline-size}
+.paper .slot{width:100%}
+#ink{height:100%;display:grid;grid-template-columns:79.6875% 1fr;grid-template-rows:10.15625% 79.6875% 10.15625%;align-items:center;text-align:left}
+#ink header,#ink footer{grid-column:1/-1;width:98%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;font: bold 3.05cqw var(--mono);letter-spacing:0;padding:0}
+#ink strong{font:inherit;margin:0;letter-spacing:0}
+#ink footer{font:2.9cqw var(--mono);border-top:1px dashed;padding-top:1cqw}
+#ink canvas{margin:0;width:100%;height:auto}
+#measurements{height:100%}
+#ink .stats{margin:0;height:100%;grid-template-columns:1fr;grid-template-rows:repeat(8,1fr);gap:0;align-items:end;text-align:center;text-transform:uppercase;font:3.37cqw/1.1 var(--mono)}
+#ink .stats dd{align-self:start;margin-top:1.2cqw;text-align:center}

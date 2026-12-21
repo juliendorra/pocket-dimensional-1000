@@ -39,3 +39,19 @@ assert.equal(game.morphology(),0);
 pixels.set(photo(1,2));
 assert.equal(game.encounter(game.buffer(),2,160,120,0),0);
 console.log('Zone print unchanged across other captures, restart, positive bands and reset. Scale, blank and shutter checks passed.');
+
+// Chroma must affect morphology without leaving state for a later exposure.
+function tinted(v,u){
+ const y=new Uint8Array(game.memory.buffer,game.buffer(),640*480);
+ const grid=new Uint8Array(game.memory.buffer,game.chroma_buffer(),2400);
+ y.set(photo(7,2));
+ for(let k=0;k<grid.length;k+=2){grid[k]=v;grid[k+1]=u}
+ const links=game.encounter_color(game.buffer(),2,game.chroma_buffer());
+ return {family:game.morphology(),links,print:y.slice()};
+}
+assert.deepEqual(tinted(128,128),print(game,7));
+const cool=tinted(80,175),warm=tinted(180,82);
+assert.notEqual(cool.family,warm.family);
+assert.deepEqual(tinted(80,175),cool);
+assert.deepEqual(tinted(128,128),print(game,7));
+console.log('Fixed luma changes family with colour, neutral matches baseline, no retained palette.');
