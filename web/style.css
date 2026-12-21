@@ -158,3 +158,9 @@ dialog.paper{width:min(94vw,800px,calc((100svh - 140px)*1.32));min-width:min(90v
 #measurements{height:100%}
 #ink .stats{margin:0;height:100%;grid-template-columns:1fr;grid-template-rows:repeat(8,1fr);gap:0;align-items:end;text-align:center;text-transform:uppercase;font:3.37cqw/1.1 var(--mono)}
 #ink .stats dd{align-self:start;margin-top:1.2cqw;text-align:center}
+
+#torch[hidden]{display:none}
+#torch{padding:0;width:42px}
+#torch[aria-pressed=true]{background:#ffdf65;color:#002633}
+@media(max-width:640px){#torch{width:36px}}
+@media(max-width:355px){.brand b{font-size:1.75em}}

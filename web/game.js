@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ torch:'M14 2 4 14h7l-1 8 10-12h-7z',
  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
  mute:'M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6',
  volume:'M11 4 5 9H2v6h3l6 5z M15 8q4 4 0 8m3-11q7 7 0 14',
@@ -41,7 +42,7 @@ function localize(){
   $(id).setAttribute('aria-label',label);$(id).title=label;
  }
  displayLabel();
- soundLabel();
+ soundLabel();torchLabel();
  $('shell').alt=t('Dos du Pocket Dimensional 1000','Back of the Pocket Dimensional 1000');
  $('band').textContent=t('RÉSONANCE DIMENSIONNELLE','DIMENSIONAL RESONANCE');
  if(review){if(review.dots)showProcessing();else showAnalysis();return}
@@ -215,15 +216,19 @@ $('sound').onclick=async()=>{
 function hint(msg,duration=2500){
  $('hint').textContent=msg;noticeUntil=Date.now()+duration;
 }
+function updateText(id,value){
+ const el=$(id);
+ if(el.textContent!==value)el.textContent=value;
+}
 function status(){
  $('screen').classList.toggle('found',!!bandIndex);
  updateShutter();
- $('state').textContent=bandIndex?t('PRÉSENCE DÉTECTÉE','PRESENCE DETECTED'):t('RECHERCHE','SCANNING');
- $('percent').textContent=resonance+' %';
- if(Date.now()>noticeUntil)$('hint').textContent=bandIndex?
+ updateText('state',bandIndex?t('PRÉSENCE DÉTECTÉE','PRESENCE DETECTED'):t('RECHERCHE','SCANNING'));
+ updateText('percent',resonance+' %');
+ if(Date.now()>noticeUntil)updateText('hint',bandIndex?
   t('Présence détectée. Déclenchez maintenant.','Presence detected. Capture now.'):
   detector.standing?t('Gardez la cible au centre une seconde.','Hold steady for one second.'):
-  t('Centrez un détail isolé, comme une branche sur le ciel.','Centre a detail that stands out, like a branch against the sky.');
+  t('Centrez un détail isolé, comme une branche sur le ciel.','Centre a detail that stands out, like a branch against the sky.'));
 }
 function gray(ctx,w,h){
  const image=ctx.getImageData(0,0,w,h),data=image.data;
@@ -232,6 +237,56 @@ function gray(ctx,w,h){
  }
  return image;
 }
+// Follow the decoder. A stalled video must never accumulate a lock.
+function followVideo(id){
+ let lastTime=-1;
+ function next(now,metadata){
+  if(id!==request||!stream)return;
+  schedule();
+  const time=metadata?.mediaTime??video.currentTime;
+  if(time===lastTime||document.hidden||review||dialog.open)return;
+  lastTime=time;
+  frame();
+ }
+ function schedule(){
+  if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(next);
+  else window.requestAnimationFrame(next);
+ }
+ schedule();
+}
+let torchOn=false,torchBusy=false;
+function torchLabel(){
+ const label=torchOn?t('Éteindre la lampe','Turn off flashlight'):t('Allumer la lampe','Turn on flashlight');
+ const button=$('torch');
+ button.setAttribute('aria-pressed',String(torchOn));
+ button.setAttribute('aria-label',label);
+ button.title=label;
+ button.disabled=torchBusy||!!review;
+}
+async function setTorch(enabled){
+ const track=stream?.getVideoTracks()[0],id=request;
+ if(!track||torchBusy||torchOn===enabled)return;
+ torchBusy=true;torchLabel();
+ try{
+  await track.applyConstraints({advanced:[{torch:enabled}]});
+  if(request!==id)return;
+  torchOn=track.getSettings?.().torch??enabled;
+  if(torchOn!==enabled)throw Error('Torch setting ignored');
+  if(!review){resetLock();status()}
+ }catch{
+  if(request!==id)return;
+  if(!enabled){
+   // A driver refusing to release the light must lose the stream.
+   stop();cameraState='paused';showPrompt();
+  }else hint(t('Lampe indisponible.','Flashlight unavailable.'));
+ }finally{
+  if(request===id){
+   torchBusy=false;torchLabel();
+   if(enabled&&torchOn&&(document.hidden||review||dialog.open))setTorch(false);
+  }
+ }
+}
+$('torch').onclick=()=>setTorch(!torchOn);
 function frame(){
  if(review||!engine||dialog.open||cameraState!=='ready'||!stream)return;
  if(document.hidden||video.readyState<2||video.paused||!video.videoWidth||!video.videoHeight){resetLock();status();return}
@@ -261,6 +316,7 @@ function stop(){
  if(review)clearReview(true);
  silence();
  request++;pending=false;
+ torchOn=torchBusy=false;$('torch').hidden=true;torchLabel();
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  view.clearRect(0,0,320,240);input.clearRect(0,0,640,480);resetLock();
  $('action').classList.remove('ready','shutter');
@@ -319,7 +375,7 @@ async function startCamera(){
  try{
   if(!navigator.mediaDevices?.getUserMedia){cameraFailure({name:'Unsupported'});return}
   const camera=await navigator.mediaDevices.getUserMedia({
-   audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}
+   audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960},frameRate:{ideal:30}}
   });
   if(request!==id){camera.getTracks().forEach(t=>t.stop());return}
   stream=camera;
@@ -330,6 +386,10 @@ async function startCamera(){
   if(request!==id)return;
   pending=false;cameraState='ready';
   $('expand').hidden=false;
+  try{
+   $('torch').hidden=!(track.getCapabilities?.().torch&&track.applyConstraints);
+  }catch{$('torch').hidden=true}
+  followVideo(id);
   $('screen').classList.remove('waiting');
   setAction(t('Capturer l’image','Capture image'));
   noticeUntil=0;zoom=1;frame();
@@ -350,6 +410,7 @@ $('power').onclick=()=>{
  cameraState='off';showPrompt();
 };
 document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)setTorch(false);
  if(review){if(Date.now()>=review.until)discard();return}
  if(cameraState==='ready'){resetLock();status();frame()}
 });
@@ -446,7 +507,7 @@ function clearReview(undo){
  clearTimeout(processingTimer);clearTimeout(expiry);
  if(undo&&review.snapshot)new Uint8Array(engine.memory.buffer).set(review.snapshot);
  yPlane.fill(0);
- review=null;
+ review=null;torchLabel();
  $('discard').hidden=true;
  $('plus').disabled=$('minus').disabled=false;
  resetLock();
@@ -470,6 +531,7 @@ function shoot(){
  const m=measure(),time=new Date();
  const snapshot=landmarks?new Uint8Array(engine.memory.buffer).slice():null;
  review={m,time,snapshot,dots:1,until:Infinity};
+ setTorch(false);torchLabel();
  $('plus').disabled=$('minus').disabled=true;
  playCue(2);
  beginProcessing();
@@ -516,7 +578,12 @@ fetch(landmarks?'landmarks.wasm':'zone.wasm').then(r=>r.arrayBuffer()).then(b=>W
  engine=module.instance.exports;ptr=engine.buffer();
 
  yPlane=new Uint8Array(engine.memory.buffer,ptr,640*480);
- frame();setInterval(()=>{if(!document.hidden)frame()},100);
+ frame();
+ setInterval(()=>{
+  if(!review&&!dialog.open&&cameraState==='ready'&&detector.last!==null&&performance.now()-detector.last>350){
+   resetLock();status();showPreview();
+  }
+ },150);
 }).catch(()=>{stop();cameraState='load';showPrompt()});
 localize();
 startCamera();
