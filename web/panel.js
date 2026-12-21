@@ -1,8 +1,8 @@
 'use strict';
 // Match the 211646 survey image's NV21 display path and the emulator's
 // RGB565 readout. The physical rotation preserves 2x2 block boundaries.
-// The HUD moves around the aim point. Its 30 + 52 rows always leave 320x158
-// luma samples and 160x79 pairs of chroma samples for the live picture.
+// The two horizontal bands leave 158 rows. The game's extra 30-pixel
+// side analyser leaves 290 x 158 luma samples and 145 x 79 chroma pairs.
 function renderPanel(lcd,rgba){
  const offset=[0,1,320,321],luma=new Uint8Array(4);
  for(let y=0;y<240;y+=2)for(let x=0;x<320;x+=2){

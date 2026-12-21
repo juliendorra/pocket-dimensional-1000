@@ -18,7 +18,7 @@
 <button id="plus" aria-label="Zoom avant" title="Zoom avant"></button>
 <button id="minus" aria-label="Zoom arrière" title="Zoom arrière"></button>
 <button id="back" aria-label="Réinitialiser le zoom" title="Réinitialiser le zoom"></button>
-<button id="mode" aria-label="Changer de langue" title="Changer de langue"></button>
+<button id="mode" aria-keyshortcuts="M" aria-label="Changer de langue" title="Changer de langue"></button>
 <button id="print" aria-label="Tirage thermique" title="Tirage thermique"></button>
 <div class="screen waiting" id="screen">
 <canvas width="320" height="240" id="view" aria-describedby="state band percent"></canvas>
@@ -27,7 +27,7 @@
 </div>
 <button hidden id="expand" data-icon="expand"></button>
 <p id="hint" role="status">Autorisez la caméra pour explorer les alentours.</p>
-<button id="action" data-icon="cam">Activer la caméra</button>
+<div class="controls"><button id="discard" hidden></button><button id="action" data-icon="cam">Activer la caméra</button></div>
 </main>
 <dialog id="modal"><button id="close" aria-label="Fermer" data-icon="close"></button><section id="content"></section></dialog>
 <video autoplay muted playsinline aria-hidden="true"></video>

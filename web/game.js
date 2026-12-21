@@ -34,7 +34,7 @@ function localize(){
   capture:t('Capturer l’image (Espace)','Capture image (Space)'),
   power:t('Marche ou arrêt','Power on or off'),plus:t('Zoom avant','Zoom in'),
   minus:t('Zoom arrière','Zoom out'),back:t('Réinitialiser le zoom','Reset zoom'),
-  mode:t('Changer de langue','Switch language'),print:t('Tirage thermique','Thermal print'),
+  mode:t('Changer de langue (M)','Switch language (M)'),print:t('Tirage thermique','Thermal print'),
   close:t('Fermer','Close')
  };
  for(const [id,label] of Object.entries(names)){
@@ -44,8 +44,10 @@ function localize(){
  soundLabel();
  $('shell').alt=t('Dos du Pocket Dimensional 1000','Back of the Pocket Dimensional 1000');
  $('band').textContent=t('RÉSONANCE DIMENSIONNELLE','DIMENSIONAL RESONANCE');
+ if(review){showAnalysis();return}
  if(cameraState==='ready'){
   noticeUntil=0;setAction(t('Capturer l’image','Capture image'));status();
+  if(engine&&!dialog.open&&detector.last!==null)showPreview();
  }else showPrompt();
 }
 $('language').onclick=()=>{
@@ -114,6 +116,8 @@ function stats(m){
 }
 const x=160,y=120;
 const detector=new Resonance();
+let review=null,expiry;
+const reviewLCD=new Uint16Array(320*240);
 function resetLock(){
  detector.reset();
  bandIndex=resonance=0;
@@ -211,7 +215,7 @@ function gray(ctx,w,h){
  return image;
 }
 function frame(){
- if(!engine||dialog.open||cameraState!=='ready'||!stream)return;
+ if(review||!engine||dialog.open||cameraState!=='ready'||!stream)return;
  if(document.hidden||video.readyState<2||video.paused||!video.videoWidth||!video.videoHeight){resetLock();status();return}
  const w=video.videoWidth,h=video.videoHeight;
  const width=Math.min(w,h*4/3)/zoom,height=width*.75;
@@ -236,6 +240,7 @@ $('plus').onclick=()=>changeZoom(.5);
 $('minus').onclick=()=>changeZoom(-.5);
 let pending=false,cameraState='pending',failure='';
 function stop(){
+ if(review)clearReview(true);
  silence();
  request++;pending=false;
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
@@ -314,6 +319,7 @@ async function startCamera(){
 }
 $('mode').onclick=()=>$('language').click();
 $('back').onclick=()=>{
+ if(review){discard();return}
  if(!on)return;
  if(zoom!==1)resetLock();
  zoom=1;frame();
@@ -322,10 +328,11 @@ $('back').onclick=()=>{
 $('power').onclick=()=>{
  if(!on){startCamera();return}
  if(cameraState==='load')return;
- engine?.forget();stop();on=false;document.body.classList.add('off');
+ stop();engine?.forget();on=false;document.body.classList.add('off');
  cameraState='off';showPrompt();
 };
 document.addEventListener('visibilitychange',()=>{
+ if(review){if(Date.now()>=review.until)discard();return}
  if(cameraState==='ready'){resetLock();status();frame()}
 });
 window.addEventListener('pagehide',()=>{
@@ -340,32 +347,87 @@ $('close').onclick=()=>dialog.close();
 dialog.onclose=()=>{
  clearInterval(fadeTimer);silence();$('content').replaceChildren();resetLock();frame();
 };
-function thermal(canvas,type){
- gray(input,640,480);
- const links=engine.encounter(ptr,2,x,y,type);
- const ctx=canvas.getContext('2d');
- ThermalPaper.display(canvas,ThermalPaper.print(ctx,yPlane),canvas.clientWidth*(window.devicePixelRatio||1));
- yPlane.fill(0);
- return links;
+function echoText(shift){
+ return shift<0?t('ÉCHO DU PASSÉ','ECHO FROM THE PAST'):shift>0?t('ÉCHO DU FUTUR','ECHO FROM THE FUTURE'):t('SYNCHRONE','IN SYNC');
 }
+function showAnalysis(){
+ const {anchor,shift,pulse,planes}=signature(review.m);
+ const title=t('SIGNAL CAPTURÉ','SIGNAL CAPTURED');
+ const values=[
+  [t('ANCRAGE','TETHER'),decimal(anchor)+' %',anchor/100],
+  [t('DÉRIVE','DRIFT'),(shift>0?'+':'')+decimal(shift)+' S',.5+shift/24],
+  [t('POULS','PULSE'),decimal(pulse)+' HZ',pulse/255],
+  [t('UBIQUITÉ','UBIQUITY'),String(planes),Math.min(1,planes/32)]
+ ];
+ drawAnalysis(reviewLCD,detector,title,values,echoText(shift));
+ renderPanel(reviewLCD,display.data);
+ view.putImageData(display,0,0);
+ $('state').textContent=title;
+ $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+echoText(shift);
+ $('action').textContent=t('Imprimer le reçu','Print receipt');
+ $('action').classList.remove('shutter');
+ $('action').disabled=false;
+ icon($('action'),'print');
+ $('discard').textContent=t('Effacer','Discard');
+ $('discard').hidden=false;
+ for(const id of ['capture','print','back']){
+  const label=id==='back'?$('discard').textContent:$('action').textContent;
+  $(id).title=label;
+  $(id).setAttribute('aria-label',label);
+ }
+ $('hint').textContent=t('Analyse terminée. Imprimez dans la minute pour voir la présence.','Analysis complete. Print within a minute to reveal the presence.');
+}
+function clearReview(undo){
+ clearTimeout(expiry);
+ if(undo&&review.snapshot)new Uint8Array(engine.memory.buffer).set(review.snapshot);
+ yPlane.fill(0);
+ review=null;
+ $('discard').hidden=true;
+ $('plus').disabled=$('minus').disabled=false;
+ resetLock();
+}
+function discard(){
+ if(!review)return;
+ clearReview(true);
+ localize();frame();
+}
+$('discard').onclick=discard;
 function shoot(){
  if(!on||!stream){startCamera();return}
- // Print the same live frame that activated the shutter.
+ if(review){
+  if(Date.now()>=review.until){discard();return}
+  if(!dialog.open&&!document.hidden)printReceipt();
+  return;
+ }
  if(!canCapture())return;
- const type=bandIndex,m=measure();
- shots++;
+ // Freeze the two graphs and readings. Keep development off the LCD.
+ const m=measure(),time=new Date();
+ const snapshot=landmarks?new Uint8Array(engine.memory.buffer).slice():null;
+ gray(input,640,480);
+ m.links=engine.encounter(ptr,2,x,y,bandIndex);
+ review={m,time,snapshot,until:time.getTime()+60000};
+ $('plus').disabled=$('minus').disabled=true;
  playCue(2);
+ showAnalysis();
+ expiry=setTimeout(discard,60000);
+}
+function printReceipt(){
+ const {m,time}=review;
+ shots++;
  const serial=String(shots).padStart(3,'0');
  modal(`<div class="slot"></div><div class="feed"><div class="ticket"><div id="ink">
  <strong>POCKET DIMENSIONAL 1000</strong><div class="receipt-label">${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</div>
- <header>${t('N°','No.')} ${serial}<time>${new Date().toLocaleString(t('fr-FR','en-GB'))}</time></header>
+ <header>${t('N°','No.')} ${serial}<time>${time.toLocaleString(t('fr-FR','en-GB'))}</time></header>
  <canvas width="1024" height="768" id="photo"></canvas>
  <div id="measurements"></div>
  <footer id="echo"></footer></div></div></div><p id="timer">${t('Impression en cours…','Printing…')}</p>`,true);
- m.links=thermal($('photo'),type);
+ const canvas=$('photo');
+ ThermalPaper.display(canvas,ThermalPaper.print(canvas.getContext('2d'),yPlane),canvas.clientWidth*(window.devicePixelRatio||1));
+ clearReview(false);
+ localize();
  $('measurements').innerHTML=stats(m);
  const {shift}=signature(m);
- $('echo').textContent=shift<0?t('ÉCHO DU PASSÉ','ECHO FROM THE PAST'):shift>0?t('ÉCHO DU FUTUR','ECHO FROM THE FUTURE'):t('SYNCHRONE','IN SYNC');
+ $('echo').textContent=echoText(shift);
  const start=startFeed();
  fadeTimer=setInterval(()=>{
   const left=Math.min(60,60-(Date.now()-start)/1000);
@@ -377,6 +439,11 @@ function shoot(){
 $('action').onclick=$('capture').onclick=$('print').onclick=shoot;
 window.onkeydown=e=>{
  if(dialog.open)return;
+ if((e.code==='KeyM'||e.key?.toLowerCase()==='m')&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  if(!e.repeat)$('mode').click();
+  return;
+ }
+ if(review&&e.code==='Escape'){discard();return}
  if(e.code==='Space'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)shoot();return}
 };
 // Only the explicit comparison route loads a matcher with session memory.

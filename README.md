@@ -8,14 +8,17 @@ Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonct
 
 Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ avec `python3 -m http.server 3000 --directory web`. Pour le flux caméra, utiliser HTTPS ou localhost et autoriser la vidéo. Le jeu demande la caméra arrière à l’ouverture. La caméra en direct est la seule source. Le bouton EN ou FR et la touche M permettent de changer de langue.
 
-* Le réticule reste au centre. Orienter le téléphone pour viser. Chercher différents niveaux de détail. Le zoom change l’échelle des contours analysés.
-* Au signal vert, appuyer sur le bouton du dessus, Capturer l’image, l’imprimante ou Espace. Aucun tirage en l’absence de signal.
+* Le réticule reste au centre. Viser un détail qui ressort sur les deux graphiques, par exemple une branche sur le ciel. Garder la cible au centre une seconde, jusqu’au signal vert. La barre sous le titre indique la progression.
+* Appuyer sur le déclencheur, l’imprimante, « Capturer l’image » ou Espace. Les graphiques se figent et les quatre mesures apparaissent. La touche M du boîtier ou du clavier bascule entre français et anglais sans reprendre la photo.
+* Confirmer le tirage avec le déclencheur, l’imprimante, « Imprimer le reçu » ou Espace. Pour abandonner, utiliser « Effacer », Retour sur le boîtier ou Échap. Après une minute sans confirmation, la prise est abandonnée.
 * L’impression thermique du navigateur est simulée. La photo tramée pâlit en 60 secondes. Fermer le ticket le détruit. Seule la langue choisie est mémorisée dans le navigateur. Aucun envoi de photo.
 * La vitesse réelle de décoloration du papier thermique dépend du papier, de la lumière et de la chaleur. Le jeu ne peut pas la programmer.
 
 ## Mesure et fabrication du tirage
 
-Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. La résonance dimensionnelle affichée dans le viseur correspond au score de détection. Les 100 barres affichent la densité de détails sur une bande de 64 lignes. Le soulignement suit la zone mesurée. « Agrandir le viseur » conserve les 320 × 240 pixels de l’écran RGB565. Les 30 lignes d’état et les 52 lignes de l’analyseur laissent 320 × 158 pixels visibles pour la scène. Comme le transfert NV21 du port Survey, le simulateur partage une paire de composantes couleur entre quatre pixels, soit 160 × 79 paires pour la scène. La palette bleue du viseur code la luminosité visible, sans mesure de température.
+Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. Le graphique du bas mesure 100 bandes de trois colonnes et celui de droite 52 bandes de trois lignes. Chaque bande traverse les 64 pixels du réticule dans l’autre direction. Ses huit pixels centraux pèsent neuf fois chacun. Les graphiques ajustent leur échelle séparément avec un minimum de 96 sur 384. La mesure utilise toujours les valeurs brutes.
+
+Dans le jeu web, la moyenne des bandes centrales doit atteindre 1,8 fois la moyenne extérieure sur chaque axe (minimum extérieur de 8). Le pourcentage affiché pondère le score initial selon le rapport le plus faible, de 0 à 100 % entre 1 et 1,8. Le verrouillage demande une seconde et se décharge deux fois plus vite en cas de perte. Le viseur agrandi conserve les 320 × 240 pixels. Les deux bandeaux et les 30 colonnes de droite laissent 290 × 158 pixels visibles pour la scène, soit 145 × 79 paires de composantes couleur en NV21. Le tirage garde tout le cadre. La palette bleue du viseur code la luminosité visible, sans mesure de température.
 
 [Le simulateur public](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) déduit la forme de l’être du cliché en cours, sans index des lieux. Il mesure la lumière, les contrastes et les directions des contours à trois échelles en donnant plus de poids à la zone visée. Quatre valeurs pilotent la famille et les proportions de l’être. Les filaments suivent les contours du moment. Même après un redémarrage, une vue proche peut donc donner une silhouette familière. Un autre décor de texture similaire peut aussi l’abriter.
 
@@ -58,6 +61,7 @@ L’atelier est indépendant du jeu. Voir [les deux planches](lab/README.md) pou
 
 * `make test` avec un compilateur C11. Vérifie les relevés des sept touches, la détection et la palette et les limites des déformations.
 * `make -B simulator ZIG=/chemin/vers/zig` recompile web/zone.wasm et web/landmarks.wasm avec Zig 0.14.1. La cible web/hunt.wasm permet de reconstruire la référence historique.
+* `node lab/test-resonance.cjs` vérifie les deux analyseurs, les seuils, le délai et la conservation des pixels source.
 * `node lab/test-zone.cjs` vérifie le tirage après redémarrage. `node lab/test-return.cjs landmarks.wasm` teste le moteur de comparaison. [Protocole et résultats](lab/recognition/README.md#single-image-generation).
 * `python3 package.py` produit la page autonome et l’archive dans le répertoire parent.
 * La version à filaments a été vérifiée avec une source synthétique sous Node, les tests C. Aucun essai physique.

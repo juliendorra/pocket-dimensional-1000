@@ -93,3 +93,50 @@ class Resonance {
  }
 }
 if(typeof module!=='undefined')module.exports=Resonance;
+
+// Same 5 x 7 alphabet as core/glyphs.h, plus the receipt punctuation.
+const glyphs={
+ ' ':[0,0,0,0,0],'%':[67,35,16,76,66],'-':[8,8,8,8,8],'+':[8,8,62,8,8],
+ '.':[0,96,96,0,0],',':[0,64,48,0,0],
+};
+'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((letter,i)=>{
+ glyphs[letter]=[
+  [62,81,73,69,62],[0,66,127,64,0],[98,81,73,73,70],[34,65,73,73,54],[24,20,18,127,16],
+  [39,69,69,69,57],[62,73,73,73,48],[1,97,17,9,7],[54,73,73,73,54],[6,73,73,73,62],
+  [126,9,9,9,126],[127,73,73,73,54],[62,65,65,65,34],[127,65,65,34,28],[127,73,73,73,65],
+  [127,9,9,9,1],[62,65,73,73,122],[127,8,8,8,127],[0,65,127,65,0],[32,64,65,63,1],
+  [127,8,20,34,65],[127,64,64,64,64],[127,2,12,2,127],[127,4,8,16,127],[62,65,65,65,62],
+  [127,9,9,9,6],[62,65,81,33,94],[127,9,25,41,70],[38,73,73,73,50],[1,1,127,1,1],
+  [63,64,64,64,63],[31,32,64,32,31],[127,32,24,32,127],[99,20,8,20,99],[3,4,120,4,3],[97,81,73,69,67]
+ ][i];
+});
+function lcdText(lcd,x,y,value,ink){
+ for(const letter of value){
+  if(letter==='É'){rect(lcd,x+4,y-2,4,1,ink);rect(lcd,x+6,y-3,4,1,ink)}
+  const glyph=glyphs[letter==='É'?'E':letter];
+  for(let i=0;i<5;i++)for(let j=0;j<7;j++)
+   if(glyph[i]&(1<<j))rect(lcd,x+2*i,y+2*j,2,2,ink);
+  x+=12;
+ }
+}
+function drawAnalysis(lcd,detector,title,values,echo){
+ const green=0xbfe9,cyan=0x5fff;
+ lcd.fill(0x0044);
+ detector.draw(lcd);
+ lcdText(lcd,12,8,title,green);
+ const percent=detector.strength+'%';
+ lcdText(lcd,308-12*percent.length,8,percent,green);
+ values.forEach(([label,value,fraction],i)=>{
+  const y=42+36*i;
+  lcdText(lcd,12,y,label,0xffff);
+  lcdText(lcd,278-12*value.length,y,value,cyan);
+  // Four physical scales, with temporal drift starting at the midpoint.
+  const baseline=i===1?22:0,end=Math.round(44*fraction);
+  for(let k=0;k<44;k++){
+   const lit=k>=Math.min(baseline,end)&&k<Math.max(baseline,end);
+   rect(lcd,12+6*k,y+20,4,4,lit?cyan:0x126b);
+  }
+  if(i===1)rect(lcd,143,y+18,2,8,0xffff);
+ });
+ lcdText(lcd,161-6*echo.length,219,echo,green);
+}
