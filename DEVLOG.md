@@ -194,3 +194,9 @@ The worker now caps the complete request at 6 MiB, preserves the exact Y8 length
 The field camera and both public simulator routes now use the center (160, 120) of the 320 × 240 display for the reticle, scan and exposure. Move the phone to aim. Taps, drags and arrow keys no longer change the target. Zoom still crops around the center. The simulator’s back button resets zoom. Old field records keep their original coordinates for replay.
 
 The field test checked saved coordinates at 1.5× zoom. Both public routes passed simulated camera tests covering arrow keys, pointer handlers, zoom reset and exposure.
+
+## 26 · Why the centre needs to stand out
+
+Starting point e8c6118. Jonathan Perret's [9dde170](https://github.com/jonathanperret/vision-print-cam/commit/9dde170) on sd-launcher follows a camera test where almost any texture was enough to capture. His [notes](https://github.com/jonathanperret/vision-print-cam/blob/9dde170/rust-sdk/pd1000/README.md#L108-L116) call the 180% threshold and 1 s hold first guesses. In one 420 s session the original detector qualified for 374 s, the stricter spatial condition for 23 s and the full lock for 13 s. Those durations describe the player's session. There was no reported comparison establishing 1.8 as optimal.
+
+Bring the two independent scales and the timed test to both web game routes. Keep the centre fixed, leave out the moving peak indicator and use a thin progress line. Preserve the indexless generator, the comparison engine, immediate simulated printing and the separate field experiment.
