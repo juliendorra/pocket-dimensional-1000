@@ -216,3 +216,9 @@ Both routes passed Node tests using their shipped WebAssembly modules and simula
 ## 28 · Dimension discretization
 
 The original “Développement” banner was in the Rust RAM port. A source patch against 9dde170 replaces it with two fixed lines and one to three cyan dots. The simulator holds the same frozen exposure for three quarter-second phases before the readings appear. Changing language keeps the current phase. Discard, power off or camera loss cancels pending callbacks. The one-minute confirmation window starts with the readings.
+
+## 29 · Indexless landscape build for the 211646
+
+The working RAM image is now C. The Rust banner patch is an optional upstream reference. We pinned printer5 from Jonathan Perret at 9dde170 and built the game with the web engine's own PD_ZONE and PD_COOPERATIVE. The program and buffers exceeded the original runtime bank together, so we used the Rust port's existing RAM reservations and moved the hunt object into the extra bank. The capture, print and sensor drivers and printer caps are unchanged. French is the startup language. Short M changes language. Either shutter or print can confirm the pending shot after a release.
+
+The original 384 × 288 image becomes 408 × 306 within a single stock 512-line job. No scene crop. The right-hand strip is 104 dots wide. The simulator in Jonathan's emulator rendered build f9a1ec4b0c3b534c with the same form 5, six connections and developed Y8 checksum f49df596 as zone.wasm on the 640 × 480 test scene. The two confirmation orders both gave 512 printed lines, 80 feed lines and 32,768 strobes. No paper, a hot head and a discard produced zero printed or fed lines. These are emulation results. The Mac launcher was dry-run only.

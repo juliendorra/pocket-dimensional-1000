@@ -1,0 +1,9 @@
+# Pocket Dimensional 1000 · Vision 211646 · RAM only
+
+The C build uses the same PD_ZONE and full-size encounter as the public web engine. No landmark cache, SD driver, flash programmer or persistent installation. The experimental build can drive the real thermal printer. The generic SDK printer capability flag is false even with this separate driver linked.
+
+Run `python3 camera/vision211646/landscape/build.py --prefix /path/to/or1k-appotech-elf/toolchain/install` from the project root. Provide a neighbouring vision-print-cam clone with the pinned revisions available in its appotech-sdk and TinyUSB submodule histories. The script exports them into the ignored out/landscape directory. It uses the printer5 SDK build, capture and sensor paths, unmodified printer driver, stock delay loops, and the RAM layout of the Rust port. It replaces the printer test program's menu and photograph screen. Analysis uses the last locked preview. The full 640 × 480 still determines seed and contours. The preview is used as a fallback if there are no anchors in the still.
+
+French at boot. Tap M to switch language, hold for sound. Hold BACK to switch lens. Aim at a distinct patch of texture for one second. SHUTTER or PRINT captures. Release and press either again to confirm printing. BACK discards. Timeout is one minute. Hold POWER for three seconds when idle. Do not disconnect during upload or printing. Do not use valuable storage, reformat a card or remove it while powered.
+
+408 × 306 preserves the whole photo, with 104 columns reserved for the readings in the 512 × 384 stock job. The 80-line feed remains separate. No motor or head timing limit was changed. Validate using the emulator before running on hardware. Repackage with `python3 landscape/package_mac.py /path/to/PD1000-USB /path/to/new-name.zip` from camera/vision211646 using the original launcher as template.
