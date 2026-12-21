@@ -31,3 +31,7 @@ node field/replay.mjs /private/folder/PD1000-*.json
 ```
 
 The test uses the compiled page, a simulated media stream, mock JPEG encoding, the actual WebAssembly modules and thermal rasterizer, the SQL migration on in-memory SQLite and a mock object store. The replay script checks family, link count and matched flag on downloaded files. Include all shots of a series for B. Missing earlier shots produce a null B comparison. The script runs entirely locally. Its output omits images and GPS.
+
+### If saving fails
+
+Keep the review open. Retry the same shot after reconnecting, or download the draft JSON before leaving. The draft includes the photo, prints and any GPS fix and stays on your device unless you share it. The archive accepts up to 6 MiB per complete upload. Closing the page loses unsaved in-memory captures.

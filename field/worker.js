@@ -3,7 +3,10 @@ const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control
 const idOK=v=>typeof v==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 const number=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
 const int=(v,min,max)=>Number.isInteger(v)&&number(v,min,max);
-const base64=(s,max)=>typeof s==='string'&&s.length>0&&s.length<=max&&s.length%4===0&&/^[A-Za-z0-9+/]+=*$/.test(s);
+// The two noisy thermal JPEGs can each exceed 680,000 base64 characters.
+// Bound the complete upload instead of imposing a separate per-print budget.
+const maxUpload=6*1024*1024;
+const base64=s=>typeof s==='string'&&s.length>0&&s.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(s);
 function clean(m){
  if(!m||!idOK(m.id)||!idOK(m.session)||!int(m.sequence,1,1e7)||!int(m.time,1,8640000000000000)||
     !int(m.x,33,286)||!int(m.y,33,206)||!int(m.band,1,3)||!int(m.signal,32,100)||
@@ -35,13 +38,16 @@ async function records(db,owner,limit,offset){
 }
 const keyFor=(owner,id)=>'field/v1/'+encodeURIComponent(owner)+'/'+id+'.json';
 async function save(req,env,owner){
- if(Number(req.headers.get('content-length'))>2600000)return json({error:'size'},413);
+ if(Number(req.headers.get('content-length'))>maxUpload)return json({error:'size'},413);
  const raw=await req.text();
- if(raw.length>2600000)return json({error:'size'},413);
+ if(raw.length>maxUpload)return json({error:'size'},413);
  let data;try{data=JSON.parse(raw)}catch{return json({error:'json'},400)}
  const m=clean(data?.meta),p=data?.pictures;
- if(!m||!p||!base64(p.y8,409600)||p.y8.length!==409600||p.y8.includes('=')||
-  !['source','zone','landmarks'].every(k=>base64(p[k],680000)&&p[k].startsWith('/9j/')))return json({error:'format'},400);
+ if(!m)return json({error:'metadata'},400);
+ if(!p||!base64(p.y8)||p.y8.length!==409600||p.y8.includes('='))return json({error:'pixels'},400);
+ for(const k of ['source','zone','landmarks']){
+  if(!base64(p[k])||!p[k].startsWith('/9j/'))return json({error:'image',field:k},400);
+ }
  const previous=await locate(env.DB,owner,m.id);
  if(previous)return json(previous);
  const ref=m.reference?await locate(env.DB,owner,m.reference):null;

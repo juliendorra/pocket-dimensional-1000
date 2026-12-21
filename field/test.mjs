@@ -22,7 +22,11 @@ class Elem{
  play(){}
  close(){this.open=false;this.onclose?.()}
  showModal(){this.open=true}
- toDataURL(){return 'data:image/jpeg;base64,/9j/AA=='}
+ toDataURL(){
+  // High-frequency thermal prints can be much larger than the color source.
+  const length=this.width>640?720000:144000;
+  return 'data:image/jpeg;base64,/9j/'+'A'.repeat(length-4);
+ }
  getContext(){
   return {canvas:this,createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
    drawImage(){},putImageData(img){assert(img.data.length>0)},
@@ -60,8 +64,16 @@ assert.equal(run('draft.meta.results.landmarks.matched'),false);
 el('discard').onclick();
 el('shutter').onclick();
 assert.equal(run('draft.meta.results.landmarks.matched'),false);
-blocked=true;await el('send').onclick();assert(run('draft'));blocked=false;
-await el('send').onclick();assert.equal(run('sequence'),1);
+assert.equal(run('draft.pictures.zone.length'),720000);
+assert.equal(run('draft.pictures.landmarks.length'),720000);
+const firstDraft=run('draft');
+assert.equal((await call('/shots','POST',JSON.stringify({...firstDraft,pictures:{...firstDraft.pictures,zone:'bad!'}}))).status,400);
+assert.equal((await call('/shots','POST',JSON.stringify({...firstDraft,pictures:{...firstDraft.pictures,y8:'AAAA'}}))).status,400);
+assert.equal((await call('/shots','POST','X'.repeat(6*1024*1024+1))).status,413);
+blocked=true;await el('send').onclick();assert(run('draft'));assert(!el('backup').hidden);blocked=false;
+run("failure(Error('413'))");assert.match(el('error').textContent,/6 MiB/);
+run("failure(Error('401'))");assert.match(el('error').textContent,/sign in/);
+await el('send').onclick();assert.equal(run('sequence'),1);assert(el('backup').hidden);
 const saved=run('ref.meta');
 fix(45.00002);run('tick();capture()');
 assert.equal(run('draft.meta.results.landmarks.matched'),true);

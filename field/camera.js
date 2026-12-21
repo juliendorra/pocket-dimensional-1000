@@ -7,7 +7,7 @@ const words={
  ref:['Reference','Référence'],reset:['New series','Nouvelle série'],
  how:['One live frame, two thermal prints. Tap the viewfinder to aim. The first saved shot becomes your reference. GPS is optional and saves coordinates when enabled.','Une vue en direct, deux tirages thermiques. Touchez le viseur pour viser. La première prise enregistrée sert de référence. Le GPS facultatif enregistre les coordonnées si activé.'],
  same:['Same place?','Même lieu ?'],yes:['Same','Même lieu'],no:['Different','Autre lieu'],unknown:['Unsure','Incertain'],
- discard:['Discard','Écarter'],send:['Save for analysis','Envoyer pour analyse'],archive:['Field archive','Archives'],back:['Camera','Caméra'],
+ backup:['Download capture (JSON)','Télécharger la prise (JSON)'],discard:['Discard','Écarter'],send:['Save for analysis','Envoyer pour analyse'],archive:['Field archive','Archives'],back:['Camera','Caméra'],
  archiveHelp:['Tap a capture to inspect, download or delete it. Choose a reference for your next shot.','Touchez une prise pour la voir, la télécharger ou la supprimer. Choisissez une référence pour la prochaine prise.'],
  more:['Show more','Voir plus'],close:['Close','Fermer']
 };
@@ -43,9 +43,25 @@ function printImage(arr){
  return photo(paper);
 }
 function warn(msg){$('error').textContent=msg||''}
-function failure(){warn(say('Could not reach your private archive. Check your connection and sign-in, then retry.','Archives privées inaccessibles. Vérifiez la connexion et votre session, puis réessayez.'))}
+function failure(e){
+ const reason={
+  400:say('Invalid capture data.','Données de capture non valides.'),
+  401:say('Please sign in again in another tab.','Reconnectez-vous dans un autre onglet.'),
+  403:say('Access denied. Open the private site directly.','Accès refusé. Ouvrez directement le site privé.'),
+  404:say('This capture is no longer available.','Cette prise n’est plus disponible.'),
+  413:say('This upload exceeds 6 MiB.','Cet envoi dépasse 6 Mio.'),
+  503:say('Storage is temporarily unavailable.','Stockage temporairement indisponible.')
+ }[e?.message]||say('Connection failed. Please retry.','Connexion interrompue. Réessayez.');
+ warn(reason+(draft?say(' Your shot is still here. Retry or download it before leaving.',' Votre prise est encore ici. Réessayez ou téléchargez-la avant de quitter.'):''));
+ $('backup').hidden=!draft;
+}
+function download(item){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(item)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='PD1000-'+item.meta.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+$('backup').onclick=()=>{if(draft)download(draft)};
 function show(next){
- tab=next;
+ tab=next;$('backup').hidden=true;
  $('library').disabled=next==='review';
  for(const id of ['live','review','archive'])$(id).hidden=id!==next;
  warn();window.scrollTo(0,0);
@@ -223,6 +239,7 @@ for(const b of $('choices').children)b.onclick=()=>{
 async function api(path='',method='GET',body){
  const res=await fetch('/shots'+path,{method,headers:{'X-Field-Camera':'1',...(body?{'Content-Type':'application/json'}:{})},
   body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ if(res.redirected||res.headers.get('content-type')?.includes('text/html'))throw Error('401');
  if(!res.ok)throw Error(String(res.status));
  return res.json();
 }
@@ -245,7 +262,7 @@ function busy(value){
 }
 $('send').onclick=async()=>{
  if(!draft||saving)return;
- busy(true);warn();
+ busy(true);warn();$('backup').hidden=true;
  try{
   const saved=await api('','POST',draft);
   sequence=saved.sequence;
@@ -258,7 +275,7 @@ $('send').onclick=async()=>{
   if(e.message==='409'){
    ref=null;draft.meta.reference=null;draft.meta.override=null;review();
    warn(say('Reference deleted. Save as a new reference.','Référence supprimée. Enregistrez une nouvelle référence.'));
-  }else failure();
+  }else failure(e);
  }finally{busy(false)}
 };
 async function loadMore(){
@@ -269,7 +286,7 @@ async function loadMore(){
   loaded=page.length<100;
   const ids=new Set(shots.map(m=>m.id));
   shots.push(...page.filter(m=>!ids.has(m.id)));updateRef();
- }catch{failure()}finally{loading=false;if(tab==='archive')archive()}
+ }catch(e){failure(e)}finally{loading=false;if(tab==='archive')archive()}
 }
 async function inspect(m){
  try{
@@ -282,10 +299,8 @@ async function inspect(m){
   button(box,word('ref'),()=>{$('detail').close();newSeries(item);show('live')});
   button(box,say('Download JSON','Télécharger JSON'),async()=>{
    try{
-    const full=await api('/'+m.id);
-    const url=URL.createObjectURL(new Blob([JSON.stringify(full)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='PD1000-'+m.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
-   }catch{$('detail').close();failure()}
+    download(await api('/'+m.id));
+   }catch(e){$('detail').close();failure(e)}
   });
   button(box,say('Delete','Supprimer'),async()=>{
    if(!confirm(say('Delete this photo and both prints permanently?','Supprimer définitivement la photo et les deux tirages ?')))return;
@@ -293,9 +308,9 @@ async function inspect(m){
     await api('/'+m.id,'DELETE');
     shots=shots.filter(v=>v.id!==m.id);newSeries(ref?.meta.id===m.id?null:ref);
     $('detail').close();archive();
-   }catch{$('detail').close();failure()}
+   }catch(e){$('detail').close();failure(e)}
   },'warn');
- }catch{failure()}
+ }catch(e){failure(e)}
 }
 function archive(){
  const list=$('list');list.replaceChildren();
