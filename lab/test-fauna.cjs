@@ -20,7 +20,7 @@ assert.ok(first.links>1);
 assert.deepEqual(render(lab,[],160,120,0).image,src);
 for(const [x,y] of [[160,120],[33,33],[286,206]]){
  const seen=new Set();
- for(let v=0;v<6;v++){
+ for(let v=0;v<12;v++){
   const auto=render(lab,[0,v],x,y);
   const family=lab.w.morphology();
   seen.add(family);
@@ -30,11 +30,11 @@ for(const [x,y] of [[160,120],[33,33],[286,206]]){
   assert.ok(auto.image.some(g=>g>230));
   assert.notDeepEqual(auto.image,render(lab,[family,v+1],x,y).image);
  }
- assert.equal(seen.size,6);
+ assert.equal(seen.size,12);
 }
 const {buf,w}=lab;
 for(const band of [1,2,3]){
  buf.fill(130);assert.equal(w.expose(w.buffer(),2,160,120,band),0);
  assert.ok(buf.every(v=>v===130));
 }
-console.log('Full-frame game matches lab, six distinct form indices, repeatable variations, visible highlights and shadows, flat field unchanged.');
+console.log('Full-frame game matches lab, twelve distinct form indices, repeatable variations, visible highlights and shadows, flat field unchanged.');

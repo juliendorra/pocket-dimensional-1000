@@ -261,3 +261,9 @@ On phones advertising torch control, the bolt beside the sound button switches o
 The right column now starts its four labels five dots from the photograph in both languages. Each reading remains centered across the full 104-dot column. The web receipt uses the same relative inset on labels only. Compare the emulator proofs in [French](camera/vision211646/proofs/landscape-fr.png) and [English](camera/vision211646/proofs/landscape-en.png).
 
 For RAM build b721fe74d5619589 we replayed both confirmation orders and compared the full 592 rows with 2eac85be8012c14d. In each language the first dark dot of every label is at x = 413. No pixel changed outside the label rows in the right column. Both jobs printed 512 lines and fed 80. The launcher passed its dry run. The web thermal tests and both simulated camera routes passed.
+
+## 34 · Twelve body plans
+
+The original six silhouettes share their ribbon machinery with six additions. Corona grows around an opening, Strider has knees and contour-seeking feet, Colony buds hollow chambers, Loom crosses two rails, Baleen has opposing toothed jaws and Carapace grows a row of swimming shields. The lab can isolate all twelve plans. The live engine subdivides five of the six initial sectors using pooled directional balance, colour and shape coordinates. Dendrite was already relatively uncommon.
+
+During development, the 300 reference crops gave 36, 32, 24, 18, 18, 30, 32, 27, 19, 17, 30 and 17 plan decisions. Across the four synthetic reframings per photograph, plan agreement went from 1,004/1,200 with six plans to 971/1,200 with twelve. These are development data used to choose the thresholds. Native and WebAssembly exposure bytes agreed for all 300 references. This step precedes the finer family catalogue.

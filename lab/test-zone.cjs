@@ -20,7 +20,7 @@ function print(w,seed,scale=2,band=2){
  const links=w.encounter(w.buffer(),scale,160,120,band);
  assert(links>0);
  assert.equal(w.matched(),0);
- assert(w.morphology()>=1&&w.morphology()<=6);
+ assert(w.morphology()>=1&&w.morphology()<=12);
  return {family:w.morphology(),links,print:pixels.slice()};
 }
 for(const seed of [1,6,9,13,16,24]){

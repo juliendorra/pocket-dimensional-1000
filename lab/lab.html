@@ -102,10 +102,10 @@ dialog::backdrop{background:#002628df}
 <label>Dither <select id="dither"><option value="reference">Camera profile</option><option value="adaptive">Adaptive</option></select></label>
 <label>Frame <select id="format"><option value="wide">16:9 strip</option><option value="portrait">9:16 strip</option><option value="full">4:3 camera</option></select></label></div>
 </nav>
-<main><p class="note">Open a photo and select Six forms to compare silhouettes. Background brightens the scene. Intensity controls the filaments. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
+<main><p class="note">Open a photo and select Twelve forms to compare silhouettes. Background brightens the scene. Intensity controls the filaments. The scanner looks for a usable signal near the center. A dashed reading means the camera would stay locked. The lab still renders a test exposure.</p><div id="grid"></div>
 <p class="note" style="margin-top:32px">PHOTOCOUNT contributor photographs from Wikimedia Commons. Open a frame for the author, source and license. The selected crop and print simulation run locally. Adapted images retain their individual licenses.</p></main>
 <dialog id="detail"><nav><div class="row"><b id="title"></b><button id="proofBtn">Six prints</button><button id="zoom">Enlarge</button><button id="prev">Previous</button><button id="next">Next</button><button id="close">Close</button></div></nav>
-<div id="formRow" class="row"><button id="browse">Six forms</button><button id="spot">Same spot</button><button id="another">New variation</button><button id="undo">Undo</button><b id="variant"></b><label>Form <select id="pick"></select></label><select id="render" aria-label="Form preview"><option value="develop">Filaments</option><option value="print">Dot print</option><option value="continuous">Grayscale print</option><option value="adaptive">Adaptive</option></select></div>
+<div id="formRow" class="row"><button id="browse">Twelve forms</button><button id="spot">Same spot</button><button id="another">New variation</button><button id="undo">Undo</button><b id="variant"></b><label>Form <select id="pick"></select></label><select id="render" aria-label="Form preview"><option value="develop">Filaments</option><option value="print">Dot print</option><option value="continuous">Grayscale print</option><option value="adaptive">Adaptive</option></select></div>
 <div id="morphs" hidden></div>
 <div id="proof" hidden></div><div id="single">
 <div id="comparison">Left <select id="baseline" aria-label="Left image"><option value="old">Earlier form</option><option value="previous">Previous print</option><option value="gray">Original grayscale</option><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option></select> · Right <select id="right" aria-label="Right image"><option value="print">Camera profile</option><option value="adaptive">Adaptive</option><option value="continuous">Grayscale print</option><option value="develop">Filaments</option><option value="diff">Difference</option></select></div>
@@ -120,7 +120,7 @@ const wasm=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(
 const ptr=wasm.buffer(), yPlane=new Uint8Array(wasm.memory.buffer,ptr,640*480);
 const previous=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('PRIOR64'),c=>c.charCodeAt(0)))).exports;
 const oldPtr=previous.buffer(),oldPlane=new Uint8Array(previous.memory.buffer,oldPtr,640*480);
-for(let f=1;f<=6;f++)$('form').add(new Option(String(f).padStart(2,'0'),f));
+for(let f=1;f<=12;f++)$('form').add(new Option(String(f).padStart(2,'0'),f));
 $('pick').innerHTML=$('form').innerHTML;
 const controls=['Curvature','Displacement','Strands','Intensity','Background'],params=()=>controls.map(n=>+$(n).value);
 let active='All',selected=0,version=0,delay;
@@ -350,7 +350,7 @@ function redraw(){
  $('spot').textContent=spot?'Single view':'Same spot';
  $('single').hidden=six||atlas||spot;$('proof').hidden=!six;
  $('morphs').hidden=!(atlas||spot);$('browse').classList.toggle('selected',atlas);
- $('browse').textContent=atlas?'Single form':'Six forms';
+ $('browse').textContent=atlas?'Single form':'Twelve forms';
  $('render').hidden=!(atlas||spot);$('pick').parentElement.hidden=atlas||spot;
  $('pick').value=p.form??$('form').value;
  $('variant').textContent='F'+p.morph+' / V'+(p.variation||0);
@@ -366,10 +366,10 @@ function redraw(){
   revisit(p,density);
  }else if(atlas){
   $('help').textContent='Select a form to inspect it. Changes to the sliders also apply to the grid.';
-  for(let f=1;f<=6;f++){
+  for(let f=1;f<=12;f++){
    const btn=document.createElement('button');
    btn.classList.toggle('chosen',f===p.morph);
-   btn.innerHTML='<canvas></canvas><span>0'+f+'</span>';
+   btn.innerHTML='<canvas></canvas><span>'+String(f).padStart(2,'0')+'</span>';
    btn.setAttribute('aria-label','Inspect form '+f);
    btn.onclick=()=>{
     p.form=f;atlas=false;

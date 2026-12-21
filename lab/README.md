@@ -6,7 +6,7 @@ Each category has 25 photographs. The automatic reticle favors a valid reading n
 
 ## Explore the forms
 
-Open `#2-forms` for six silhouettes on the same backyard photograph. These use the same frame and scan position. Switch between the developed image and simulated thermal prints. Select a thumbnail to lock its form on this shot. The global Form menu clears per-photo form overrides. New variation changes one photograph in the detail view or the current category from the grid. Auto cycles through all six forms before repeating a family. A locked form keeps its structure and varies its proportions and curves.
+Open `#2-forms` for twelve silhouettes on the same backyard photograph. These use the same frame and scan position. Switch between the developed image and simulated thermal prints. Select a thumbnail to lock its form on this shot. The global Form menu clears per-photo form overrides. New variation changes one photograph in the detail view or the current category from the grid. Auto cycles through all twelve forms before repeating a family. A locked form keeps its structure and varies its proportions and curves.
 
 Open `#2-compare` for a 50/50 comparison against the renderer from commit d6707b3, preserved as lab/previous.wasm. Earlier form always uses the earlier defaults and the same output mode as the right side. The two versions use the same photo and aim point. Move the divider to either end to isolate one version.
 

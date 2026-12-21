@@ -59,7 +59,7 @@ static int inset;
 void tune(int a,int b,int c,int d,int e,int f,unsigned v,int strip){
     bend=clamp(a,0,200);warp=clamp(b,0,200);
     strands=clamp(c,0,200);brightness=clamp(d,0,200);
-    lift=clamp(e,0,65);forced=clamp(f,0,6);variation=v;inset=strip?30:0;
+    lift=clamp(e,0,65);forced=clamp(f,0,12);variation=v;inset=strip?30:0;
 }
 #else
 enum {bend=100,warp=100,strands=100,brightness=100,lift=30,forced=0,variation=0,inset=0};
@@ -294,6 +294,10 @@ static void plume(void){
     }
 }
 
+#if defined(PD_ZONE) || defined(PD_LAB)
+#include "anatomy.h"
+#endif
+
 /* Rasterize in short strips. Keep the peaks of overlapping fibres so that
  * repeated samples never turn a fine luminous thread into a solid blob. */
 enum {ROWS=8};
@@ -466,6 +470,9 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     unsigned key=mix32(fingerprint);
     int zoom=remember?locate(p,s,&c,&key,&band,x/s,row/s):16;
     int form=forced?forced:1+(int)((key%6+variation%6)%6);
+#ifdef PD_LAB
+    if(!forced && (variation/6)%2)form+=6;
+#endif
 #endif
     last_form=form;
     field.state=mix32(key+variation*2593u+form*733u);
@@ -498,6 +505,14 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
         case 3:coil();break;
         case 4:dendrite();break;
         case 5:vortex();break;
+#if defined(PD_ZONE) || defined(PD_LAB)
+        case 7:corona();break;
+        case 8:strider();break;
+        case 9:colony();break;
+        case 10:loom();break;
+        case 11:baleen();break;
+        case 12:carapace();break;
+#endif
         default:plume();break;
     }
     if(!field.n)return 0;

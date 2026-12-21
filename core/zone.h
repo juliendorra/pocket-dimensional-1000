@@ -29,5 +29,15 @@ static Zone zone_seed(const uint8_t *p,int s,int x,int y,Tint tint){
         int score=a[0]*dir[i][0]+a[1]*dir[i][1];
         if(!i||score>best){best=score;z.form=i+1;}
     }
+    /* Subdivide the more populated sectors without narrowing every
+     * angular boundary. Use pooled measurements, never anchor coordinates
+     * or a previous exposure. f[7] is the fine gradient direction balance. */
+    switch(z.form){
+        case 1:if(f[7]<=-4)z.form=7;break;
+        case 2:if(z.t[2]<=16)z.form=8;break;
+        case 3:if(tint.u<=24)z.form=9;break;
+        case 5:if(z.t[3]<=-16)z.form=10;break;
+        case 6:if(tint.v>52)z.form=12;else if(tint.v>12)z.form=11;break;
+    }
     return z;
 }
