@@ -255,3 +255,9 @@ The 211646 stock ir driver supports a latched light on PB0. UP toggles it only w
 Public simulator version 15 requests 30 fps and follows new video frames instead of a 100 ms timer. Older browsers use animation frames with a video timestamp check. A watchdog clears a stale lock after the 350 ms window. The full 640 × 480 exposure, graph dimensions and one-second hold stay intact. The packed conversion plus saturation tables matched the previous panel renderer byte for byte on eight test frames covering all RGB565 inputs.
 
 On phones advertising torch control, the bolt beside the sound button switches on a steady light. It turns off at capture, backgrounding or camera shutdown. The phone relies on its camera driver for continuous use. Run `node lab/test-viewfinder.cjs` to check fresh frame timing, stale lock expiry and lamp release. Both game routes also passed simulated capture, review, language switch, discard and print tests. Physical phone performance and torch compatibility still need field testing.
+
+## 33 · Receipt label alignment
+
+The right column now starts its four labels five dots from the photograph in both languages. Each reading remains centered across the full 104-dot column. The web receipt uses the same relative inset on labels only. Compare the emulator proofs in [French](camera/vision211646/proofs/landscape-fr.png) and [English](camera/vision211646/proofs/landscape-en.png).
+
+For RAM build b721fe74d5619589 we replayed both confirmation orders and compared the full 592 rows with 2eac85be8012c14d. In each language the first dark dot of every label is at x = 413. No pixel changed outside the label rows in the right column. Both jobs printed 512 lines and fed 80. The launcher passed its dry run. The web thermal tests and both simulated camera routes passed.

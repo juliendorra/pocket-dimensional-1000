@@ -85,7 +85,7 @@ static void ticket(void){
     write_line(1,420,12,s,0);
     for(int i=0;i<4;i++){
         int y=55+i*77;reading(i,s);
-        write_line(1,461-6*(int)strlen(property(i)),y,property(i),0);
+        write_line(1,PW+5,y,property(i),0);
         write_line(1,461-6*(int)strlen(s),y+25,s,0);
     }
     for(int x=4;x<509;x+=10)ink(1,x,352,5,1,0);
