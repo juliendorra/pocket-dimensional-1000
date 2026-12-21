@@ -19,7 +19,7 @@ h2{font-size:1.04rem}
 .line{margin:12px 0}
 .line span,#reference,#zoom,.result,small{font: .84rem var(--mono);color:#bac1c2}
 .glass{position:relative;overflow:hidden;border:1px solid #42494f;border-radius:16px;background:#060a11;aspect-ratio:4/3}
-canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #cover{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:linear-gradient(90deg,#7cc9ff12 1px,transparent 1px),linear-gradient(#7cc9ff12 1px,transparent 1px),radial-gradient(ellipse at 50% 40%,#0955a7,#071e42 53%,#051020);background-size:28px 28px,28px 28px,auto}
 .dial{width:clamp(80px,26vw,162px);aspect-ratio:1;border:1px solid #8cc4ff99;border-radius:50%;display:grid;place-items:center;position:relative}
 .dial:before{content:'';position:absolute;inset:4px;background:repeating-conic-gradient(#aadfff 0deg 1deg,transparent 1deg 6deg);mask:radial-gradient(transparent 61%,black 62%);border-radius:50%}

@@ -33,7 +33,7 @@ function localize(){
   language:t('Switch to English','Passer en français'),
   capture:t('Capturer l’image (Espace)','Capture image (Space)'),
   power:t('Marche ou arrêt','Power on or off'),plus:t('Zoom avant','Zoom in'),
-  minus:t('Zoom arrière','Zoom out'),back:t('Recentrer','Recenter'),
+  minus:t('Zoom arrière','Zoom out'),back:t('Réinitialiser le zoom','Reset zoom'),
   mode:t('Changer de langue','Switch language'),print:t('Tirage thermique','Thermal print'),
   close:t('Fermer','Close')
  };
@@ -111,7 +111,8 @@ function stats(m){
  '<dt>'+t('Pouls tachyonique','Tachyon pulse')+'</dt><dd>'+decimal(pulse)+' Hz</dd>'+
  '<dt>'+t('Ubiquité','Ubiquity')+'</dt><dd>'+planes+(planes===1?t(' plan',' plane'):t(' plans',' planes'))+'</dd></dl>';
 }
-let resonance=0,engine,ptr,yPlane,x=160,y=120,zoom=1,stream,request=0,on=true;
+const x=160,y=120;
+let resonance=0,engine,ptr,yPlane,zoom=1,stream,request=0,on=true;
 let bandIndex=0,shots=0,noticeUntil=0,audio,sound=false;
 let fadeTimer,voice,nextPulse=0,nextContact=0;
 let printerBuffer,printerLoad;
@@ -217,17 +218,6 @@ function frame(){
  scanSound(next);
  bandIndex=next;showPreview();status();
 }
-function aim(a,b){
- x=Math.min(286,Math.max(33,Math.round(a)));
- y=Math.min(206,Math.max(33,Math.round(b)));
- frame();
-}
-function point(e){
- const r=$('screen').getBoundingClientRect();
- aim(320*(e.clientX-r.left)/r.width,240*(e.clientY-r.top)/r.height);
-}
-$('screen').onpointerdown=e=>{$('screen').setPointerCapture(e.pointerId);point(e)};
-$('screen').onpointermove=e=>{if(e.buttons)point(e)};
 function changeZoom(d){
  if(cameraState!=='ready')return;
  zoom=Math.min(3,Math.max(1,zoom+d));
@@ -310,13 +300,13 @@ async function startCamera(){
   $('expand').hidden=false;
   $('screen').classList.remove('waiting');
   setAction(t('Capturer l’image','Capture image'));
-  noticeUntil=0;zoom=1;aim(160,120);
+  noticeUntil=0;zoom=1;frame();
  }catch(error){if(request===id)cameraFailure(error)}
 }
 $('mode').onclick=()=>$('language').click();
 $('back').onclick=()=>{
  if(!on)return;
- zoom=1;aim(160,120);
+ zoom=1;frame();
  if(!stream)startCamera();
 };
 $('power').onclick=()=>{
@@ -375,8 +365,6 @@ $('action').onclick=$('capture').onclick=$('print').onclick=shoot;
 window.onkeydown=e=>{
  if(dialog.open)return;
  if(e.code==='Space'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)shoot();return}
- const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];
- if(d){e.preventDefault();aim(x+d[0],y+d[1])}
 };
 // Only the explicit comparison route loads a matcher with session memory.
 const landmarks=new URLSearchParams(location.search).get('engine')==='landmarks';

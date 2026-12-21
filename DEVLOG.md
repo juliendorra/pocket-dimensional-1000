@@ -188,3 +188,9 @@ The private Site stores metadata in D1 and images in R2. The two read-only analy
 The first phone report looked like an authentication failure. Production reads returned 200, while two uploads of 1,993,982 bytes returned 400. We could see the request size and status only. The original validator rejected any individual JPEG above 680,000 base64 characters. A pair of simulated prints with a synthetic source reproduced the failure. In a separate JPEG trial the two prints took 723,128 and 724,096 characters and the corrected endpoint accepted the 1,965,626-byte record.
 
 The worker now caps the complete request at 6 MiB, preserves the exact Y8 length and validates each JPEG separately. New clients report size, session and format errors distinctly and offer a JSON download if saving fails. An existing tab can retry the same draft against the updated worker without recompressing it. The regression harness checks two large prints, malformed input, the overall limit and a retry. The actual failed photos were never available to us.
+
+## 25 · Fixed center aiming
+
+The field camera and both public simulator routes now use the center (160, 120) of the 320 × 240 display for the reticle, scan and exposure. Move the phone to aim. Taps, drags and arrow keys no longer change the target. Zoom still crops around the center. The simulator’s back button resets zoom. Old field records keep their original coordinates for replay.
+
+The field test checked saved coordinates at 1.5× zoom. Both public routes passed simulated camera tests covering arrow keys, pointer handlers, zoom reset and exposure.

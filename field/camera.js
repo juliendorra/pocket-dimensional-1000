@@ -5,7 +5,7 @@ const say=(en,frText)=>fr?frText:en;
 const words={
  field:['Field camera','Caméra de terrain'],start:['Start camera','Activer la caméra'],pause:['Pause','Pause'],
  ref:['Reference','Référence'],reset:['New series','Nouvelle série'],
- how:['One live frame, two thermal prints. Tap the viewfinder to aim. The first saved shot becomes your reference. GPS is optional and saves coordinates when enabled.','Une vue en direct, deux tirages thermiques. Touchez le viseur pour viser. La première prise enregistrée sert de référence. Le GPS facultatif enregistre les coordonnées si activé.'],
+ how:['One live frame, two thermal prints. Move your phone to frame the subject in the center. The first saved shot becomes your reference. GPS is optional and saves coordinates when enabled.','Une vue en direct, deux tirages thermiques. Orientez le téléphone pour centrer le sujet. La première prise enregistrée sert de référence. Le GPS facultatif enregistre les coordonnées si activé.'],
  same:['Same place?','Même lieu ?'],yes:['Same','Même lieu'],no:['Different','Autre lieu'],unknown:['Unsure','Incertain'],
  backup:['Download capture (JSON)','Télécharger la prise (JSON)'],discard:['Discard','Écarter'],send:['Save for analysis','Envoyer pour analyse'],archive:['Field archive','Archives'],back:['Camera','Caméra'],
  archiveHelp:['Tap a capture to inspect, download or delete it. Choose a reference for your next shot.','Touchez une prise pour la voir, la télécharger ou la supprimer. Choisissez une référence pour la prochaine prise.'],
@@ -25,7 +25,8 @@ function button(parent,text,fn,cls){
 }
 const imgURL=data=>'data:image/jpeg;base64,'+data;
 let savedUntil=0,langIssue='',tab='live',ref=null,shots=[],draft=null,watch=null,fix=null,gpsIssue=false;
-let stream=null,pending=false,request=0,zoom=1,x=160,y=120,band=0,signal=0,stamp=0;
+const x=160,y=120;
+let stream=null,pending=false,request=0,zoom=1,band=0,signal=0,stamp=0;
 let sequence=0,session=crypto.randomUUID(),saving=false,loaded=false,loading=false;
 let engines,prior;
 const video=document.querySelector('video');
@@ -156,11 +157,6 @@ $('start').onclick=async()=>{
 $('off').onclick=stop;
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-$('view').onpointerdown=e=>{
- const r=e.target.getBoundingClientRect();
- x=Math.max(33,Math.min(286,Math.round((e.clientX-r.left)*320/r.width)));
- y=Math.max(33,Math.min(206,Math.round((e.clientY-r.top)*240/r.height)));tick();
-};
 $('plus').onclick=()=>{zoom=Math.min(3,zoom+.5);tick()};
 $('minus').onclick=()=>{zoom=Math.max(1,zoom-.5);tick()};
 function capture(){

@@ -8,7 +8,7 @@ Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonct
 
 Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ avec `python3 -m http.server 3000 --directory web`. Pour le flux caméra, utiliser HTTPS ou localhost et autoriser la vidéo. Le jeu demande la caméra arrière à l’ouverture. La caméra en direct est la seule source. Le bouton EN ou FR et la touche M permettent de changer de langue.
 
-* Déplacer le réticule au toucher, à la souris ou avec les flèches. Chercher différents niveaux de détail. Le zoom change l’échelle des contours analysés.
+* Le réticule reste au centre. Orienter le téléphone pour viser. Chercher différents niveaux de détail. Le zoom change l’échelle des contours analysés.
 * Au signal vert, appuyer sur le bouton du dessus, Capturer l’image, l’imprimante ou Espace. Aucun tirage en l’absence de signal.
 * L’impression thermique du navigateur est simulée. La photo tramée pâlit en 60 secondes. Fermer le ticket le détruit. Seule la langue choisie est mémorisée dans le navigateur. Aucun envoi de photo.
 * La vitesse réelle de décoloration du papier thermique dépend du papier, de la lumière et de la chaleur. Le jeu ne peut pas la programmer.

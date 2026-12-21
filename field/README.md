@@ -2,7 +2,7 @@
 
 This private research camera is separate from the public simulator. The phone must open the private Site as a top-level HTTPS page. It needs a live camera and an internet connection to save. Sign in with the account that owns the Site.
 
-1. Choose **Start camera** and, if desired, **Enable GPS**. Wait for the accuracy estimate. Tap the viewfinder to aim. The normal detection threshold controls the shutter.
+1. Choose **Start camera** and, if desired, **Enable GPS**. Wait for the accuracy estimate. Move the phone to aim. The reticle stays at the center, including when zoomed. The normal detection threshold controls the shutter.
 2. Take a picture. Review the color frame and the two prints. Tap any image to enlarge it. **Save for analysis** sends the record to the authenticated private Site. Discarding restores the landmark engine's pre-shot memory.
 3. The first saved photo is the reference. Pan a little, tilt, walk closer and back up. Save a few more shots. Try another location with similar visual texture. Check the suggested label on each shot. A confirmed different location becomes the next reference. A same or unsure label keeps the reference.
 4. **New series** clears the active reference and matcher. In the archive, open a previous image and choose **Reference** to compare with it after a restart. This also starts a fresh matcher. A saved reference is a visual and geographic comparison target. It is never injected into the engine's memory. A landmark match can refer to any prior shot in the current series.
