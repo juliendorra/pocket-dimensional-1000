@@ -170,3 +170,7 @@ The first two values set a family. All four bend and stretch the body. Tiny chan
 [Cold-start tests and limitations](lab/recognition/README.md#single-image-generation) show 323/416 same-family returns on simulated movements and 16/35 on independent overlapping views, compared with 78 and 6 for the old generator with memory cleared. The 640 × 480 WebAssembly run agreed with native C on all 70 real photos and retained the family on 16 pairs. A fresh module and fourteen intervening shots left identical inputs pixel-identical. An offline proof sheet used the simulator's thermal pipeline on CC0 photos 2, 60, 94 and 29. On the pier, zoom and tilt crossed into another family. Different places also converge too often on family one. Future tuning should measure both diversity and resemblance on fresh phone sequences.
 
 Both simulator routes passed the video-stream harness, shutter, language, ticket, restart and permission tests. The managed browser preview relay timed out. Physical phone behavior still needs field testing.
+
+## 22 · Field camera protocol
+
+Checkpoint 1def303. Compare the two shipped WebAssembly builds on the same live exposure. Keep the public game independent. The private field camera will record a reference, a candidate, the operator's judgment and the GPS/time suggestion separately. Location must never reach either generator. A nearby building, a new floor or a camera turned around in place can invalidate the suggestion. Preserve the exact input pixels for replay and make saving a deliberate action.
