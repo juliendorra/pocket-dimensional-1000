@@ -9,3 +9,11 @@ French at boot. Tap M to switch language, hold for sound. Hold BACK to switch le
 408 × 306 preserves the whole photo, with 104 columns reserved for the readings in the 512 × 384 stock job. The 80-line feed remains separate. No motor or head timing limit was changed. Validate using the emulator before running on hardware. Repackage with `python3 landscape/package_mac.py /path/to/PD1000-USB /path/to/new-name.zip` from camera/vision211646 using the original launcher as template.
 
 The colour build samples the 640 × 480 still's NV21 chroma before modifying its luma. A neutral signal uses exactly the older family selection. The emulator provides neutral chroma and does not validate colour on the physical camera. The two Mac packages use the same upload procedure. Build f9a1ec4b0c3b534c is the luma baseline and 1886866962f242e5 adds colour.
+
+## Faster preview and steady lamp
+
+[Mac RAM launcher for 211646, build 2eac85be8012c14d](PD1000-Torch-Mac.zip). Run Check-USB.command first, unmount the backed-up card volumes and follow README.txt in the archive. This is an experimental RAM build. It has only been run in the emulator. The Mac launcher passed its dry run.
+
+Tap UP while aiming to toggle the steady lamp. The yellow bolt beside the percentage shows the requested state. Changing the light restarts the one-second lock. The light stays on through a still exposure, then switches off before analysis. It also switches off on lens change, shutdown or after 30 seconds. The timeout is a software precaution. The LED duty rating, temperature and battery draw have not been verified. Switch it off if the camera gets warm.
+
+The 211646 stock image lists the ir device at 0x02078864. Its open and ioctl entries at 0x02002540 and 0x02002894 configure bank B mask 1 as an output and set the latch to 0 or 1. The game uses masked SDK writes only for PB0 and leaves the pin alone until requested. Test with paper clear of the slot and the printer idle.

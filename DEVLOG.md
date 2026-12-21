@@ -243,3 +243,11 @@ The native C and WebAssembly engines agreed on every developed luma byte for all
 ## 31 · The six-family field atlas
 
 The [field atlas](art/atlas/) pairs six corpus photographs with simulated thermal prints. It is available as three inline pages and two PDF sizes so a phone can open the plates without a workspace download. Both PDFs keep the source and licence links.
+
+## 32 · Smoother viewfinder and a light for dark places
+
+On the 211646 the previous preview repeatedly converted each RGB565 pixel to luma and chroma with three divisions. It also computed a legacy graph that the second pass covered. The new path uses a 256 KiB lookup table in the spare codec bank. It adds four pixels at a time using three 10-bit fields. Each sum is at most 1020. Only the visible 290 × 158 scene needs a palette pass. The LCD resolution, detector, exposure, colour seed and printer limits are unchanged.
+
+On the same fixed high-detail scene in the WebAssembly emulator, count completed panel frames between emulated seconds 2 and 5, sampling every 3 ms. Dividing the frame difference by time between the first and last samples gives 7.93 fps for 1886866962f242e5 and 19.93 for 2eac85be8012c14d. The largest observed interval dropped from 136 ms to 60 ms. Locked LCD pixels and the 592-row simulated paper were identical to the baseline on this fixture. Both confirmation orders worked. Discard, no paper and hot head yielded zero rows. The emulator does not predict physical cache behaviour, low-light exposure time or actual panel timing.
+
+The 211646 stock ir driver supports a latched light on PB0. UP toggles it only while aiming. It defaults off. We chose a 30-second limit because we have no continuous-duty specification. The emulator logged on at 2.016 s and off at 32.033 s. In a separate toggle and capture run it went off after exposure and the print matched the baseline. This tests the control flow only. A real LED, thermal behaviour and USB upload remain untested.

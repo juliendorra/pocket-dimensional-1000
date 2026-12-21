@@ -16,20 +16,31 @@ static void play(unsigned cue){
     unsigned n=render_sound(pcm,cue,strength);
     apx_audio_play(pcm,2*n,SOUND_RATE);
 }
+// Four 8-bit components summed in each 10-bit lane cannot carry into
+// the next lane. Keep the original RGB565 rounding before NV21 averaging.
+static uint32_t components[65536] BANK;
+static void init_panel(void){
+    for(unsigned p=0;p<65536;p++){
+        unsigned r=(p>>11)*255/31,g=((p>>5)&63)*255/63,b=(p&31)*255/31;
+        unsigned l=(77*r+150*g+29*b+128)>>8;
+        components[p]=l|(r<<10)|(b<<20);
+        if(!(p&4095))poll();
+    }
+}
 static void present(void){
     display_idle();
     if(apx_display_status()!=APX_DISPLAY_READY)return;
-    for(int y=0;y<240;y+=2){
-        for(int x=0;x<320;x+=2){
-            int red=0,blue=0,lum=0;
-            for(int j=0;j<2;j++)for(int i=0;i<2;i++){
-                unsigned p=rgb[(y+j)*320+x+i];
-                int r=(p>>11)*255/31,g=((p>>5)&63)*255/63,b=(p&31)*255/31;
-                int v=(77*r+150*g+29*b+128)>>8;
-                panel_frame[(319-x-i)*PANEL_PITCH+y+j]=v;
-                red+=r;blue+=b;lum+=v;
-            }
-            int k=PANEL_H*PANEL_PITCH+(159-x/2)*PANEL_PITCH+y;
+    for(unsigned y=0;y<240;y+=2){
+        for(unsigned x=0;x<320;x+=2){
+            const uint16_t *src=rgb+y*320+x;
+            uint32_t a=components[src[0]],b=components[src[1]];
+            uint32_t c=components[src[320]],d=components[src[321]];
+            uint8_t *out=panel_frame+(318-x)*PANEL_PITCH+y;
+            out[PANEL_PITCH]=a;out[0]=b;
+            out[PANEL_PITCH+1]=c;out[1]=d;
+            uint32_t sum=a+b+c+d;
+            int lum=sum&1023,red=(sum>>10)&1023,blue=sum>>20;
+            unsigned k=PANEL_H*PANEL_PITCH+(159-x/2)*PANEL_PITCH+y;
             panel_frame[k]=128+(red-lum)*182/1024;
             panel_frame[k+1]=128+(blue-lum)*144/1024;
         }
@@ -113,10 +124,19 @@ static int game_frame(const uint8_t *src){
     strength=(scan_code&255)*(r<=100?0:r>=180?100:(r-100)*100/80)/100;
     if(band&&!prev){play(CONTACT);next_pulse=now+1050;printf("PD1000 lock %u %u\n",a,b);}
     else if(strength>3&&(int32_t)(now-next_pulse)>=0){play(PULSE);next_pulse=now+1750-12*strength;}
-    lcd_draw(rgb,scene,160,120,strength|(band<<8),fr);
+    lcd_base(rgb,scene,160,120,strength|(band<<8),fr,0);
+    if(lamp_on){
+        // Steady bolt beside the percentage, outside both analysers.
+        for(int i=0;i<8;i++){
+            box(rgb,243-i/2,6+i,5,1,0xffe0);
+            box(rgb,244-i/2,13+i,5,1,0xffe0);
+        }
+        box(rgb,240,12,9,3,0xffe0);
+    }
     graphs();present();return 0;
 }
 static void game_init(void){
+    init_panel();
     if(!apx_audio_init()){apx_audio_volume(70);sound_ready=1;}
     printf("PD1000 indexless %s\n",APX_BUILD_ID);
 }

@@ -113,6 +113,7 @@ static void sample_colors(void){
 static void capture_game(void){
     measure();play(SHUTTER_SOUND);
     take_photo();
+    lamp_off();
     if(!photo_ok){reset_lock();return;}
     dots=1;dot_time=apx_ticks();processing();
     sample_colors();
@@ -155,6 +156,7 @@ static void game_loop(int ok){
     for(;;){
         poll();
         if(state==RUNNING)preview_poll();
+        if(state!=RUNNING)lamp_off();
         struct apx_buttons_info keys;
         apx_buttons_get_info(&keys);
         uint32_t key=keys.state,now=ms_now();
@@ -163,7 +165,7 @@ static void game_loop(int ok){
         previous=key;
         if(!key)released=1;
         if(held==0&&key==APX_BUTTON_POWER&&now-since>=POWER_OFF_MS){
-            held=1;apx_power_off();
+            held=1;lamp_off();apx_power_off();
         }
         if(state==ABORTED)continue;
         if(key==APX_BUTTON_MODE&&!held&&now-since>=HOLD_MS){
@@ -182,11 +184,13 @@ static void game_loop(int ok){
             memset(print_buffer,255,sizeof print_buffer);memset(photo_frame,0,sizeof photo_frame);memset(vu_grid,0,sizeof vu_grid);
             reset_lock();released=0;
             if(state!=ABORTED)live_resume();
+        }else if(state==RUNNING&&released&&press==APX_BUTTON_UP){
+            lamp_toggle();reset_lock();released=0;
         }else if(state==RUNNING&&released&&(press==APX_BUTTON_SHUTTER||press==APX_BUTTON_PRINT)){
             released=0;
             if(band&&now-last_frame<=350){capture_game();offered=ms_now();}
         }else if(state==RUNNING&&key==APX_BUTTON_EXIT&&!held&&now-since>=HOLD_MS){
-            held=1;reset_lock();capture_stop();sensor_start(sensor_index^1);
+            held=1;lamp_off();reset_lock();capture_stop();sensor_start(sensor_index^1);
         }else if(state==FAILED&&press==APX_BUTTON_SHUTTER){reset_lock();sensor_start(sensor_index);}
     }
 }

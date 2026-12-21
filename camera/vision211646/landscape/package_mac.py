@@ -27,7 +27,9 @@ Tested in the emulator and by launcher dry run only. No physical Mac or camera
 test. Use a separate backed-up card, not a console card with valuable data.
 Do not format or hot-swap. Never disconnect during transfer or printing.
 French by default. Tap M for English, hold M for sound. Hold BACK to switch
-lens. Capture with SHUTTER or PRINT. Wait for the analysis. Press BACK to
+lens. UP toggles the experimental steady lamp while aiming. It turns off
+after 30 s or after exposure. Switch it off if the camera gets warm.
+Capture with SHUTTER or PRINT. Wait for the analysis. Press BACK to
 discard, or press and release SHUTTER or PRINT again to print on real paper.
 The receipt expires after 60 seconds. Printouts are landscape. Rotate to read.
 

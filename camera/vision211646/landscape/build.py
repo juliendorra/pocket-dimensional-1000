@@ -34,6 +34,7 @@ def stage(root):
     s=s.replace('!display_send(frame[pending])','!game_frame(frame[pending])')
     s=s.replace('PRINTER5: main','PD1000: main')
     s=s.replace('static unsigned photo_lo, photo_hi;','')
+    s=s.replace('static void poll(void) {', '#include "lamp.h"\nstatic void poll(void) {\n    lamp_check();')
     # Preserve the SDK and printer budgets. Place image data in the same
     # reserved codec bank that the Rust port uses.
     s=s.replace('print_buffer[PST_DOTS * PHOTO_PRINT_W] __attribute__((section(".screen_buffer")','print_buffer[PST_DOTS * PHOTO_PRINT_W] __attribute__((section(".jpeg_buffer")')

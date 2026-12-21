@@ -32,14 +32,20 @@ static void reticle(uint16_t *d,int x,int y,int pad,uint16_t ink){
 static uint16_t rgb565(unsigned v){
     return ((v>>8)&0xf800)|((v>>5)&0x7e0)|((v>>3)&31);
 }
-static void lcd_draw(uint16_t *out,const uint8_t *p,int x,int y,unsigned code,int fr){
+static void lcd_base(uint16_t *out,const uint8_t *p,int x,int y,unsigned code,int fr,int legacy_trace){
     static uint16_t lut[256];
     if(!lut[255])for(int i=0;i<256;i++)lut[i]=rgb565(palette(i));
-    for(int i=0;i<320*240;i++)out[i]=lut[p[i]];
+
     x=x<33?33:x>286?286:x;y=y<33?33:y>206?206:y;
     int found=code>>8,n=code&255;
     uint16_t dark=0x0044,bright=found?0xbfe9:0xffff,cyan=0x5fff;
     int top=y<64?158:0,base=y>154?30:188;
+    // The survey HUD covers both bands and the rightmost 30 columns.
+    if(legacy_trace){
+        for(int i=0;i<320*240;i++)out[i]=lut[p[i]];
+    }else{
+        for(int j=30;j<188;j++)for(int i=320*j;i<320*j+290;i++)out[i]=lut[p[i]];
+    }
     box(out,0,top,320,30,dark);
     box(out,0,base,320,52,dark);
     label(out,12,top+8,found?(fr?"PR@SENCE D@TECT@E":"PRESENCE DETECTED"):
@@ -49,7 +55,7 @@ static void lcd_draw(uint16_t *out,const uint8_t *p,int x,int y,unsigned code,in
     label(out,fr?17:35,base+31,fr?"R@SONANCE DIMENSIONNELLE":"DIMENSIONAL RESONANCE",0xffff);
     /* 100 bins, each two physical pixels wide. Accumulate the same two-axis
      * gradient as scan() over the full height of its 64-pixel window. */
-    for(int i=0;i<100;i++){
+    if(legacy_trace)for(int i=0;i<100;i++){
         int col=2+i*316/100,sum=0,local=0;
         for(int j=y-32;j<y+32;j++)for(int k=col;k<col+3;k++){
             const uint8_t *q=p+320*j+k;
@@ -67,5 +73,8 @@ static void lcd_draw(uint16_t *out,const uint8_t *p,int x,int y,unsigned code,in
         if(inside)box(out,11+3*i,base+25,3,2,bright);
     }
     reticle(out,x,y,1,0);reticle(out,x,y,0,bright);
+}
+static inline void lcd_draw(uint16_t *out,const uint8_t *p,int x,int y,unsigned code,int fr){
+    lcd_base(out,p,x,y,code,fr,1);
 }
 #endif
