@@ -17,11 +17,13 @@ Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ av
 
 Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du HUD. Dans un carré de 64 × 64, le détecteur additionne les valeurs absolues des différences centrées horizontales et verticales. Il compte les gradients d’au moins 38 et les blocs de 8 × 8 contenant au moins six de ces gradients. C’est une mesure de densité de hautes fréquences spatiales, sans FFT. La résonance dimensionnelle affichée dans le viseur correspond au score de détection. Les 100 barres affichent la densité de détails sur une bande de 64 lignes. Le soulignement suit la zone mesurée. « Agrandir le viseur » conserve les 320 × 240 pixels de l’écran RGB565. Les 30 lignes d’état et les 52 lignes de l’analyseur laissent 320 × 158 pixels visibles pour la scène. Comme le transfert NV21 du port Survey, le simulateur partage une paire de composantes couleur entre quatre pixels, soit 160 × 79 paires pour la scène. La palette bleue du viseur code la luminosité visible, sans mesure de température.
 
-À chaque capture, le moteur compare les contrastes locaux avec ceux des douze derniers lieux. Un léger déplacement ou changement de distance peut ainsi conserver le même être. Le bouton marche/arrêt du simulateur et le rechargement effacent cette mémoire. Aucun cliché ni coordonnée GPS n’y est stocké.
+[Le simulateur public](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) déduit la forme de l’être du cliché en cours, sans index des lieux. Il mesure la lumière, les contrastes et les directions des contours à trois échelles en donnant plus de poids à la zone visée. Quatre valeurs pilotent la famille et les proportions de l’être. Les filaments suivent les contours du moment. Même après un redémarrage, une vue proche peut donc donner une silhouette familière. Un autre décor de texture similaire peut aussi l’abriter.
+
+[La version de comparaison](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/?engine=landmarks) conserve les repères de douze lieux en mémoire vive pour retrouver un être et son point d’attache. Éteindre le simulateur ou recharger la page efface ces repères. Les deux versions fonctionnent en local, sans GPS. Les portages matériels et les anciens outils du laboratoire gardent leur moteur de référence.
 
 Il faut sept blocs actifs et un score de 32 ou plus. Les seuils internes 32, 55 et 82 séparent trois plages de texture. Ils devront être étalonnés avec le bruit et l’accentuation du vrai capteur.
 
-Sur le tirage seulement, les gradients autour du réticule et 25 échantillons de la scène déterminent une famille parmi six et ses variations. Le moteur cherche des points d’ancrage sur les contours avant de modifier la photo. Il génère des faisceaux de courbes de Bézier, réfracte les pixels proches de chaque brin et renforce le contraste entre son cœur lumineux et son bord sombre. Les tons du fond sont rapprochés de 30 % du blanc du papier. Les mesures et le viseur utilisent toujours l’image avant déformation.
+L’une des six familles se révèle uniquement sur le tirage. Le moteur cherche des points d’ancrage sur les contours avant de modifier la photo. Il génère des faisceaux de courbes de Bézier, réfracte les pixels proches de chaque brin et renforce le contraste entre son cœur lumineux et son bord sombre. Les tons du fond sont rapprochés de 30 % du blanc du papier. Les mesures et le viseur utilisent toujours l’image avant déformation.
 
 Le calcul en C utilise des entiers et traite la photo par bandes de huit lignes. Les deux masques et les courbes demandent environ 16 Kio statiques supplémentaires, avec une seule exposition à la fois. Vérifier la mémoire et le temps de calcul sur la carte avant tout déploiement.
 
@@ -55,7 +57,8 @@ L’atelier est indépendant du jeu. Voir [les deux planches](lab/README.md) pou
 ## Reproduire les tests
 
 * `make test` avec un compilateur C11. Vérifie les relevés des sept touches, la détection et la palette et les limites des déformations.
-* `make -B ZIG=/chemin/vers/zig` recompile web/hunt.wasm avec Zig 0.14.1.
+* `make -B simulator ZIG=/chemin/vers/zig` recompile web/zone.wasm et web/landmarks.wasm avec Zig 0.14.1. La cible web/hunt.wasm permet de reconstruire la référence historique.
+* `node lab/test-zone.cjs` vérifie le tirage après redémarrage. `node lab/test-return.cjs landmarks.wasm` teste le moteur de comparaison. [Protocole et résultats](lab/recognition/README.md#single-image-generation).
 * `python3 package.py` produit la page autonome et l’archive dans le répertoire parent.
 * La version à filaments a été vérifiée avec une source synthétique sous Node, les tests C. Aucun essai physique.
 

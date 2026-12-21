@@ -1,6 +1,6 @@
 # Does the same being return?
 
-This is a research build. The shipped simulator, its shutter gate, the creature generator and the printer driver are unchanged. The experiment swaps only the capture-time matcher, using the same C implementation in WebAssembly and OpenRISC. The stored identity controls family, geometry and band. The point of attachment follows a newly detected contour and the strands respond to the current scene. A session still remembers twelve places. Forgetting the session also loses identity.
+The original experiments below compare two memory-based engines. The local matcher is now available in the simulator at `?engine=landmarks`. See [single-image generation](#single-image-generation) for the new default. The experiment swaps only the capture-time matcher, using the same C implementation in WebAssembly and OpenRISC. The stored identity controls family, geometry and band. The point of attachment follows a newly detected contour and the strands respond to the current scene. A session still remembers twelve places. Forgetting the session also loses identity.
 
 ## Try it
 
@@ -102,3 +102,38 @@ All ratios count directed trials. Two directions of one pair are correlated. On 
 The numbers are individual measurements on the fixed fixture. They are not frame times or physical-device benchmarks. With the new matcher substituted in a separate full Survey build, the main segment occupied 127,424 of 131,072 bytes. The SDK accepted the clock layout. The recognition function's compiler-reported stack frame was 7,012 bytes in the probe, within a separate 16 KiB stack. This does not measure total stack high-water usage. The standalone benchmark is not a printer or sensor validation. The game and hardware builds in the repository continue to use the original matcher.
 
 For browser regression, run `python3 lab/recognition/check-field.py` after building the field page. It uses Python Playwright and Chromium (set `CHROMIUM` to an installed executable if needed). The check covers all marked pairs, the first-view pixel grid, both languages and horizontal overflow at a phone width. Simulated movements use a center crop to leave room for panning. A real pair uses the complete 4:3 view.
+
+## Single-image generation
+
+The simulator loads `zone.wasm` by default. This build excludes both matchers at compile time. It computes a perceptual seed for the current zone, uses it once, then clears the four coordinates. The last family number is exposed for tests. It has no role in the next exposure.
+
+1. Average luminance into 80 × 60 cells. Measure brightness and contrast, the balance between dark and bright areas, vertical light distribution and extreme values. At radii of one, two and four cells, measure edge strength, density, axial and diagonal preferences, and corner response. Weight the area around the reticle more heavily. This reuses the local comparison principle and working resolution of the landmark code.
+2. Offline, use odd-numbered photos 1–99 from the initial collection, each with its nine simulated movements. Normalize by scene spread and find directions that maximize between-scene variance relative to regularized within-scene variance. Keep four directions and round to Q12. The shipped constants take 200 bytes. No exemplar, nearest-neighbor table or online update is required.
+3. Two coordinates select one of six sectors. The four coordinates also adjust orientation, scale, aspect, shear, bend, flow and family-specific dimensions. Fix the small branching sequence within each family. After the shutter gate opens, band changes cannot reroll the shape. Find fresh edges for the root and individual pins. A sector crossing can still cause an abrupt change, especially close to the center of the projection.
+
+### Reproduce
+
+Use the downloaded lab photos, NumPy, Pillow, a C compiler and Node. Run from the repository root. Recalibration overwrites the checked-in header and requires a rebuild of zone.wasm. The first two commands are optional when testing the published coefficients.
+
+```sh
+python3 lab/recognition/zone_calibrate.py
+make simulator
+node lab/test-zone.cjs
+python3 lab/recognition/zone_test.py
+# With the Oxford and Middlebury folders described above
+python3 lab/recognition/zone_test.py --views /path/to/views
+```
+
+The benchmark runs the native C renderer at 320 × 240, with a centered reticle and band 2 forced to isolate shape from shutter eligibility. It clears memory before every exposure, including the historical control. The synthetic rows use even-numbered photos 2–100. Of 450 generated pairs, 34 lacked a usable anchor in one or both views. The 35 Commons pairs are independently photographed views with overlapping content. Each pair counts once. Different locations use all pairs among one photo from each of 130 subjects.
+
+| Pair type | Same family, old cold start | Same family, zone | Path similarity, old → zone |
+| --- | ---: | ---: | ---: |
+| Nine simulated movements | 78/416 | 323/416 | 0.658 → 0.882 |
+| Real overlapping Commons views | 6/35 | 16/35 | 0.656 → 0.793 |
+| Oxford adjacent views | 5/20 | 12/20 | 0.631 → 0.834 |
+| Middlebury stereo | 2/15 | 13/15 | 0.702 → 0.928 |
+| Different Commons subjects | 1418/8385 | 1888/8385 | 0.651 → 0.715 |
+
+Path similarity samples each generated Bézier curve at 16 positions, weights the samples by stroke width and opacity, and compares 25 × 25 density maps by cosine similarity after centering at the body origin. This proxy ignores displacement. It does not measure a viewer's judgment or successful identification. The old baseline here cannot use its cache, so these results cannot be compared directly to warm matcher retrieval rates above.
+
+All six families appeared among the 130 subjects, with counts of 50, 22, 19, 10, 10 and 19. The most common family dominates and unrelated views share a family 22.5% of the time. This is the main diversity cost of the new approach. Real changes in framing can still move a zone across a sector boundary. No place identity is guaranteed.

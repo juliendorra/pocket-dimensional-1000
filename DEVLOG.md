@@ -160,3 +160,13 @@ During browser verification, the simulator also applied the motion demo’s cent
 ## 20 · A creature without a place index
 
 Starting point ba2c30f. The new objective changes what counts as success. A recognizable body in the same general zone matters more than recovering a precise point. The simulation should be able to regenerate that body from one image after a restart. We will preserve the local-landmark build for an explicit comparison. The main simulator will use a separate module with no place cache. We will measure family agreement from independent views, similarity of shape parameters and the risk that too many different scenes look alike.
+
+## 21 · Let the image grow the body
+
+Preserved the previous local-landmark experiment as a separate simulator at `?engine=landmarks`. Its twelve places disappear on power-off. The default engine now derives all appearance decisions from a single frame. We kept the 80 × 60 luminance reduction, local comparisons and live contour pins. We replaced the search for old patches with 20 pooled measurements at three scales. Fifty development photos and synthetic movements helped choose four combinations that vary gently as framing changes. Only the fixed coefficients ship with the simulator.
+
+The first two values set a family. All four bend and stretch the body. Tiny changes used to scramble the pseudo-random sequence, so we fixed that sequence per family and let geometry carry the variation. The shutter still requires a signal. Only the thermal print reveals the being. Physical camera builds are unchanged.
+
+[Cold-start tests and limitations](lab/recognition/README.md#single-image-generation) show 323/416 same-family returns on simulated movements and 16/35 on independent overlapping views, compared with 78 and 6 for the old generator with memory cleared. The 640 × 480 WebAssembly run agreed with native C on all 70 real photos and retained the family on 16 pairs. A fresh module and fourteen intervening shots left identical inputs pixel-identical. An offline proof sheet used the simulator's thermal pipeline on CC0 photos 2, 60, 94 and 29. On the pier, zoom and tilt crossed into another family. Different places also converge too often on family one. Future tuning should measure both diversity and resemblance on fresh phone sequences.
+
+Both simulator routes passed the video-stream harness, shutter, language, ticket, restart and permission tests. The managed browser preview relay timed out. Physical phone behavior still needs field testing.

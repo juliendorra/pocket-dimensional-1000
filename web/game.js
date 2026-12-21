@@ -378,7 +378,9 @@ window.onkeydown=e=>{
  const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];
  if(d){e.preventDefault();aim(x+d[0],y+d[1])}
 };
-fetch('hunt.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b)).then(module=>{
+// Only the explicit comparison route loads a matcher with session memory.
+const landmarks=new URLSearchParams(location.search).get('engine')==='landmarks';
+fetch(landmarks?'landmarks.wasm':'zone.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b)).then(module=>{
  engine=module.instance.exports;ptr=engine.buffer();
 
  yPlane=new Uint8Array(engine.memory.buffer,ptr,640*480);

@@ -10,7 +10,8 @@ def data(name, mime):
     return 'data:' + mime + ';base64,' + encoded
 
 js = (web / 'game.js').read_text()
-js = js.replace("'hunt.wasm'", repr(data('hunt.wasm','application/wasm')))
+for module in ('zone.wasm','landmarks.wasm'):
+    js = js.replace(repr(module), repr(data(module,'application/wasm')))
 html = (web / 'index.html').read_text().replace('<script src="game.js"></script>', '<script>'+js+'</script>')
 html = html.replace('<script src="thermal.js"></script>', '<script>'+(web/'thermal.js').read_text()+'</script>')
 html = html.replace('<script src="panel.js"></script>', '<script>'+(web/'panel.js').read_text()+'</script>')
