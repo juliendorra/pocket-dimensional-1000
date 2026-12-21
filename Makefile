@@ -1,6 +1,12 @@
 ZIG ?= zig
-web/hunt.wasm: core/hunt.c core/hunt.h core/sound.h core/place.h core/lcd.h core/glyphs.h
-	$(ZIG) cc -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry -Wl,--export=buffer -Wl,--export=scan -Wl,--export=expose -Wl,--export=encounter -Wl,--export=forget -Wl,--export=matched -Wl,--export=lcd -Wl,--export=palette -Wl,--export=audio_buffer -Wl,--export=synth -o $@ $<
+SIM_EXPORTS = buffer scan expose encounter forget matched lcd palette audio_buffer synth morphology
+SIM_FLAGS = -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry $(foreach symbol,$(SIM_EXPORTS),-Wl,--export=$(symbol))
+SIM_CORE = core/hunt.c core/hunt.h core/sound.h core/lcd.h core/glyphs.h
+web/hunt.wasm: $(SIM_CORE) core/place.h
+	$(ZIG) cc $(SIM_FLAGS) -o $@ $<
+
+web/landmarks.wasm: $(SIM_CORE) lab/recognition/local.h
+	$(ZIG) cc $(SIM_FLAGS) -DPD_LANDMARKS -o $@ $<
 
 test:
 	$(CC) -std=c11 -Wall -Wextra -Werror -Icore core/hunt.c camera/test.c -o test-core

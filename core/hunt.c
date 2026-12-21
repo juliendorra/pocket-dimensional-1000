@@ -420,7 +420,11 @@ static void develop(uint8_t *p){
         }
     }
 }
+#ifdef PD_LANDMARKS
+#include "../lab/recognition/local.h"
+#else
 #include "place.h"
+#endif
 static int last_form;
 int morphology(void){return last_form;}
 static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
