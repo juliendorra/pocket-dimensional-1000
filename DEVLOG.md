@@ -156,3 +156,7 @@ The local matcher retrieved 413 of 416 eligible synthetic returns, 30 of 30 dire
 Keep the current game as the control until field trials with the actual camera establish what changes between captures. The next question is whether a second verified view per location can bridge larger viewpoint changes without letting the identity migrate to a neighboring building.
 
 During browser verification, the simulator also applied the motion demo’s center crop to actual pairs. This discarded half the width and height. We separated the two paths so the full frame reaches the matcher for real pairs. The browser now reproduces the C test totals of 17 and 25 on the 70 trials. All 200 new photos rendered in the filament gallery.
+
+## 20 · A creature without a place index
+
+Starting point ba2c30f. The new objective changes what counts as success. A recognizable body in the same general zone matters more than recovering a precise point. The simulation should be able to regenerate that body from one image after a restart. We will preserve the local-landmark build for an explicit comparison. The main simulator will use a separate module with no place cache. We will measure family agreement from independent views, similarity of shape parameters and the risk that too many different scenes look alike.
