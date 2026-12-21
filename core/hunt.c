@@ -75,6 +75,13 @@ typedef struct {
 } Field;
 /* A single printer job at a time. Avoid a frame-sized second buffer. */
 static Field field;
+#ifdef PD_ZONE
+#include "zone.h"
+static Zone shape;
+static int trait(int i,int amplitude){return shape.t[i]*amplitude/128;}
+#else
+#define trait(i,amplitude) 0
+#endif
 static unsigned mix32(unsigned n){
     n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;return n^(n>>16);
 }
@@ -113,8 +120,8 @@ static Pt pin(int x,int y,int r){
 }
 static void thread(Pt a,Pt b,Pt c,Pt d,int width,int opacity){
     if(field.n>=144||!strands)return;
-    b=lerp(lerp(a,d,85),b,bend*256/100);
-    c=lerp(lerp(a,d,171),c,bend*256/100);
+    b=lerp(lerp(a,d,85),b,(bend+trait(2,27))*256/100);
+    c=lerp(lerp(a,d,171),c,(bend+trait(2,27))*256/100);
     field.arc[field.n++]=(Arc){a,b,c,d,(width+1)*field.s,opacity};
 }
 /* A bundle opens around a shared spine. Strand endpoints converge on
@@ -148,7 +155,7 @@ static int many(int n){return clamp((n*strands+50)/100,1,32);}
 
 /* Comb of sweeping streamers emerging from a translucent, ribbed bell. */
 static void mantle(void){
-    int r=39+rnd(21),top=64+rnd(32),drift=vary(42);
+    int r=39+rnd(21)+trait(3,10),top=64+rnd(32)+trait(0,14),drift=vary(42)+trait(1,28);
     Pt left=pin(-r,-13,15),right=pin(r,-13,15);
     Arc rim={left,local(-r/2,-27),local(r/2,4),right,0,0};
     ribbon(left,rim.b,rim.c,right,5,12,65);
@@ -172,7 +179,7 @@ static void mantle(void){
 /* Asymmetrically folded paired sails, with a second smaller pair. */
 static void sails(void){
     Pt root=field.origin,base=pin(0,20,10);
-    int sweep=33+rnd(33);
+    int sweep=33+rnd(33)+trait(2,16);
     for(int sign=-1;sign<=1;sign+=2){
         int l=78+rnd(25),up=sweep+vary(15);
         Pt tip=pin(sign*l,-up,17);
@@ -193,7 +200,7 @@ static void sails(void){
 }
 /* A twisting spine with membranous, periodically crossing ribs. */
 static void coil(void){
-    int amp=60+rnd(61),flip=rnd(2)?-1:1;
+    int amp=60+rnd(61)+trait(0,25),flip=rnd(2)?-1:1;
     Pt a=pin(-108,vary(31),20),d=pin(110,vary(26),21);
     Pt b=local(-36,-amp*flip),c=local(32,amp*flip);
     ribbon(a,b,c,d,8,23,-115);
@@ -213,7 +220,7 @@ static void coil(void){
 /* Dendritic growth. Branch tangents inherit the trunk's direction. */
 static void dendrite(void){
     Pt start=pin(-78,49,20),tip=pin(66,-54,19);
-    Arc trunk={start,local(-36,70),local(-27,-58),tip,0,0};
+    Arc trunk={start,local(-36,70+trait(3,26)),local(-27+trait(1,23),-58),tip,0,0};
     ribbon(trunk.a,trunk.b,trunk.c,trunk.d,8,18,-57);
     int n=6+field.band+rnd(3);
     for(int i=0;i<n;i++){
@@ -238,7 +245,7 @@ static void dendrite(void){
 }
 /* Quarter turns of a contracting spiral, with a free streaming tail. */
 static void vortex(void){
-    int r=54+rnd(23),fall=74+rnd(14);
+    int r=54+rnd(23)+trait(1,11),fall=74+rnd(14)+trait(0,6);
     Pt a=pin(-106,-46,17),d=pin(0,-r,15);
     ribbon(a,local(-79,73),local(-102,-r-25),d,9,35,62);
     const int vx[]={0,1,0,-1},vy[]={-1,0,1,0};
@@ -266,7 +273,7 @@ static void vortex(void){
 /* A folded fan, swept by a common current between two edge clusters. */
 static void plume(void){
     Pt base=pin(-100,48,16),tip=pin(92,-41,18);
-    int bow=57+rnd(47);
+    int bow=57+rnd(47)+trait(1,23);
     Arc spine={base,local(-47,51),local(-45,-bow),tip,0,0};
     ribbon(base,spine.b,spine.c,tip,7,16,131);
     int n=many(24);
@@ -420,7 +427,11 @@ static void develop(uint8_t *p){
         }
     }
 }
-#ifdef PD_LANDMARKS
+#if defined(PD_ZONE)
+/* No place descriptors, search or identity cache in this build. */
+int matched(void){return 0;}
+void forget(void){shape=(Zone){0};}
+#elif defined(PD_LANDMARKS)
 #include "../lab/recognition/local.h"
 #else
 #include "place.h"
@@ -428,7 +439,9 @@ static void develop(uint8_t *p){
 static int last_form;
 int morphology(void){return last_form;}
 static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
+#ifndef PD_ZONE
     reused=0;
+#endif
     last_form=0;
     if(band<1||band>3||(s!=1&&s!=2))return 0;
     int w=320*s,h=240*s;
@@ -437,27 +450,45 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
     Edge c=anchor(p+crop*w,w,h-2*crop,x,row-crop,34*s);
     c.y+=crop;
     if(!c.strength)return 0;
+#ifdef PD_ZONE
+    (void)remember;
+    shape=zone_seed(p,s,x/s,row/s);
+    int form=shape.form;
+    /* Hold the random sequence for small branching details fixed per
+     * family. A single-bit change must never reroll the entire anatomy. */
+    unsigned key=mix32(7331u*form);
+    band=2;
+#else
     unsigned fingerprint=(unsigned)(c.gx+257*c.gy+641*c.y+137*c.x);
     for(int j=-24;j<=24;j+=12)for(int i=-24;i<=24;i+=12)
         fingerprint=fingerprint*16777619u^p[(row+j*s)*w+x+i*s];
     unsigned key=mix32(fingerprint);
     int zoom=remember?locate(p,s,&c,&key,&band,x/s,row/s):16;
     int form=forced?forced:1+(int)((key%6+variation%6)%6);
+#endif
     last_form=form;
     field.state=mix32(key+variation*2593u+form*733u);
     field.w=w;field.h=h;field.s=s;field.src=p;
     field.n=0;field.links=0;field.band=band;
-    field.phase=(int)(key%256);field.flow=(int)(field.state%45)+28;
+    field.phase=(int)(key%256)+trait(3,62);field.flow=(int)(field.state%45)+28+trait(0,15);
     /* Rotate around the detected edge. Steer inward near a frame boundary. */
     int cx=clamp(c.x,76*s,244*s),cy=clamp(c.y,72*s,168*s);
     field.origin=(Pt){cx*16,cy*16};
     const int sn[16]={0,98,181,237,256,237,181,98,0,-98,-181,-237,-256,-237,-181,-98};
     int angle=rnd(5)-2;
     if(rnd(2))angle+=8;
+#ifdef PD_ZONE
+    /* Interpolate orientation rather than snapping at the next 22.5 degrees. */
+    int turn=angle*64+trait(3,90)+1024,i=(turn/64)%16,t=turn%64;
+    int co=(sn[(i+4)%16]*(64-t)+sn[(i+5)%16]*t)/64;
+    int si=(sn[i]*(64-t)+sn[(i+1)%16]*t)/64;
+    int scale=(99+trait(0,21))*s,aspect=(92+trait(1,26))*s;
+#else
     int co=sn[(angle+4)&15],si=sn[(angle+16)&15];
     int scale=(88+rnd(22)+band*3)*s,aspect=(76+rnd(34))*s;
     scale=scale*(zoom+16)/32;aspect=aspect*(zoom+16)/32;
-    int shear=vary(49),flip=rnd(2)?1:-1;
+#endif
+    int shear=vary(49)+trait(2,42),flip=rnd(2)?1:-1;
     field.ax=co*scale/100;field.ay=si*scale/(inset?127:110);
     field.bx=(-si+shear)*aspect*flip/100;field.by=co*aspect*flip/(inset?111:100);
     switch(form){
@@ -475,6 +506,9 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember){
     if(magnitude(join.x-root.x)+magnitude(join.y-root.y)>16*s*9)
         ribbon(root,plus(root,delta(-10,6)),lerp(root,join,155),join,3,10,70);
     develop(p);
+#ifdef PD_ZONE
+    forget();
+#endif
     return (unsigned)(field.links+1);
 }
 unsigned expose(uint8_t *p,int s,int x,int row,int band){return render(p,s,x,row,band,0);}

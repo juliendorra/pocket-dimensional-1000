@@ -2,7 +2,7 @@
  * The fixture has continuous low-frequency shading plus hard local edges. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const bytes=fs.readFileSync(__dirname+'/../web/hunt.wasm');
+const bytes=fs.readFileSync(__dirname+'/../web/'+(process.argv[2]||'hunt.wasm'));
 const game=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
 const frame=new Uint8Array(game.memory.buffer,game.buffer(),640*480);
 function scene(seed,dx=0,dy=0,z=1,light=0){

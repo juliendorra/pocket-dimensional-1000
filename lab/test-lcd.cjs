@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const bytes=require('node:fs').readFileSync(__dirname+'/../web/hunt.wasm');
+const bytes=require('node:fs').readFileSync(__dirname+'/../web/'+(process.argv[2]||'hunt.wasm'));
 const w=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
 const input=new Uint8Array(w.memory.buffer,w.buffer(),320*240);
 function draw(x,y,fr){

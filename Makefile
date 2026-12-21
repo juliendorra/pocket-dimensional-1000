@@ -2,6 +2,12 @@ ZIG ?= zig
 SIM_EXPORTS = buffer scan expose encounter forget matched lcd palette audio_buffer synth morphology
 SIM_FLAGS = -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry $(foreach symbol,$(SIM_EXPORTS),-Wl,--export=$(symbol))
 SIM_CORE = core/hunt.c core/hunt.h core/sound.h core/lcd.h core/glyphs.h
+.PHONY: simulator
+simulator: web/zone.wasm web/landmarks.wasm
+
+web/zone.wasm: $(SIM_CORE) core/zone.h core/zone_features.h core/zone_axes.h
+	$(ZIG) cc $(SIM_FLAGS) -DPD_ZONE -o $@ $<
+
 web/hunt.wasm: $(SIM_CORE) core/place.h
 	$(ZIG) cc $(SIM_FLAGS) -o $@ $<
 
