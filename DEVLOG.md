@@ -239,3 +239,7 @@ We tested all 300 images from credits.json and places.json using `python3 lab/re
 We chose the blend for more changes with comparable stability. A hue needs five central samples to get an accent bonus. The most common family still exceeds the least common by 77 to 18. This algorithm responds to colours, not semantic place names. A forest and a city can still share a family. No new anatomy was added.
 
 The native C and WebAssembly engines agreed on every developed luma byte for all 300 reference crops given identical colour grids. Camera build 1886866962f242e5 passed the clock check and the same emulator print, discard, no-paper and hot-head cases as the baseline. The emulator synthesizes neutral chroma. Its neutral print matched the original test exposure. Sensor colour and white balance remain unverified. Mac dry run only. The public simulator shipped as version 14, with a landscape ticket, bilingual processing dots and colour on its indexless route.
+
+## 31 · The six-family field atlas
+
+The [field atlas](art/atlas/) pairs six corpus photographs with simulated thermal prints. It is available as three inline pages and two PDF sizes so a phone can open the plates without a workspace download. Both PDFs keep the source and licence links.
