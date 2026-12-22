@@ -333,3 +333,7 @@ The catalogue test checked 237 distinct prints on their plate images, repeatabil
 Run `mkdir -p /tmp/pd-proofs`, `node lab/test-catalogue.cjs /tmp/pd-proofs`, then the plates.py and silhouettes.py scripts in art/catalogue with that directory. For six paired comparisons run `node lab/anchors.cjs /tmp/pd-proofs` and `python3 art/catalogue/anchors.py /tmp/pd-proofs /tmp/anchors.pdf`. The latter draws the search coordinates reported by the engine over the source photographs.
 
 RAM build 15d83e2ba05d0006 printed hybrid 195, ISSUE BIS, in the emulator. It completed 512 lines and 80 feed lines and the flash copy matched its input. The Mac package passed its dry run. This release has no discovery saving and has not run on the physical camera.
+
+## 48 · Names you can recognize by sight
+
+Read all 237 shapes against the same source frame, including the actual filament and hybrid variants. The new names pick out the strongest visible cue. Two round eyes on legs became BINOCULARS / JUMELLES (159), the two adjoining teeth became TWIN MOLAR / DOUBLE MOLAIRE (124) and the circle with sideways antennae became UNCLE RADAR / TONTON RADAR (140). The silhouette sheet prints both names beside each ID. Registry keys, anchors, style and scene selection are unchanged. The full catalogue, live-camera and bilingual atlas checks passed. The emulator printed the same receipt for ID 195 in RAM build 98d273c076e58d47, with a byte-identical flash fixture after the run.

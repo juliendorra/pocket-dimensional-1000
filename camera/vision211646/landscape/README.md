@@ -34,7 +34,7 @@ The colour build samples the 640 × 480 still's NV21 chroma before modifying its
 
 ## Field names and steady lamp build
 
-[Mac RAM launcher for 211646, build 15d83e2ba05d0006](PD1000-Fauna-Mac.zip) with 237 bilingual field names, 189 relief bodies, 12 original filament forms and 36 hybrids. Run Check-USB.command first, unmount the backed-up card volumes and follow README.txt in the archive. This is an experimental RAM build. It has only been run in the emulator. The Mac launcher passed its dry run.
+[Mac RAM launcher for 211646, build 98d273c076e58d47](PD1000-Fauna-Mac.zip) with 237 bilingual field names, 189 relief bodies, 12 original filament forms and 36 hybrids. Run Check-USB.command first, unmount the backed-up card volumes and follow README.txt in the archive. This is an experimental RAM build. It has only been run in the emulator. The Mac launcher passed its dry run.
 
 Tap UP while aiming to toggle the steady lamp. The yellow bolt beside the percentage shows the requested state. Changing the light restarts the one-second lock. The light stays on through a still exposure, then switches off before analysis. It also switches off on lens change, shutdown or after 30 seconds. The timeout is a software precaution. The LED duty rating, temperature and battery draw have not been verified. Switch it off if the camera gets warm.
 
