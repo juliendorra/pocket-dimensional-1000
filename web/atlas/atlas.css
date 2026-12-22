@@ -35,3 +35,5 @@ dialog::backdrop{background:#081225cf}
 .tools{flex-wrap:wrap}
 #grid button{overflow-wrap:anywhere}
 @media(max-width:780px){#scene,#mode{width:calc(50% - 3px);padding:0 6px;font-size:12px}#plate{flex:1}}
+
+#anchorControl{font:13px/1.5 system-ui;color:#2648b6;cursor:pointer}#anchors{margin:16px 4px 12px 0;vertical-align:middle}#variant{max-width:65%}

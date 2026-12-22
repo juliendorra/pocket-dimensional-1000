@@ -7,7 +7,7 @@ const plans=['Mantle','Sails','Coil','Dendrite','Vortex','Plume','Corona','Strid
 const noms=['Manteau','Voiles','Spire','Dendrite','Vortex','Plume','Couronne','Arpenteur','Colonie','Métier à tisser','Fanons','Carapace'];
 const first=i=>1+20*i-Math.max(0,i-9);
 const number=n=>String(n).padStart(3,'0');
-const styles=()=>({relief:t('Relief','Relief'),shape:'Silhouettes',threads:t('Filaments v1','Filaments v1'),source:t('Photo source','Source photo'),thermal:t('Papier thermique','Thermal paper')});
+const styles=()=>({game:t('En jeu','In game'),shape:'Silhouettes',threads:'Filaments',relief:'Relief',hybrid:t('Hybride','Hybrid'),source:t('Photo source','Source photo'),thermal:t('Papier thermique','Thermal paper')});
 const scene=()=>+$('scene').value?+$('scene').value-1:page;
 for(let i=0;i<24;i++){
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -23,7 +23,8 @@ function labels(){
  document.documentElement.lang=t('fr','en');
  $('locale').textContent=t('EN','FR');
  $('camera').textContent=t('Caméra','Camera');
- $('intro').textContent=t('Douze divisions, 237 espèces. Passez en silhouettes pour comparer les formes. Choisissez une photo pour la conserver sur toutes les planches.','237 species in twelve divisions. Switch to silhouettes to compare shapes. Choose a photo to keep it across all plates.');
+ $('anchorLabel').textContent=t('Ancrages · départ bleu, contour rouge, centre jaune','Anchors · blue start, red edge, yellow centre');
+ $('intro').textContent=t('Douze divisions, 237 espèces. Ouvrez une espèce pour comparer ses trois rendus et voir les ancrages. Choisissez une photo pour la conserver sur toutes les planches.','237 species in twelve divisions. Open a species to compare all three renderings and see its anchors. Choose a photo to keep it across all plates.');
  options($('scene'),[t('Photo de planche','Plate photo'),...plans.map((_,i)=>t('Photo fixe ','Fixed photo ')+String(i+1).padStart(2,'0'))]);
  $('scene').setAttribute('aria-label',t('Photo de référence','Reference photo'));
  options($('plate'),(fr?noms:plans).map((name,i)=>String(i+1).padStart(2,'0')+' / '+name));
@@ -43,11 +44,23 @@ function draw(canvas,id,mode){
   const image=ctx.createImageData(640,480),d=image.data;
   for(let i=0;i<y.length;i++){d[i*4]=d[i*4+1]=d[i*4+2]=y[i];d[i*4+3]=255}
   ctx.putImageData(image,0,0);
+  if(canvas===$('full')&&$('anchors').checked&&mode!=='source'){
+   const a=art.points();
+   for(let i=a.length-4;i>=0;i-=4){
+    const [x,y,u,v]=a.slice(i,i+4);
+    ctx.lineWidth=2;ctx.strokeStyle='#0085ef';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+    ctx.fillStyle='#0085ef';ctx.fillRect(x-2,y-2,4,4);
+    ctx.fillStyle=i?'#ff3030':'#ffdc23';ctx.strokeStyle='#321e1a';ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(u,v,i?3.5:6,0,2*Math.PI);ctx.fill();ctx.stroke();
+   }
+  }
  }
 }
 function detail(id){
  active=id;
  $('name').textContent=number(id)+' / '+art.name(id,fr);
+ $('anchorControl').hidden=['source','thermal'].includes($('variant').value);
  draw($('full'),id,$('variant').value);
  if(!$('detail').open)$('detail').showModal();
 }
@@ -81,7 +94,7 @@ async function load(index){
   if(stamp!==serial)return;
   const btn=document.createElement('button'),pic=document.createElement('canvas'),tag=document.createElement('small');
   const name=art.name(id,fr);
-  tag.textContent=number(id)+' / '+name.slice(0,4);
+  tag.textContent=number(id)+' / '+name.slice(0,4)+' · '+['Relief','Filaments',t('Hybride','Hybrid')][art.material(id)];
   btn.append(pic,tag,name.slice(5));
   btn.onclick=()=>{$('variant').value=$('mode').value;detail(id)};
   draw(pic,id,$('mode').value);grid.append(btn);
@@ -100,7 +113,7 @@ async function start(){
  $('next').onclick=()=>show(page+1);
  $('locale').onclick=()=>{fr=!fr;labels();show(page)};
  $('close').onclick=()=>$('detail').close();
- $('variant').onchange=()=>detail(active);
+ $('anchors').onchange=$('variant').onchange=()=>detail(active);
  $('forward').onclick=()=>move(1);$('backward').onclick=()=>move(-1);
  document.onkeydown=e=>{
   if(e.target.tagName==='SELECT'||!['ArrowLeft','ArrowRight'].includes(e.key))return;

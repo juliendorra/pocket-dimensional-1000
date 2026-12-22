@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const path='web/atlas/';
 const engine=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path+'proof.wasm'))).exports;
-const {name,draw}=vm.runInThisContext(fs.readFileSync(path+'render.js','utf8')+';illustrator')(engine);
+const {name,draw,material,points}=vm.runInThisContext(fs.readFileSync(path+'render.js','utf8')+';illustrator')(engine);
 const list=[],images=new Set(),masks=[];
 const fixed=fs.readFileSync(path+'5.bin');
 function mask(pixels){
@@ -17,24 +17,30 @@ for(let id=1;id<=237;id++){
  const page=id<=180?Math.ceil(id/20):9+Math.ceil((id-180)/19);
  const f=fs.readFileSync(path+page+'.bin');
  assert.equal(f.length,309600);
- const r=draw(f,id,'relief'),old=draw(f,id,'threads');
+ const r=draw(f,id,'game'),hits=points();
+ assert.ok(hits.length>=4 && hits.length<320*4);
+ hits.forEach((v,i)=>assert.ok(v>=0&&v<(i%2?480:640)));
+ const old=draw(f,id,'threads'),plain=draw(f,id,'relief');
+ assert.notDeepEqual(plain,old);
+ assert.deepEqual(r,[plain,old,draw(f,id,'hybrid')][material(id)]);
  assert.equal(engine.morphology(),page);
- assert.notDeepEqual(r,old);
- assert.deepEqual(draw(f,id,'relief'),r);
+
+ assert.deepEqual(draw(f,id,'game'),r);
  images.add(require('node:crypto').createHash('sha256').update(r).digest('hex'));
  const shape=draw(fixed,id,'shape');
  masks.push(mask(shape));
  if(process.argv[2])fs.writeFileSync(process.argv[2]+'/'+id+'.mask',shape);
  const en=name(id,false),fr=name(id,true);
- for(const text of [en,fr])assert.match(text,/^[A-Z]{2}-[1-9A-K] [A-ZÉ0-9 -]{1,16}$/);
+ for(const text of [en,fr])assert.match(text,/^[A-Z]{2}-[1-9A-K] [A-ZÉ0-9-]+(?: [A-ZÉ0-9-]+)?$/);
  assert.equal(en.slice(0,4),fr.slice(0,4));
- list.push({id,page,en,fr});
+ list.push({id,page,en,fr,material:material(id)});
  if(process.argv[2])fs.writeFileSync(process.argv[2]+'/'+id+'.gray',r);
 }
 for(const lang of ['en','fr'])assert.equal(new Set(list.map(item=>item[lang])).size,237);
 assert.equal(images.size,237);
 if(process.argv[2])fs.writeFileSync(process.argv[2]+'/index.json',JSON.stringify(list));
-console.log('237 unique bilingual entries, repeatable relief and matching filament proof for each.');
+assert.deepEqual([0,1,2].map(n=>list.filter(row=>row.material===n).length),[189,12,36]);
+console.log('237 distinct prints and bilingual entries, 189 relief, 12 filaments, 36 hybrid.');
 
 let max=0,closest;
 for(let i=0;i<masks.length;i++)for(let j=0;j<i;j++){

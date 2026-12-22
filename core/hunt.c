@@ -30,6 +30,19 @@ unsigned scan(const uint8_t *y,int stride,int x,int row){
 /* Detect endpoints before touching any pixels. Seek a strong, locally
  * supported edge near a given point, retaining its original gradient. */
 typedef struct {int x,y,gx,gy,strength;} Edge;
+#ifdef PD_PROOF
+/* For the comparison plates, log only actual edge hits. Coordinates in
+ * unscaled source pixels. The first point is the common central detection. */
+static int marks[1+4*320];
+int *attachments(void){return marks;}
+static void mark(int x,int y,int u,int v){
+    if(marks[0]>=320)return;
+    int *p=marks+1+4*marks[0]++;
+    p[0]=x;p[1]=y;p[2]=u;p[3]=v;
+}
+#else
+#define mark(x,y,u,v) ((void)0)
+#endif
 static Edge anchor(const uint8_t *p,int w,int h,int x,int y,int radius){
     Edge best={0};
     int merit=0;
@@ -115,6 +128,7 @@ static Pt pin(int x,int y,int r){
     Edge e=anchor(start,field.w,height,cx,cy-pad,r*s);
     if(!e.strength)e=anchor(start,field.w,height,cx,cy-pad,r*2*s);
     if(e.strength){
+        mark(cx,cy,e.x,e.y+pad);
         field.links++;
         return (Pt){16*e.x,16*(e.y+pad)};
     }
@@ -385,10 +399,10 @@ static void draw_arc(Arc a,int y0){
         prev=q;
     }
 }
-static void __attribute__((unused)) develop(uint8_t *p){
+static void __attribute__((unused)) develop(uint8_t *p,int lift_percent,int silhouette){
     int w=field.w;
     uint8_t line[640],paper[256],spread[640];
-    for(int i=0;i<256;i++)paper[i]=(uint8_t)(i+(255-i)*lift/100);
+    for(int i=0;i<256;i++)paper[i]=(uint8_t)(i+(255-i)*lift_percent/100);
     for(int y=0;y<field.h;y+=ROWS){
         pd_service();
         if(y+ROWS<inset*field.s||y>=field.h-inset*field.s)continue;
@@ -413,6 +427,7 @@ static void __attribute__((unused)) develop(uint8_t *p){
                 spread[i]=(uint8_t)((reach+spread[i])/2);
             }
             for(int i=0;i<w;i++){
+                if(silhouette){dst[i]=mask[i]>25?0:255;continue;}
                 int left=mask[i>=2?i-2:0],right=mask[i<w-2?i+2:w-1];
                 int pressure=spread[i];
                 if(!pressure){dst[i]=paper[line[i]];continue;}
@@ -453,6 +468,9 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     reused=0;
 #endif
     last_form=0;
+#ifdef PD_PROOF
+    marks[0]=0;
+#endif
 #ifdef PD_ZONE
     last_species=0;
 #endif
@@ -463,6 +481,7 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     Edge c=anchor(p+crop*w,w,h-2*crop,x,row-crop,34*s);
     c.y+=crop;
     if(!c.strength)return 0;
+    mark(x,row,c.x,c.y);
 #ifdef PD_ZONE
     (void)remember;
     shape=zone_seed(p,s,x/s,row/s,chroma?palette_tint(chroma,0):(Tint){0,0});
@@ -476,17 +495,19 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     int form=shape.form;
     last_species=base_id(form)+shape.variant+1;
     last_form=form;
+    int style=material(last_species),silhouette=0;
 #ifdef PD_PROOF
-    if(filaments!=1){
-        unsigned links=relief(p,s,c,filaments==2);
-#else
-    {
-        unsigned links=relief(p,s,c,0);
+    silhouette=filaments==2;
+    if(filaments==1)style=1;
+    if(filaments==3)style=0;
+    if(filaments==4)style=2;
 #endif
+    growth=shape.variant%5-2;
+    if(style!=1){
+        unsigned links=relief(p,s,c,silhouette,style==2);
         forget();
         return links;
     }
-    growth=shape.variant%5-2;
     /* Hold the random sequence for small branching details fixed per
      * family. A single-bit change must never reroll the entire anatomy. */
     unsigned key=mix32(7331u*form);
@@ -549,7 +570,11 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     Pt join=cubic(field.arc[0],128);
     if(magnitude(join.x-root.x)+magnitude(join.y-root.y)>16*s*9)
         ribbon(root,plus(root,delta(-10,6)),lerp(root,join,155),join,3,10,70);
-    develop(p);
+#ifdef PD_ZONE
+    develop(p,lift,silhouette);
+#else
+    develop(p,lift,0);
+#endif
 #ifdef PD_ZONE
     forget();
 #endif

@@ -11,11 +11,15 @@ function illustrator(engine){
   pixels.set(frame.subarray(0,pixels.length));
   vu.set(frame.subarray(pixels.length));
   if(style!=='source'){
-   engine.proof(id,style==='threads'?1:style==='shape'?2:0);
+   engine.proof(id,style==='threads'?1:style==='shape'?2:style==='relief'?3:style==='hybrid'?4:0);
    const links=engine.encounter_color(base,2,colour);
    if(!links||engine.species()!==id)throw Error('Missing specimen '+id);
   }
   return pixels.slice();
  }
- return {name,draw};
+ function points(){
+  const p=engine.attachments(),n=new Int32Array(engine.memory.buffer,p,1)[0];
+  return Array.from(new Int32Array(engine.memory.buffer,p+4,4*n));
+ }
+ return {name,draw,material:id=>engine.material(id),points};
 }
