@@ -3,7 +3,7 @@ import hashlib, json, shutil, sys, tempfile, subprocess
 from pathlib import Path
 src,output=map(Path,sys.argv[1:3])
 mode=sys.argv[3] if len(sys.argv)>3 else 'landscape'
-assert mode in ('landscape','collection','probe')
+assert mode in ('landscape','collection','probe','diagnose')
 build=Path(__file__).resolve().parents[1]/'out'/mode/'printer5/build'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 with tempfile.TemporaryDirectory() as tmp:
@@ -37,7 +37,18 @@ The receipt expires after 60 seconds. Printouts are landscape. Rotate to read.
 
 """+s[s.index('On macOS'):]
     s=s.replace('Only try PRINT','Only confirm printing').replace('from\nrust-sdk/pd1000/build.', 'built with\nhttps://github.com/juliendorra/pocket-dimensional-1000/tree/main/camera/vision211646/landscape.')
-    if mode!='landscape':
+    if mode=='diagnose':
+        cmd=target/'Launch.command'
+        cmd.write_text(cmd.read_text().replace('This experimental build can operate the thermal printer. No automatic print.',
+            'READ ONLY V2. No flash writes, settings changes, sensor or printer jobs.'))
+        launch.write_text(launch.read_text().split('\nimport apxd\n')[0]+
+            '\nprint("RAM transfer complete. Check PD1000 READ ONLY V2 on screen. No USB status link.")\n')
+        s=s[:s.index('Build ')]+f"Build {conf['build_id']} · READ ONLY V2. No flash writer.\n"+s[s.index('On macOS'):s.index('5. Look for VERIFIED')]+'''5. Wait for READ ONLY - DONE. Take a photo of the whole screen.
+   No USB status link and no test write. Hold POWER for three seconds
+   to turn off once the test has finished. No need to press DOWN.
+
+'''+s[s.index('Source and licensing'):]
+    elif mode!='landscape':
         warning = ('SETTINGS TEST. Hold DOWN for 3s on camera to program two NOR markers.' if mode=='probe'
                    else 'COLLECTION TEST. If both probe markers exist, discoveries write NOR.')
         cmd=target/'Launch.command'

@@ -1,5 +1,9 @@
 # Settings experiment · 211646
 
+**Hardware trial paused.** The first physical unit reported CHECK FAILED - BLOCKED. Use only [Read Only V2](PD1000-ReadOnly-V2-Mac.zip) for diagnosis. Its launch procedure uses a spare backed-up card and uploads to RAM. Wait for READ ONLY - DONE, photograph the screen, then hold POWER for three seconds when idle. Do not retry the marker test or use the collection build until the mismatch is understood.
+
+Build with `--mode diagnose` and package with the third argument `diagnose`. SPI 0 means successful initialization. PREFIX covers the original guard. BOOT and APP divide it at 0x2200. SAVER covers the stock settings routines at 0x5258–0x558F. DIFF indicates a different fingerprint. DMA checks duplicate sector reads and BYTE READ checks a second transfer method. SUM compares the first 127 words against STORED. TAIL counts non-erased bytes after the settings. No reference fingerprint covers every device revision.
+
 The RAM probe and the collection game are separate experiments. No physical test has been done. Use a fully charged spare 211646 with a verified flash backup. Use a backed-up spare FAT32 card for USB launch only. Never hot-swap. Never deliberately cut power on hardware.
 
 ## What the original firmware does

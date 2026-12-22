@@ -293,3 +293,7 @@ To regenerate the plates, run `make web/atlas/proof.wasm`, `python3 lab/catalogu
 ## 38 · macOS opening the settings probe
 
 A Mac reported that Apple could not verify Launch.command. The USB, landscape, colour, torch and settings archives all retained owner execute permission. The torch and settings Launch.command scripts differ by the NOR warning. Added a [French verification and Gatekeeper procedure](camera/vision211646/landscape/SETTINGS.md) for the exact probe archive, leaving the firmware unchanged. Checked the manifest against its pinned digest and all files against the manifest. A modified launcher failed the check. A zsh dry run on Linux succeeded even with execute permission removed. Actual Gatekeeper approval and Mac USB operation remain untested here.
+
+## 39 · Diagnosing a blocked stock check
+
+The physical 211646 screen reported CHECK FAILED - BLOCKED before arming the settings probe. That path never calls program. There is no evidence yet of a failed write or of storage protection. Suspended the write trial pending diagnosis. A separate read-only RAM build (1d5574d93cf0dbfa) shows JEDEC, status, three subrange fingerprints and the complete prefix check, compares two DMA reads with byte reads, and reports the settings checksum and tail usage. The staged driver excludes write-enable, programming, erase and remote flash handlers. Both the reference and an altered test image remained byte-identical across emulator runs. The Mac launcher passed its dry run.

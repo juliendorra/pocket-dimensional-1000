@@ -41,17 +41,20 @@ def stage(root,mode):
     boot=boot.replace('PRINTER5: main','PD1000: main')
     boot=boot.replace('        sensor_start(0);','        game_init();\n        sensor_start(0);')
     (app/'main.c').write_text(s+'\n#include "game.h"\n'+boot+'    game_loop(!bad && !aborted);\n}\n')
-    if mode=='probe':
+    if mode in ('probe','diagnose'):
         boot=boot[boot.index('int main(void)'):boot.index('    pst_snapshot(&started);')]
         boot=boot.replace('    pst_snapshot(&found);','').replace('    apx_usb_init();','')
         s=s[:s.index('static void photo_show')].replace('    apx_debug_poll();','').replace('    lamp_check();','')
-        (app/'main.c').write_text(s+'\n#include "probe.h"\n'+boot+'    probe();\n}\n')
+        (app/'main.c').write_text(s+'\n#include "'+mode+'.h"\n'+boot+'    probe();\n}\n')
     if mode!='landscape':
         spi=OUT/'appotech-sdk/src/spi.c'
         driver=spi.read_text()
         # Omit the SDK erase and USB flash command handlers entirely.
         spi.write_text(driver[:driver.index('int apx_spi_erase_sector')]+
                        driver[driver.index('void apx_spi_shutdown'):driver.index('static uint32_t get32')])
+        if mode=='diagnose':
+            spi.write_text(driver[:driver.index('static int ready(')]+
+                           driver[driver.index('void apx_spi_get_info'):driver.index('static uint32_t get32')])
     ld=(OUT/'rust-sdk/pd1000/pd1000.ld').read_text()
     ld=ld.replace('*libvpc_pd1000.a:*','*hunt.o').replace('*usb_all.o(.bss', '*hunt.o(.bss .bss.* COMMON) *usb_all.o(.bss')
     (app/'printer5.ld').write_text(ld)
@@ -66,7 +69,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--root',type=Path,default=PROJECT.parent/'vision-print-cam')
     p.add_argument('--prefix',type=Path)
-    p.add_argument('--mode',choices=('landscape','probe','collection'),default='landscape')
+    p.add_argument('--mode',choices=('landscape','probe','collection','diagnose'),default='landscape')
     args=p.parse_args()
     OUT=OUT.parent/args.mode
     flags=' -DPD_SAVE' if args.mode=='collection' else ''
