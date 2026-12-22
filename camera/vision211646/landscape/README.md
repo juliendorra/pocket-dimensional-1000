@@ -39,3 +39,5 @@ The colour build samples the 640 × 480 still's NV21 chroma before modifying its
 Tap UP while aiming to toggle the steady lamp. The yellow bolt beside the percentage shows the requested state. Changing the light restarts the one-second lock. The light stays on through a still exposure, then switches off before analysis. It also switches off on lens change, shutdown or after 30 seconds. The timeout is a software precaution. The LED duty rating, temperature and battery draw have not been verified. Switch it off if the camera gets warm.
 
 The 211646 stock image lists the ir device at 0x02078864. Its open and ioctl entries at 0x02002540 and 0x02002894 configure bank B mask 1 as an output and set the latch to 0 or 1. The game uses masked SDK writes only for PB0 and leaves the pin alone until requested. Test with paper clear of the slot and the printer idle.
+
+See the [RAM exit procedure and permanent recovery requirements](RECOVERY.md) before considering any installation.
