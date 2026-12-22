@@ -53,8 +53,15 @@ def stage(root,mode):
         spi.write_text(driver[:driver.index('int apx_spi_erase_sector')]+
                        driver[driver.index('void apx_spi_shutdown'):driver.index('static uint32_t get32')])
         if mode=='diagnose':
-            spi.write_text(driver[:driver.index('static int ready(')]+
-                           driver[driver.index('void apx_spi_get_info'):driver.index('static uint32_t get32')])
+            # The second chip was observed on a physical 211646. Only the
+            # read-only translation unit may accept this alternate ID.
+            reader=(driver[:driver.index('static int ready(')]+
+                    driver[driver.index('void apx_spi_get_info'):driver.index('static uint32_t get32')])
+            guard='info.jedec!=APX_SPI_JEDEC'
+            if reader.count(guard)!=1 or any(x in reader for x in
+                    ('apx_spi_program','apx_spi_erase','write_enable','apx_spi_command')):
+                raise RuntimeError('Unexpected SPI reader layout')
+            spi.write_text(reader.replace(guard,guard+'&&info.jedec!=0x856015u'))
     ld=(OUT/'rust-sdk/pd1000/pd1000.ld').read_text()
     ld=ld.replace('*libvpc_pd1000.a:*','*hunt.o').replace('*usb_all.o(.bss', '*hunt.o(.bss .bss.* COMMON) *usb_all.o(.bss')
     (app/'printer5.ld').write_text(ld)

@@ -301,3 +301,9 @@ The physical 211646 screen reported CHECK FAILED - BLOCKED before arming the set
 ## 40 · Recovery before permanence
 
 The probe has no USB service. Powering off an idle probe returns control to stock at next boot. Traced the SDK's early SHUTTER path, the shared ADC and the dependency on intact bootstrap code. Documented [recovery design and required hardware checks](camera/vision211646/landscape/RECOVERY.md). No permanent installation or flash experiment was performed.
+
+## 41 · Same model, different NOR ID
+
+The owner's read-only V2 screen showed SPI 3 ID 856015 SR 00. This reproduces in the emulator with the JEDEC response alone changed from 5E4015. The SDK stops before the status transaction, so the zero shown has no diagnostic value. The original guard prevented the settings write. The reason for the part difference remains unknown. V3 accepts the second ID exclusively in a driver without write-enable, erase, program or remote handlers. With Jonathan's contents and either simulated ID, the three identification probes, region checks and settings reads passed with identical flash before and after. Neither simulation establishes the actual layout of this unit.
+
+Built the [private Mac backup and comparison](camera/vision211646/audit/) around Jonathan's stock/ROM checks and a read-only subset of the luxorparts SRAM reader. Removed the erase, program and write-enable code. Checked the resulting reader with the upstream OpenRISC simulator, including rejection of commands 2 and 3. Simulated two full reads, a short transfer, a changed second pass, an unexpected chip, a wrong ROM and a two-sector difference. Verified the extracted launcher's offline dry run. The report compares 512 sectors and selected byte ranges. Actual owner backups, status and restoration remain unverified. No private dump belongs in this repository.

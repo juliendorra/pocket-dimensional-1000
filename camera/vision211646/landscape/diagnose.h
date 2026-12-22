@@ -44,14 +44,23 @@ static void settings_test(void){
 static void probe(void){
     if(apx_display_status()!=APX_DISPLAY_READY)for(;;)poll();
     screen_clear();
-    screen_line(0,"PD1000  READ ONLY  V2");
+    screen_line(0,"PD1000  READ ONLY  V3");
     screen_line(1,"READING...");
     screen_show();
     int e=apx_spi_init();
     struct apx_spi_info info;
     apx_spi_get_info(&info);
     screen_line(1,"SPI %d ID %06lx SR %02x",e,(unsigned long)info.jedec,info.status);
-    if(!e){
+    int stable=!e;
+    for(int i=1;i<3 && stable;i++){
+        struct apx_spi_info next;
+        apx_spi_shutdown();
+        e=apx_spi_init();
+        apx_spi_get_info(&next);
+        stable=!e && next.jedec==info.jedec;
+    }
+    if(stable){
+        screen_line(13,"ID STABLE X3");
         fingerprint(2,"PREFIX",0,0x7e600,0xd110cb1fu);
         fingerprint(3,"BOOT",0,0x2200,0xb25da12du);
         fingerprint(4,"APP",0x2200,0x7e600,0x43764dc7u);
@@ -59,7 +68,8 @@ static void probe(void){
         settings_test();
     }
     apx_spi_shutdown();
-    screen_line(12,"READ ONLY - DONE");
+    if(!stable)screen_line(2,"ID CHECK FAILED");
+    screen_line(12,stable?"READ ONLY - DONE":"READ ONLY - BLOCKED");
     screen_line(14,"POWER 3S TO TURN OFF");
     screen_show();
     unsigned since=ms_now();

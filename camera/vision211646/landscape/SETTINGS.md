@@ -1,10 +1,12 @@
 # Settings experiment · 211646
 
-**Hardware trial paused.** The first physical unit reported CHECK FAILED - BLOCKED. Use only [Read Only V2](PD1000-ReadOnly-V2-Mac.zip) for diagnosis. Its launch procedure uses a spare backed-up card and uploads to RAM. Wait for READ ONLY - DONE, photograph the screen, then hold POWER for three seconds when idle. Do not retry the marker test or use the collection build until the mismatch is understood.
+**Write trial suspended.** The first physical unit reported CHECK FAILED - BLOCKED. Read Only V2 returned SPI 3 ID 856015. The pinned SDK expects 5E4015 and stops before reading status. Do not interpret SR 00 as a protection measurement. The error was reproduced by changing the emulator's JEDEC response alone. Use the [private Mac audit](../audit/) to check the actual layout and make a backup before considering further experiments. The reference camera's addresses are unconfirmed for this unit.
+
+[Read Only V3](PD1000-ReadOnly-V3-Mac.zip) is an optional on-camera diagnostic. It accepts both IDs only in the read-only build, repeats identification three times and has no flash writer. Use a spare backed-up card for RAM launch. Wait for DONE or BLOCKED, photograph the screen, then hold POWER for three seconds when idle. Do not retry the marker test or use the collection build.
 
 Build with `--mode diagnose` and package with the third argument `diagnose`. SPI 0 means successful initialization. PREFIX covers the original guard. BOOT and APP divide it at 0x2200. SAVER covers the stock settings routines at 0x5258–0x558F. DIFF indicates a different fingerprint. DMA checks duplicate sector reads and BYTE READ checks a second transfer method. SUM compares the first 127 words against STORED. TAIL counts non-erased bytes after the settings. No reference fingerprint covers every device revision.
 
-The RAM probe and the collection game are separate experiments. No physical test has been done. Use a fully charged spare 211646 with a verified flash backup. Use a backed-up spare FAT32 card for USB launch only. Never hot-swap. Never deliberately cut power on hardware.
+The RAM probe and the collection game are separate experiments. The physical test stopped before programming. Use a fully charged spare 211646 with a verified flash backup. Use a backed-up spare FAT32 card for USB launch only. Never hot-swap. Never deliberately cut power on hardware.
 
 ## What the original firmware does
 
@@ -12,7 +14,7 @@ The 2 MiB published stock-flash.bin at Jonathan Perret's 9dde170 has SHA-256 `10
 
 The next sector at 0x1F9000 contains a photo header with capacity 0x6000 and zero slots. The formatter at 0x02037824 divides the capacity by 0x14000. No persistent photo capacity is apparent in this configuration. No PD1000 write touches that area. No pictures, time, place, or individual capture history go into this store.
 
-## Trial sequence
+## Historical test procedure · suspended
 
 1. Build with `python3 build.py --mode probe` using the toolchain in README.md or use PD1000-SettingsTest-Mac.zip. Check its README and run Check-USB.command. Unmount the card volumes, keep USB connected, then run Launch.command. The transfer only loads RAM. This build has no USB command server, sensor startup or print job.
 2. Check for READ OK. With buttons released, BACK cancels. No automatic write. On a suitable test unit only, hold DOWN for three seconds to authorize the two permanent page programs. Check for BOTH MARKS VERIFIED. On any failure stop, keep a record of the screen and investigate.

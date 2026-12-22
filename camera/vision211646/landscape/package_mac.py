@@ -40,10 +40,10 @@ The receipt expires after 60 seconds. Printouts are landscape. Rotate to read.
     if mode=='diagnose':
         cmd=target/'Launch.command'
         cmd.write_text(cmd.read_text().replace('This experimental build can operate the thermal printer. No automatic print.',
-            'READ ONLY V2. No flash writes, settings changes, sensor or printer jobs.'))
+            'READ ONLY V3. No flash writes, settings changes, sensor or printer jobs.'))
         launch.write_text(launch.read_text().split('\nimport apxd\n')[0]+
-            '\nprint("RAM transfer complete. Check PD1000 READ ONLY V2 on screen. No USB status link.")\n')
-        s=s[:s.index('Build ')]+f"Build {conf['build_id']} · READ ONLY V2. No flash writer.\n"+s[s.index('On macOS'):s.index('5. Look for VERIFIED')]+'''5. Wait for READ ONLY - DONE. Take a photo of the whole screen.
+            '\nprint("RAM transfer complete. Check PD1000 READ ONLY V3 on screen. No USB status link.")\n')
+        s=s[:s.index('Build ')]+f"Build {conf['build_id']} · READ ONLY V3. No flash writer.\n"+s[s.index('On macOS'):s.index('5. Look for VERIFIED')]+'''5. Wait for DONE or BLOCKED. Take a photo of the whole screen.
    No USB status link and no test write. Hold POWER for three seconds
    to turn off once the test has finished. No need to press DOWN.
 
