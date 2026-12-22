@@ -475,6 +475,17 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
 #endif
     int form=shape.form;
     last_species=base_id(form)+shape.variant+1;
+    last_form=form;
+#ifdef PD_PROOF
+    if(filaments!=1){
+        unsigned links=relief(p,s,c,filaments==2);
+#else
+    {
+        unsigned links=relief(p,s,c,0);
+#endif
+        forget();
+        return links;
+    }
     growth=shape.variant%5-2;
     /* Hold the random sequence for small branching details fixed per
      * family. A single-bit change must never reroll the entire anatomy. */
@@ -538,14 +549,7 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     Pt join=cubic(field.arc[0],128);
     if(magnitude(join.x-root.x)+magnitude(join.y-root.y)>16*s*9)
         ribbon(root,plus(root,delta(-10,6)),lerp(root,join,155),join,3,10,70);
-#ifdef PD_ZONE
-#ifdef PD_PROOF
-    if(filaments)develop(p);else
-#endif
-    relief(p,shape.variant/5);
-#else
     develop(p);
-#endif
 #ifdef PD_ZONE
     forget();
 #endif

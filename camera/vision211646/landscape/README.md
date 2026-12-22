@@ -34,7 +34,7 @@ The colour build samples the 640 × 480 still's NV21 chroma before modifying its
 
 ## Earlier preview and steady lamp build
 
-[Mac RAM launcher for 211646, build b721fe74d5619589](PD1000-Torch-Mac.zip). Run Check-USB.command first, unmount the backed-up card volumes and follow README.txt in the archive. This is an experimental RAM build. It has only been run in the emulator. The Mac launcher passed its dry run.
+[Mac RAM launcher for 211646, build cde662b3ce916d81](PD1000-Fauna-Mac.zip) with 237 distinct skeletons and bilingual codes. Run Check-USB.command first, unmount the backed-up card volumes and follow README.txt in the archive. This is an experimental RAM build. It has only been run in the emulator. The Mac launcher passed its dry run.
 
 Tap UP while aiming to toggle the steady lamp. The yellow bolt beside the percentage shows the requested state. Changing the light restarts the one-second lock. The light stays on through a still exposure, then switches off before analysis. It also switches off on lens change, shutdown or after 30 seconds. The timeout is a software precaution. The LED duty rating, temperature and battery draw have not been verified. Switch it off if the camera gets warm.
 

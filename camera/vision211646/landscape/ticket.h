@@ -37,7 +37,11 @@ static int remember_family(unsigned id){
 static const char *status_line(void){
     if(discovery==FIRST)return LANG("NOUVELLE","NEW");
     if(discovery==REPEAT)return LANG("CONNUE","KNOWN");
+#ifdef PD_SAVE
     return LANG("NON SAUV@E","UNSAVED");
+#else
+    return "";
+#endif
 }
 static const char *family_name(void){return codename(species(),fr);}
 static const char *property(int i){

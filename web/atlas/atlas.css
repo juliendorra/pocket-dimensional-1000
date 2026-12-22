@@ -32,3 +32,6 @@ dialog::backdrop{background:#081225cf}
 @media(max-width:1050px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:780px){#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tools{gap:6px}svg{top:12px;width:33%;right:0}p{width:100%;margin-top:24px}}
 @media(max-width:600px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid button{padding:5px 5px 12px;min-height:100%}#grid small{font-size:10px}nav strong{font-size:13px;max-width:155px}section{padding:22px 0}.tools{flex-wrap:wrap}#plate{flex:1}#mode{width:100%}svg{width:29%;top:16px}}
+.tools{flex-wrap:wrap}
+#grid button{overflow-wrap:anywhere}
+@media(max-width:780px){#scene,#mode{width:calc(50% - 3px);padding:0 6px;font-size:12px}#plate{flex:1}}

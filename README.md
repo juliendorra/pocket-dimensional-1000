@@ -4,7 +4,7 @@
 
 Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonctionne sans dépendance distante. Les plis de l’image suivent les contours du cliché.
 
-[Caméra mobile](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) · [Atlas interactif des 237 familles](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/atlas/) · [Douze planches PDF](art/catalogue/Atlas-237.pdf)
+[Caméra mobile](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) · [Atlas interactif des 237 espèces](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/atlas/) · [Douze planches PDF](art/catalogue/Atlas-237.pdf) · [Silhouettes](art/catalogue/Silhouettes-237.pdf)
 
 ## Mémoire interne expérimentale
 
@@ -36,7 +36,7 @@ Dans le jeu web, la moyenne des bandes centrales doit atteindre 1,8 fois la moye
 
 Il faut sept blocs actifs et un score de 32 ou plus. Les seuils internes 32, 55 et 82 séparent trois plages de texture. Ils devront être étalonnés avec le bruit et l’accentuation du vrai capteur.
 
-Le nom de code apparaît à l’analyse. La forme de l’une des 237 familles ne se révèle que sur le tirage. Le moteur cherche des points d’ancrage sur les contours avant de modifier la photo. Ses courbes de Bézier structurent douze anatomies. Le relief de chaque corps déplace les pixels de la scène en verre plié, ouvertures, terrasses ou failles. Les tons du fond sont rapprochés de 30 % du blanc du papier. Les mesures et le viseur utilisent toujours l’image avant déformation.
+Le nom de code apparaît à l’analyse. Chacune des 237 espèces possède son propre squelette, visible uniquement sur le tirage pendant une partie. Les articulations et les extrémités se fixent aux contrastes de la photo. Les reliefs déplacent les pixels de la scène, puis la trame thermique est appliquée. Les mesures et le viseur utilisent toujours l’image avant déformation.
 
 Le calcul en C utilise des entiers et traite la photo par bandes de huit lignes. Les deux masques et les courbes demandent environ 16 Kio statiques supplémentaires, avec une seule exposition à la fois. Vérifier la mémoire et le temps de calcul sur la carte avant tout déploiement.
 

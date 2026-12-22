@@ -7,8 +7,8 @@ const plans=['Mantle','Sails','Coil','Dendrite','Vortex','Plume','Corona','Strid
 const noms=['Manteau','Voiles','Spire','Dendrite','Vortex','Plume','Couronne','Arpenteur','Colonie','Métier à tisser','Fanons','Carapace'];
 const first=i=>1+20*i-Math.max(0,i-9);
 const number=n=>String(n).padStart(3,'0');
-const styles=()=>({relief:t('Relief','Relief'),threads:'Filaments',source:t('Photo source','Source photo'),thermal:t('Papier thermique','Thermal paper')});
-const skin=id=>[t('Verre plié','Folded glass'),t('Ouvertures','Apertures'),t('Terrasses','Terraces'),t('Failles','Faults')][Math.floor((id-first(page))/5)];
+const styles=()=>({relief:t('Relief','Relief'),shape:'Silhouettes',threads:t('Filaments v1','Filaments v1'),source:t('Photo source','Source photo'),thermal:t('Papier thermique','Thermal paper')});
+const scene=()=>+$('scene').value?+$('scene').value-1:page;
 for(let i=0;i<24;i++){
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
  path.setAttribute('d',`M 12 70 C 35 ${-100+i*9}, 165 ${230-i*9}, 188 60 C 160 ${-20+i*7}, 40 ${150-i*7}, 12 70 Z`);
@@ -23,7 +23,9 @@ function labels(){
  document.documentElement.lang=t('fr','en');
  $('locale').textContent=t('EN','FR');
  $('camera').textContent=t('Caméra','Camera');
- $('intro').textContent=t('Douze anatomies, 237 familles. Chaque planche impose ses formes à une même photo pour comparer les effets. Touchez une image pour l’agrandir.','Twelve body plans, 237 families. Each plate forces every variant onto the same photograph for comparison. Tap any image to enlarge it.');
+ $('intro').textContent=t('Douze divisions, 237 espèces. Passez en silhouettes pour comparer les formes. Choisissez une photo pour la conserver sur toutes les planches.','237 species in twelve divisions. Switch to silhouettes to compare shapes. Choose a photo to keep it across all plates.');
+ options($('scene'),[t('Photo de planche','Plate photo'),...plans.map((_,i)=>t('Photo fixe ','Fixed photo ')+String(i+1).padStart(2,'0'))]);
+ $('scene').setAttribute('aria-label',t('Photo de référence','Reference photo'));
  options($('plate'),(fr?noms:plans).map((name,i)=>String(i+1).padStart(2,'0')+' / '+name));
  for(const id of ['mode','variant'])options($(id),styles());
  for(const id of ['prev','backward','next','forward','plate','mode','variant','close']){
@@ -32,7 +34,7 @@ function labels(){
  }
 }
 function draw(canvas,id,mode){
- const y=art.draw(frames.get(page),id,mode),ctx=canvas.getContext('2d');
+ const y=art.draw(frames.get(scene()),id,mode),ctx=canvas.getContext('2d');
  if(mode==='thermal'){
   canvas.width=1024;canvas.height=768;
   ctx.putImageData(ThermalPaper.print(ctx,y),0,0);
@@ -54,7 +56,7 @@ function move(step){
  detail(begin+(active-begin+n+step)%n);
 }
 function credit(){
- const item=sources[page],foot=$('credits');
+ const item=sources[scene()],foot=$('credits');
  const link=(text,url)=>Object.assign(document.createElement('a'),{href:url,textContent:text});
  foot.replaceChildren(link(item.title,item.source),' · '+item.author+' · ',link(item.license,item.terms),
   t(' · Recadrage, conversion en gris et déformation par PD1000 sous ',' · Crop, grayscale and distortion by PD1000 under '),
@@ -66,19 +68,21 @@ async function load(index){
  $('plate').value=page;
  const grid=$('grid');
  grid.textContent=t('Calcul…','Rendering…');
- if(!frames.has(page)){
-  const response=await fetch(page+1+'.bin');
+ const current=scene();
+ if(!frames.has(current)){
+  const response=await fetch(current+1+'.bin');
   if(!response.ok)throw Error('Frame unavailable');
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(stamp!==serial)return;
-  frames.set(page,bytes);
+  frames.set(current,bytes);
  }
  credit();grid.replaceChildren();
  for(let id=first(page);id<first(page+1);id++){
   if(stamp!==serial)return;
   const btn=document.createElement('button'),pic=document.createElement('canvas'),tag=document.createElement('small');
-  tag.textContent=number(id)+' / '+skin(id);
-  btn.append(pic,tag,art.name(id,fr));
+  const name=art.name(id,fr);
+  tag.textContent=number(id)+' / '+name.slice(0,4);
+  btn.append(pic,tag,name.slice(5));
   btn.onclick=()=>{$('variant').value=$('mode').value;detail(id)};
   draw(pic,id,$('mode').value);grid.append(btn);
   if(id%3===0)await new Promise(requestAnimationFrame);
@@ -91,7 +95,7 @@ async function start(){
  const [module,credits]=await Promise.all([fetch('proof.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b)),fetch('sources.json').then(r=>r.json())]);
  sources=credits;art=illustrator(module.instance.exports);
  $('plate').onchange=()=>show(+$('plate').value);
- $('mode').onchange=()=>show(page);
+ $('scene').onchange=$('mode').onchange=()=>show(page);
  $('prev').onclick=()=>show(page-1);
  $('next').onclick=()=>show(page+1);
  $('locale').onclick=()=>{fr=!fr;labels();show(page)};
