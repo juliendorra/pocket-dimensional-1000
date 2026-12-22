@@ -4,7 +4,7 @@
 #include "zone_features.h"
 #include "zone_axes.h"
 #include "chroma.h"
-typedef struct {int form,t[4];} Zone;
+typedef struct {int form,variant,t[4];} Zone;
 
 static Zone zone_seed(const uint8_t *p,int s,int x,int y,Tint tint){
     int f[Z_FEATURES],a[4];
@@ -39,5 +39,27 @@ static Zone zone_seed(const uint8_t *p,int s,int x,int y,Tint tint){
         case 5:if(z.t[3]<=-16)z.form=10;break;
         case 6:if(tint.v>52)z.form=12;else if(tint.v>12)z.form=11;break;
     }
+    /* Per-plan quintiles of exposure and quartiles of texture. The 300
+     * reference scenes and their four reframings set the boundaries.
+     * Moving within one cell changes proportions without changing ID. */
+    static const int cut[12][7]={
+    {417,463,498,534,136,182,231},
+    {493,518,543,602,200,263,315},
+    {442,490,517,558,235,273,348},
+    {280,360,411,473,150,211,256},
+    {164,278,338,387,112,167,234},
+    {346,391,418,453,86,154,226},
+    {409,452,483,507,186,238,261},
+    {438,483,525,570,174,216,282},
+    {442,490,532,594,118,181,232},
+    {318,353,376,442,-41,84,129},
+    {336,376,405,433,97,160,209},
+    {282,340,393,453,83,135,182},
+    };
+    const int *c=cut[z.form-1];
+    int a1=f[0]*4+tint.v+z.t[2],a2=f[1]*5+tint.u+z.t[3];
+    for(int i=0;i<4;i++)z.variant+=a1>c[i];
+    for(int i=4;i<7;i++)z.variant+=5*(a2>c[i]);
+    if(z.form>=10&&z.variant==19)z.variant=18;
     return z;
 }

@@ -19,10 +19,27 @@ static void measure(void){
     drift=(240*s+255*2048)/(255*4096)-120;
     pulse=(root64(1600ull*((uint64_t)q*4096-(uint64_t)s*s)/(4096*4096))+1)/2;
 }
-static const char *echo_line(void){
-    return drift<0?LANG("@CHO DU PASS@","ECHO FROM THE PAST"):
-           drift>0?LANG("@CHO DU FUTUR","ECHO FROM THE FUTURE"):LANG("SYNCHRONE","IN SYNC");
+enum { UNSAVED, FIRST, REPEAT };
+static int discovery;
+#ifdef PD_SAVE
+#include "discoveries.h"
+static int remember_family(unsigned id){
+    int result=UNSAVED;
+    display_idle();
+    if(id&&id<=FAMILIES&&!apx_spi_init()&&stock_match()&&read_settings()&&markers()==3){
+        int seen=found_id(id);
+        if(write_pair(id))result=seen?REPEAT:FIRST;
+    }
+    apx_spi_shutdown();
+    return result;
 }
+#endif
+static const char *status_line(void){
+    if(discovery==FIRST)return LANG("NOUVELLE","NEW");
+    if(discovery==REPEAT)return LANG("CONNUE","KNOWN");
+    return LANG("NON SAUV@E","UNSAVED");
+}
+static const char *family_name(void){return codename(species(),fr);}
 static const char *property(int i){
     static const char *const names[2][4]={{"TETHER","DRIFT","PULSE","UBIQUITY"},{"ANCRAGE","D@RIVE","POULS","UBIQUIT@"}};
     return names[fr][i];
@@ -52,7 +69,7 @@ static void write_line(int paper,int x,int y,const char *s,int color){
 }
 static void analysis(void){
     box(rgb,0,0,320,240,0x44);graphs();
-    label(rgb,12,8,LANG("SIGNAL CAPTUR@","SIGNAL CAPTURED"),0xbfe9);
+    label(rgb,12,8,status_line(),0xbfe9);
     char s[16];snprintf(s,sizeof s,"%u%%",strength);
     label(rgb,308-12*(int)strlen(s),8,s,0xbfe9);
     int end[4]={44*tether/1000,44*(drift+120)/240,44*pulse/2550,44*planes/32};
@@ -63,7 +80,7 @@ static void analysis(void){
         for(int j=0;j<44;j++)box(rgb,12+j*6,y+20,4,4,((j>=start)!=(j>=end[i]))?0x5fff:0x126b);
         if(i==1)box(rgb,143,y+18,2,8,0xffff);
     }
-    center(219,echo_line(),0xbfe9);present();display_idle();
+    center(219,family_name(),0xbfe9);present();display_idle();
 }
 static void ticket(void){
     memset(print_buffer,255,sizeof print_buffer);
@@ -81,8 +98,7 @@ static void ticket(void){
     }
     char s[16];
     write_line(1,4,12,"POCKET DIMENSIONAL 1000",0);
-    snprintf(s,sizeof s,"NO. %03u",serial%1000);
-    write_line(1,420,12,s,0);
+    write_line(1,508-12*(int)strlen(status_line()),12,status_line(),0);
     for(int i=0;i<4;i++){
         int y=55+i*77;reading(i,s);
         write_line(1,PW+5,y,property(i),0);
@@ -90,7 +106,8 @@ static void ticket(void){
     }
     for(int x=4;x<509;x+=10)ink(1,x,352,5,1,0);
     write_line(1,4,362,LANG("RE[U DIMENSIONNEL","DIMENSIONAL RECEIPT"),0);
-    write_line(1,508-12*(int)strlen(echo_line()),362,echo_line(),0);
+    const char *name=family_name();
+    write_line(1,508-12*(int)strlen(name),362,name,0);
 }
 static uint32_t checksum(const uint8_t *p,unsigned n){
     uint32_t v=2166136261u;
@@ -124,7 +141,11 @@ static void capture_game(void){
     }
     dots=0;
     if(!links){notice(LANG("AUCUN SIGNAL","NO SIGNAL"));wait_ms(750);reset_lock();live_resume();return;}
-    planes=1+links;serial++;
+    planes=1+links;
+#ifdef PD_SAVE
+    discovery=remember_family(species());
+#endif
+    printf("PD1000 family %d %s\n",species(),status_line());
     printf("PD1000 form %d links %u digest %08lx\n",morphology(),links,(unsigned long)checksum(photo_frame,640*480));
     analysis();
 }

@@ -5,8 +5,8 @@ SIM_CORE = core/hunt.c core/hunt.h core/sound.h core/lcd.h core/glyphs.h
 .PHONY: simulator
 simulator: web/zone.wasm web/landmarks.wasm
 
-web/zone.wasm: $(SIM_CORE) core/anatomy.h core/zone.h core/zone_features.h core/zone_axes.h core/chroma.h
-	$(ZIG) cc $(SIM_FLAGS) -Wl,--export=encounter_color -Wl,--export=chroma_buffer -DPD_ZONE -o $@ $<
+web/zone.wasm: $(SIM_CORE) core/catalogue.h core/relief.h core/anatomy.h core/zone.h core/zone_features.h core/zone_axes.h core/chroma.h
+	$(ZIG) cc $(SIM_FLAGS) -Wl,--export=species -Wl,--export=codename -Wl,--export=encounter_color -Wl,--export=chroma_buffer -DPD_ZONE -o $@ $<
 
 web/hunt.wasm: $(SIM_CORE) core/place.h
 	$(ZIG) cc $(SIM_FLAGS) -o $@ $<
@@ -29,3 +29,7 @@ lab/lab.wasm: core/hunt.c core/anatomy.h core/hunt.h core/sound.h core/place.h
 
 preview: lab/lab.wasm
 	python3 lab/build.py
+
+# Proofing override is isolated from the game binary.
+web/atlas/proof.wasm: $(SIM_CORE) core/catalogue.h core/relief.h core/anatomy.h core/zone.h core/zone_axes.h core/zone_features.h core/chroma.h
+	$(ZIG) cc $(SIM_FLAGS) -Wl,--export=species -Wl,--export=codename -Wl,--export=proof -Wl,--export=encounter_color -Wl,--export=chroma_buffer -DPD_ZONE -DPD_PROOF -o $@ $<

@@ -426,8 +426,25 @@ $('close').onclick=()=>dialog.close();
 dialog.onclose=()=>{
  clearInterval(fadeTimer);silence();$('content').replaceChildren();resetLock();frame();
 };
-function echoText(shift){
- return shift<0?t('ÉCHO DU PASSÉ','ECHO FROM THE PAST'):shift>0?t('ÉCHO DU FUTUR','ECHO FROM THE FUTURE'):t('SYNCHRONE','IN SYNC');
+function recordFamily(shot){
+ // One independent flag per discovered ID, shared across tabs. No camera data.
+ shot.id=shot.m.links&&engine.species?.();
+ if(!shot.id||shot.id>237)return;
+ const key='pd1000.v1.'+shot.id;
+ try{
+  const known=localStorage.getItem(key)==='1';
+  if(!known)localStorage.setItem(key,'1');
+  if(localStorage.getItem(key)==='1')shot.discovery=known?'known':'new';
+ }catch{} // Browser blocked persistence.
+}
+function statusText(shot){
+ if(!shot.id)return t('SIGNAL CAPTURÉ','SIGNAL CAPTURED');
+ return shot.discovery==='new'?t('NOUVELLE','NEW'):shot.discovery==='known'?t('CONNUE','KNOWN'):t('NON SAUVÉE','UNSAVED');
+}
+function familyName(shot){
+ if(!shot.id)return '';
+ const bytes=new Uint8Array(engine.memory.buffer,engine.codename(shot.id,lang==='fr'),24);
+ return String.fromCharCode(...bytes.slice(0,bytes.indexOf(0))).replaceAll('@','É');
 }
 function showProcessing(){
  const first=t('DISCRÉTISATION','DIMENSION'),second=t('DIMENSIONNELLE','DISCRETIZATION');
@@ -467,6 +484,8 @@ function beginProcessing(){
    processingTimer=setTimeout(advance,250);
    return;
   }
+  if(!shot.m.links){discard();hint(t('Signal perdu. Visez à nouveau.','Signal lost. Aim again.'));return}
+  recordFamily(shot);
   shot.dots=0;
   shot.until=Date.now()+60000;
   for(const id of ['capture','print','action'])$(id).disabled=false;
@@ -478,18 +497,18 @@ function beginProcessing(){
 }
 function showAnalysis(){
  const {anchor,shift,pulse,planes}=signature(review.m);
- const title=t('SIGNAL CAPTURÉ','SIGNAL CAPTURED');
+ const title=statusText(review);
  const values=[
   [t('ANCRAGE','TETHER'),decimal(anchor)+' %',anchor/100],
   [t('DÉRIVE','DRIFT'),(shift>0?'+':'')+decimal(shift)+' S',.5+shift/24],
   [t('POULS','PULSE'),decimal(pulse)+' HZ',pulse/255],
   [t('UBIQUITÉ','UBIQUITY'),String(planes),Math.min(1,planes/32)]
  ];
- drawAnalysis(reviewLCD,detector,title,values,echoText(shift));
+ drawAnalysis(reviewLCD,detector,title,values,familyName(review));
  renderPanel(reviewLCD,display.data);
  view.putImageData(display,0,0);
  $('state').textContent=title;
- $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+echoText(shift);
+ $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+familyName(review);
  $('action').textContent=t('Imprimer le reçu','Print receipt');
  $('action').classList.remove('shutter');
  $('action').disabled=false;
@@ -539,9 +558,9 @@ function shoot(){
 function printReceipt(){
  const {m}=review;
  shots++;
- const serial=String(shots).padStart(3,'0');
+ const name=familyName(review);
  modal(`<div class="slot"></div><div class="feed"><div class="ticket"><div id="ink">
- <header><strong>POCKET DIMENSIONAL 1000</strong><span>${t('N°','No.')} ${serial}</span></header>
+ <header><strong>POCKET DIMENSIONAL 1000</strong><span>${review.id?statusText(review):''}</span></header>
  <canvas width="1024" height="768" id="photo"></canvas>
  <div id="measurements"></div>
  <footer><span>${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</span><b id="echo"></b></footer>
@@ -552,8 +571,7 @@ function printReceipt(){
  clearReview(false);
  localize();
  $('measurements').innerHTML=stats(m);
- const {shift}=signature(m);
- $('echo').textContent=echoText(shift);
+ $('echo').textContent=name;
  const start=startFeed();
  fadeTimer=setInterval(()=>{
   const left=Math.min(60,60-(Date.now()-start)/1000);

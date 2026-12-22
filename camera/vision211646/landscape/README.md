@@ -1,6 +1,28 @@
-# Pocket Dimensional 1000 · Vision 211646 · RAM only
+# Pocket Dimensional 1000 · Vision 211646 · RAM launch
 
-The C build uses the same PD_ZONE and full-size encounter as the public web engine. No landmark cache, SD driver, flash programmer or persistent installation. The experimental build can drive the real thermal printer. The generic SDK printer capability flag is false even with this separate driver linked.
+The C build uses the same PD_ZONE and full-size encounter as the public web engine. The default build has no landmark cache, SD driver, flash programmer or persistent installation. Two separate test builds can program internal NOR while running from RAM. The experimental build can drive the real thermal printer. The generic SDK printer capability flag is false even with this separate driver linked.
+
+## Collection experiments
+
+These are for a backed-up 211646 test unit only. Both zip archives passed launcher dry runs. Hardware retention and physical USB operation remain untested. Read [Settings experiment](SETTINGS.md) first.
+
+* [Settings probe · 3511a86b8cbb8ee5](PD1000-SettingsTest-Mac.zip) uses `--mode probe`. Hold DOWN for three seconds only to authorize a permanent two-marker test. BACK cancels. No sensor or printer startup.
+* [Collection game · 70fa9ebb867094a4](PD1000-Collection-Mac.zip) uses `--mode collection`. Only on a recognized device with both probe markers, a successful analysis saves the ID automatically, even if the receipt is discarded. The game reports UNSAVED if persistence is unavailable. A stock settings save may erase both copies. Only SHUTTER or PRINT at confirmation prints.
+* For packaging, add the same mode name as the third positional argument to package_mac.py. The original PD1000-USB folder is the launcher template.
+
+### Emulator evidence
+
+| Read-only start | Write verified | Reloaded from snapshot |
+| --- | --- | --- |
+| ![Ready](evidence/pr.png) | ![Verified](evidence/pr2.png) | ![Retained](evidence/pr3.png) |
+
+| First capture | Restart and M | Partial second record | Unmarked flash |
+| --- | --- | --- | --- |
+| ![New](evidence/analysis.png) | ![Known](evidence/known.png) | ![Recovered](evidence/recover.png) | ![Unsaved](evidence/none.png) |
+
+![Emulated thermal receipt, rotated for reading](evidence/paper.png)
+
+## Building the game
 
 Run `python3 camera/vision211646/landscape/build.py --prefix /path/to/or1k-appotech-elf/toolchain/install` from the project root. Provide a neighbouring vision-print-cam clone with the pinned revisions available in its appotech-sdk and TinyUSB submodule histories. The script exports them into the ignored out/landscape directory. It uses the printer5 SDK build, capture and sensor paths, unmodified printer driver, stock delay loops, and the RAM layout of the Rust port. It replaces the printer test program's menu and photograph screen. Analysis uses the last locked preview. The full 640 × 480 still determines seed and contours. The preview is used as a fallback if there are no anchors in the still.
 
@@ -8,9 +30,9 @@ French at boot. Tap M to switch language, hold for sound. Hold BACK to switch le
 
 408 × 306 preserves the whole photo, with 104 columns reserved for the readings in the 512 × 384 stock job. The 80-line feed remains separate. No motor or head timing limit was changed. Validate using the emulator before running on hardware. Repackage with `python3 landscape/package_mac.py /path/to/PD1000-USB /path/to/new-name.zip` from camera/vision211646 using the original launcher as template.
 
-The colour build samples the 640 × 480 still's NV21 chroma before modifying its luma. A neutral signal uses exactly the older family selection. The emulator provides neutral chroma and does not validate colour on the physical camera. The two Mac packages use the same upload procedure. Build f9a1ec4b0c3b534c is the luma baseline and 1886866962f242e5 adds colour.
+The colour build samples the 640 × 480 still's NV21 chroma before modifying its luma. A neutral signal uses the luminance descriptor alone. The emulator provides neutral chroma and does not validate colour on the physical camera. The earlier Mac packages use the same upload procedure. Build f9a1ec4b0c3b534c is the luma baseline and 1886866962f242e5 adds colour.
 
-## Faster preview and steady lamp
+## Earlier preview and steady lamp build
 
 [Mac RAM launcher for 211646, build b721fe74d5619589](PD1000-Torch-Mac.zip). Run Check-USB.command first, unmount the backed-up card volumes and follow README.txt in the archive. This is an experimental RAM build. It has only been run in the emulator. The Mac launcher passed its dry run.
 

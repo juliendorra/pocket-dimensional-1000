@@ -24,3 +24,14 @@ Each bank occupies seven pages. Each page contains 34 seven-byte slots and 18 un
 Both banks share the same erase domain. A stock settings save, a whole-sector fault or a brownout affecting unrelated bytes may destroy both. Interrupted programming can leave an arbitrary bit pattern. Unrecognised damage disables saving. Byte-prefix tests do not model those physical effects or validate repeated partial-page programming on this chip. This experiment cannot promise permanent retention across stock boots.
 
 For host fault injection, compile test_discoveries.c using cc -O2 with and without -DPD_PROBE. Run each executable with the published stock-flash.bin path. The fixtures are RAM copies only.
+
+## Checking real backups when a test camera is available
+
+[Jonathan Perret's read-only camdump.py](https://github.com/jonathanperret/vision-print-cam/blob/9dde1701fa7e144fde5254ec4388d080da4fa6c8/tools/camdump.py) with its upstream dependencies reads the entire device twice. Keep both passes private. The Mac launchers do not create backups. Use the included repository script offline before the probe, then again with fresh passes after the probe and normal stock boot, before running the collection build.
+
+```sh
+python3 check_probe.py before/flash-1.bin before/flash-2.bin
+python3 check_probe.py before/flash-1.bin before/flash-2.bin --after after/flash-1.bin after/flash-2.bin
+```
+
+This comparison never opens USB or writes to the files. A stock change between captures is also a difference. Investigate it before any further trial. Proving retention across a probe reboot in the emulator says nothing about a particular stock boot on hardware.

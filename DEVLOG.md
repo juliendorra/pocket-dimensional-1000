@@ -273,3 +273,19 @@ During development, the 300 reference crops gave 36, 32, 24, 18, 18, 30, 32, 27,
 Located the stock settings record, verified its checksum and found zero photo slots in this dump. Reserved the unused tail of the settings sector for a two-marker experiment. The probe is an independent RAM image. It requires an explicit physical key hold and cannot erase. Stock saves can clear both copies. See [settings experiment](camera/vision211646/landscape/SETTINGS.md).
 
 On the Rust emulator with a local flash snapshot export, a short hold and a partial second marker both left the image unchanged. A full hold changed only the two seven-byte spans. Rebooting the probe on that image reported both markers and did no writes. Host tests exercised all 15 byte boundaries for the probe and each of the 237 IDs. No physical write or Mac USB test.
+
+## 36 · A catalogue, separate from the memory of places
+
+The indexless engine now assigns 237 IDs to twelve body plans. Nine have twenty combinations and three have nineteen. Colour, local brightness, contrast and the pooled axes select a plan and a coarse cell within it. The cut points use quantiles from the 300-photo corpus and four reframings per original. Within a cell, proportions and contour attachments still follow the scene. The small catalogue codebook gives each ID a stable name in both languages. M switches the name in place.
+
+The primary Bézier skeleton now generates a thickness field. Four treatments fold, hollow, terrace or transpose the photograph itself. Growth changes aspect ratio, bending, ribs, lobes and branching. Only the receipt shows the resulting body. The live detector, print confirmation and printer timings are unchanged. The time echo and receipt counter are gone.
+
+The discovery store records only ID flags at successful analysis. Discarding an exposure still counts the discovery. On the web these flags live in browser storage. The optional collection build requires both hardware test markers. The ordinary RAM build cannot program NOR. A full two-copy save, a subsequent English capture after reboot, an interrupted second copy and a blank unmarked sector were tested with the emulator. [Screens and paper](camera/vision211646/landscape/README.md) show NEW, KNOWN, recovery and UNSAVED. Physical retention remains unknown.
+
+## 37 · Looking at all 237 forms
+
+[Interactive atlas](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/atlas/) and [printable plates](art/catalogue/Atlas-237.pdf). Each plate fixes one credited scene from the corpus. A separate proof build forces the variant for controlled comparison. The production game does not export that override. The atlas can switch between source, filaments, relief and simulated thermal paper. The catalogue test checks 237 distinct bilingual names, unique rendered images and repeatability for every ID.
+
+Run `python3 lab/recognition/species.py` with the restored corpus. The 300 baseline frames matched between C and WebAssembly byte for byte. Across 1,200 synthetic reframings the complete capture path retained 79.5% of body plans and 41.2% of IDs, counting missing anchors as failures. The descriptor alone had scored 80.9% and 42.1%. We saw 179 IDs in the baseline frames and 232 across all crops. These are calibration data, with no independent validation set. The proofs show all 237 even when a family was absent from those photographs.
+
+To regenerate the plates, run `make web/atlas/proof.wasm`, `python3 lab/catalogue.py`, create a temporary proofs directory, run `node lab/test-catalogue.cjs /tmp/proofs`, then `python3 art/catalogue/plates.py /tmp/proofs`. The latter uses ReportLab, DejaVu and ImageMagick. Version 17 of the public Site includes the atlas and game. Web flows were tested with simulated browser inputs and the real WASM renderer. No physical phone test this round.

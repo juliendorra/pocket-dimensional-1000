@@ -18,7 +18,7 @@ static void membrane(Pt a,Pt d,int x,int y,int count){
 /* A hollow ring of scalloped lobes. Alternate long and short radial
  * feelers, each rooted in an edge of the photograph. */
 static void corona(void){
-    int n=8+trait(3,2),r=43+trait(1,9),h=38+trait(2,7);
+    int n=8+growth+trait(3,2),r=43+trait(1,9),h=38+trait(2,7);
     for(int i=0;i<n;i++){
         int t=i*256/n,u=(i+1)*256/n,m=(t+u)/2;
         Pt a=polar(t,r,h),d=polar(u,r,h);
@@ -38,7 +38,7 @@ static void strider(void){
     Pt head=local(-37,-6),tail=local(32,4);
     membrane(head,tail,-3,19,6);
     for(int s=-1;s<=1;s+=2){
-        for(int i=0;i<3;i++){
+        for(int i=0;i<3+growth/2;i++){
             int x=s*(25+i*24),y=-rise+18*i;
             Pt hip=lerp(head,tail,128+s*(24+i*29));
             Pt knee=local(x,y);
@@ -54,7 +54,7 @@ static void strider(void){
 /* A colony of hollow bladders, budding off one sinuous stolon.
  * A smaller germ hangs inside each vesicle. */
 static void colony(void){
-    int n=5+trait(3,2),bow=32+trait(0,22);
+    int n=5+growth+trait(3,1),bow=32+trait(0,22);
     Arc stem={pin(-109,30,16),local(-45,-bow),local(31,bow),pin(104,-30,16),0,0};
     ribbon(stem.a,stem.b,stem.c,stem.d,5,11,-83);
     for(int i=0;i<n;i++){
@@ -82,7 +82,7 @@ static Pt rail(int i,int n,int s){
                  s*spread+wave(2*t+field.phase)*13/256);
 }
 static void loom(void){
-    int n=16+trait(2,4);
+    int n=16+growth*3+trait(2,4);
     Pt a[2]={pin(-109,-38,13),pin(-96,33,13)};
     for(int i=1;i<=n;i++){
         Pt b[2];
@@ -105,7 +105,7 @@ static void loom(void){
  * Comb teeth grow inwards, longest at the hinge. */
 static void baleen(void){
     Pt hinge=pin(-102,1,16);
-    int gape=46+trait(2,19);
+    int gape=46+growth*6+trait(2,19);
     for(int s=-1;s<=1;s+=2){
         Pt tip=pin(94,s*gape,16);
         Arc arc={hinge,local(-75,s*93),local(34,s*(99+trait(3,17))),tip,0,0};
@@ -128,7 +128,7 @@ static void baleen(void){
 /* A series of overlapping shields with paired swimming blades.
  * Shell size tapers to a forked, contour-seeking tail. */
 static void carapace(void){
-    int n=7+trait(1,2),sway=21+trait(3,14);
+    int n=7+growth+trait(1,2),sway=21+trait(3,14);
     Pt front=local(-90,0),base=front;
     for(int i=0;i<n;i++){
         int t=(i+1)*256/n;

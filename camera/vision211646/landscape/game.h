@@ -7,7 +7,7 @@
 static uint16_t rgb[320*240] BANK;
 static uint8_t scene[320*240] BANK;
 static int16_t pcm[SOUND_SAMPLES] BANK;
-static unsigned fr=1, sound_ready, sound_on=1, strength, band, serial;
+static unsigned fr=1, sound_ready, sound_on=1, strength, band;
 static uint32_t last_frame, charge, next_pulse;
 static int standing;
 static void play(unsigned cue){

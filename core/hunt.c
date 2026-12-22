@@ -77,10 +77,12 @@ typedef struct {
 static Field field;
 #ifdef PD_ZONE
 #include "zone.h"
+#include "catalogue.h"
 static Zone shape;
 static int trait(int i,int amplitude){return shape.t[i]*amplitude/128;}
 #else
 #define trait(i,amplitude) 0
+#define growth 0
 #endif
 static unsigned mix32(unsigned n){
     n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;return n^(n>>16);
@@ -120,8 +122,8 @@ static Pt pin(int x,int y,int r){
 }
 static void thread(Pt a,Pt b,Pt c,Pt d,int width,int opacity){
     if(field.n>=144||!strands)return;
-    b=lerp(lerp(a,d,85),b,(bend+trait(2,27))*256/100);
-    c=lerp(lerp(a,d,171),c,(bend+trait(2,27))*256/100);
+    b=lerp(lerp(a,d,85),b,(bend+trait(2,27)+growth*14)*256/100);
+    c=lerp(lerp(a,d,171),c,(bend+trait(2,27)+growth*14)*256/100);
     field.arc[field.n++]=(Arc){a,b,c,d,(width+1)*field.s,opacity};
 }
 /* A bundle opens around a shared spine. Strand endpoints converge on
@@ -151,7 +153,7 @@ static void ribbon(Pt a,Pt b,Pt c,Pt d,int count,int fan,int twist){
         thread(a,m,l,d,width,opacity);
     }
 }
-static int many(int n){return clamp((n*strands+50)/100,1,32);}
+static int many(int n){return clamp((n*(strands+growth*15)+50)/100,2,32);}
 
 /* Comb of sweeping streamers emerging from a translucent, ribbed bell. */
 static void mantle(void){
@@ -222,7 +224,7 @@ static void dendrite(void){
     Pt start=pin(-78,49,20),tip=pin(66,-54,19);
     Arc trunk={start,local(-36,70+trait(3,26)),local(-27+trait(1,23),-58),tip,0,0};
     ribbon(trunk.a,trunk.b,trunk.c,trunk.d,8,18,-57);
-    int n=6+field.band+rnd(3);
+    int n=6+field.band+rnd(3)+growth;
     for(int i=0;i<n;i++){
         int t=27+i*180/n,sign=i%2?-1:1;
         Pt root=cubic(trunk,t);
@@ -249,7 +251,7 @@ static void vortex(void){
     Pt a=pin(-106,-46,17),d=pin(0,-r,15);
     ribbon(a,local(-79,73),local(-102,-r-25),d,9,35,62);
     const int vx[]={0,1,0,-1},vy[]={-1,0,1,0};
-    for(int i=0;i<10;i++){
+    for(int i=0;i<10+growth*2;i++){
         int j=i%4,k=(i+1)%4,next=r*fall/100;
         Pt b=plus(d,delta(vx[k]*r*59/100,vy[k]*r*59/100));
         Pt e=local(vx[k]*next,vy[k]*next);
@@ -383,7 +385,7 @@ static void draw_arc(Arc a,int y0){
         prev=q;
     }
 }
-static void develop(uint8_t *p){
+static void __attribute__((unused)) develop(uint8_t *p){
     int w=field.w;
     uint8_t line[640],paper[256],spread[640];
     for(int i=0;i<256;i++)paper[i]=(uint8_t)(i+(255-i)*lift/100);
@@ -440,6 +442,9 @@ void forget(void){shape=(Zone){0};}
 #else
 #include "place.h"
 #endif
+#ifdef PD_ZONE
+#include "relief.h"
+#endif
 static int last_form;
 int morphology(void){return last_form;}
 static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,const uint8_t *chroma){
@@ -448,6 +453,9 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     reused=0;
 #endif
     last_form=0;
+#ifdef PD_ZONE
+    last_species=0;
+#endif
     if(band<1||band>3||(s!=1&&s!=2))return 0;
     int w=320*s,h=240*s;
     x=clamp(x,33,286)*s;row=clamp(row,33,206)*s;
@@ -458,7 +466,16 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
 #ifdef PD_ZONE
     (void)remember;
     shape=zone_seed(p,s,x/s,row/s,chroma?palette_tint(chroma,0):(Tint){0,0});
+#ifdef PD_PROOF
+    if(specimen){
+        shape.form=1;
+        while(shape.form<12&&specimen>base_id(shape.form+1))shape.form++;
+        shape.variant=specimen-base_id(shape.form)-1;
+    }
+#endif
     int form=shape.form;
+    last_species=base_id(form)+shape.variant+1;
+    growth=shape.variant%5-2;
     /* Hold the random sequence for small branching details fixed per
      * family. A single-bit change must never reroll the entire anatomy. */
     unsigned key=mix32(7331u*form);
@@ -490,7 +507,7 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     int turn=angle*64+trait(3,90)+1024,i=(turn/64)%16,t=turn%64;
     int co=(sn[(i+4)%16]*(64-t)+sn[(i+5)%16]*t)/64;
     int si=(sn[i]*(64-t)+sn[(i+1)%16]*t)/64;
-    int scale=(99+trait(0,21))*s,aspect=(92+trait(1,26))*s;
+    int scale=(99+trait(0,21)-growth*9)*s,aspect=(92+trait(1,26)+growth*13)*s;
 #else
     int co=sn[(angle+4)&15],si=sn[(angle+16)&15];
     int scale=(88+rnd(22)+band*3)*s,aspect=(76+rnd(34))*s;
@@ -521,7 +538,14 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     Pt join=cubic(field.arc[0],128);
     if(magnitude(join.x-root.x)+magnitude(join.y-root.y)>16*s*9)
         ribbon(root,plus(root,delta(-10,6)),lerp(root,join,155),join,3,10,70);
+#ifdef PD_ZONE
+#ifdef PD_PROOF
+    if(filaments)develop(p);else
+#endif
+    relief(p,shape.variant/5);
+#else
     develop(p);
+#endif
 #ifdef PD_ZONE
     forget();
 #endif

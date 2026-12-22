@@ -2,7 +2,13 @@
 
 [Journal de développement depuis le premier prototype](DEVLOG.md)
 
-Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonctionne sans dépendance distante. Les filaments sont calculés à partir des contours de chaque cliché.
+Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonctionne sans dépendance distante. Les plis de l’image suivent les contours du cliché.
+
+[Caméra mobile](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) · [Atlas interactif des 237 familles](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/atlas/) · [Douze planches PDF](art/catalogue/Atlas-237.pdf)
+
+## Mémoire interne expérimentale
+
+Le [test de rétention sur 211646](camera/vision211646/landscape/SETTINGS.md) vise uniquement les pages vierges du secteur des réglages. Le test et le jeu de collection sont deux programmes distincts en RAM capables d’écrire sur la mémoire NOR. Une sauvegarde des réglages d’origine peut effacer les deux copies. Aucun essai physique à ce jour.
 
 ## Version paysage pour la 211646
 
@@ -15,7 +21,7 @@ Ouvrir Pocket-Dimensional-1000.html dans un navigateur moderne ou servir web/ av
 * Le réticule reste au centre. Viser un détail qui ressort sur les deux graphiques, par exemple une branche sur le ciel. Garder la cible au centre une seconde, jusqu’au signal vert. La barre sous le titre indique la progression.
 * Appuyer sur le déclencheur, l’imprimante, « Capturer l’image » ou Espace. Les graphiques se figent et les quatre mesures apparaissent. La touche M du boîtier ou du clavier bascule entre français et anglais sans reprendre la photo.
 * Confirmer le tirage avec le déclencheur, l’imprimante, « Imprimer le reçu » ou Espace. Pour abandonner, utiliser « Effacer », Retour sur le boîtier ou Échap. Après une minute sans confirmation, la prise est abandonnée.
-* L’impression thermique du navigateur est simulée. La photo tramée pâlit en 60 secondes. Fermer le ticket le détruit. Seule la langue choisie est mémorisée dans le navigateur. Aucun envoi de photo.
+* L’impression thermique du navigateur est simulée. La photo tramée pâlit en 60 secondes. Fermer le ticket le détruit. Le navigateur mémorise la langue et un indicateur par famille identifiée dès l’analyse, même si on efface ensuite le reçu. Effacer les données du site réinitialise ces indicateurs. Aucun envoi de photo.
 * La vitesse réelle de décoloration du papier thermique dépend du papier, de la lumière et de la chaleur. Le jeu ne peut pas la programmer.
 
 ## Mesure et fabrication du tirage
@@ -24,13 +30,13 @@ Le plan de luminance de 320 × 240 pixels est analysé avant tout affichage du H
 
 Dans le jeu web, la moyenne des bandes centrales doit atteindre 1,8 fois la moyenne extérieure sur chaque axe (minimum extérieur de 8). Le pourcentage affiché pondère le score initial selon le rapport le plus faible, de 0 à 100 % entre 1 et 1,8. Le verrouillage demande une seconde et se décharge deux fois plus vite en cas de perte. Le viseur agrandi conserve les 320 × 240 pixels. Les deux bandeaux et les 30 colonnes de droite laissent 290 × 158 pixels visibles pour la scène, soit 145 × 79 paires de composantes couleur en NV21. Le tirage garde tout le cadre. La palette bleue du viseur code la luminosité visible, sans mesure de température.
 
-[Le simulateur public](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) déduit la forme de l’être du cliché en cours, sans index des lieux. Il mesure la lumière, les contrastes et les directions des contours à trois échelles en donnant plus de poids à la zone visée. Quatre valeurs pilotent la famille et les proportions de l’être. Les filaments suivent les contours du moment. Même après un redémarrage, une vue proche peut donc donner une silhouette familière. Un autre décor de texture similaire peut aussi l’abriter.
+[Le simulateur public](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) déduit la forme de l’être du cliché en cours, sans index des lieux. Il mesure la lumière, les contrastes et les directions des contours à trois échelles en donnant plus de poids à la zone visée. Quatre valeurs pilotent la famille et les proportions de l’être. Les déformations suivent les contours du moment. Même après un redémarrage, une vue proche peut donc donner une silhouette familière. Un autre décor de texture similaire peut aussi l’abriter.
 
 [La version de comparaison](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/?engine=landmarks) conserve les repères de douze lieux en mémoire vive pour retrouver un être et son point d’attache. Éteindre le simulateur ou recharger la page efface ces repères. Les deux versions fonctionnent en local, sans GPS. Les portages matériels et les anciens outils du laboratoire gardent leur moteur de référence.
 
 Il faut sept blocs actifs et un score de 32 ou plus. Les seuils internes 32, 55 et 82 séparent trois plages de texture. Ils devront être étalonnés avec le bruit et l’accentuation du vrai capteur.
 
-L’une des six familles se révèle uniquement sur le tirage. Le moteur cherche des points d’ancrage sur les contours avant de modifier la photo. Il génère des faisceaux de courbes de Bézier, réfracte les pixels proches de chaque brin et renforce le contraste entre son cœur lumineux et son bord sombre. Les tons du fond sont rapprochés de 30 % du blanc du papier. Les mesures et le viseur utilisent toujours l’image avant déformation.
+Le nom de code apparaît à l’analyse. La forme de l’une des 237 familles ne se révèle que sur le tirage. Le moteur cherche des points d’ancrage sur les contours avant de modifier la photo. Ses courbes de Bézier structurent douze anatomies. Le relief de chaque corps déplace les pixels de la scène en verre plié, ouvertures, terrasses ou failles. Les tons du fond sont rapprochés de 30 % du blanc du papier. Les mesures et le viseur utilisent toujours l’image avant déformation.
 
 Le calcul en C utilise des entiers et traite la photo par bandes de huit lignes. Les deux masques et les courbes demandent environ 16 Kio statiques supplémentaires, avec une seule exposition à la fois. Vérifier la mémoire et le temps de calcul sur la carte avant tout déploiement.
 
