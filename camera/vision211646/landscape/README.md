@@ -2,9 +2,9 @@
 
 The C build uses the same PD_ZONE and full-size encounter as the public web engine. The default build has no landmark cache, SD driver, flash programmer or persistent installation. Two separate test builds can program internal NOR while running from RAM. The experimental build can drive the real thermal printer. The generic SDK printer capability flag is false even with this separate driver linked.
 
-## Collection experiments
+## Collection experiments · paused
 
-These are for a backed-up 211646 test unit only. Both zip archives passed launcher dry runs. Hardware retention and physical USB operation remain untested. Read [Settings experiment](SETTINGS.md) first.
+The physical probe blocked on a second NOR ID. The read-only V3 check subsequently passed. See the [settings results](SETTINGS.md) and [private audit](../audit/) first. The following archives are historical, with no verified hardware retention.
 
 * [Settings probe · 3511a86b8cbb8ee5](PD1000-SettingsTest-Mac.zip) uses `--mode probe`. Hold DOWN for three seconds only to authorize a permanent two-marker test. BACK cancels. No sensor or printer startup.
 * [Collection game · 70fa9ebb867094a4](PD1000-Collection-Mac.zip) uses `--mode collection`. Only on a recognized device with both probe markers, a successful analysis saves the ID automatically, even if the receipt is discarded. The game reports UNSAVED if persistence is unavailable. A stock settings save may erase both copies. Only SHUTTER or PRINT at confirmation prints.

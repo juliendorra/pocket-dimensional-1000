@@ -8,6 +8,10 @@ Build with `--mode diagnose` and package with the third argument `diagnose`. SPI
 
 The RAM probe and the collection game are separate experiments. The physical test stopped before programming. Use a fully charged spare 211646 with a verified flash backup. Use a backed-up spare FAT32 card for USB launch only. Never hot-swap. Never deliberately cut power on hardware.
 
+### Physical V3 result
+
+On the second unit V3 read 856015 three times and returned SPI 0, SR 00. PREFIX D110CB1F, BOOT B25DA12D, APP 43764DC7 and SAVER ABD505E6 match the published reference. Both 4 KiB DMA reads agreed with the byte path. SUM matched STORED on this device. TAIL showed zero non-erased bytes. This supports the same factory settings location. A stock save can erase that entire sector. It does not qualify the alternate part for writing.
+
 ## What the original firmware does
 
 The 2 MiB published stock-flash.bin at Jonathan Perret's 9dde170 has SHA-256 `10a80f9bdc0a1333d26387b8885d9f05381e58f366f6cab7aa3cb02969e7987c`. With the application at 0x02000000, 0x02003058 sums 127 little-endian words, matching 0x9b000bec in the last word of the record at 0x1F8000. The save at 0x020030AC erases the entire 4 KiB sector and programs the first two 256-byte pages. The loader is at 0x020032D4. Only this dump establishes that the trailing 14 pages are erased. This is no guarantee of future availability.

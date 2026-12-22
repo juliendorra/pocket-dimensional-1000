@@ -8,7 +8,7 @@ Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonct
 
 ## Mémoire interne expérimentale
 
-Le [test de rétention sur 211646](camera/vision211646/landscape/SETTINGS.md) vise uniquement les pages vierges du secteur des réglages. Le test et le jeu de collection sont deux programmes distincts en RAM capables d’écrire sur la mémoire NOR. Une sauvegarde des réglages d’origine peut effacer les deux copies. Aucun essai physique à ce jour.
+Les essais d’écriture sont suspendus. Une seconde caméra 211646 embarque une mémoire 856015. Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.
 
 ## Version paysage pour la 211646
 
