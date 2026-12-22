@@ -337,3 +337,9 @@ RAM build 15d83e2ba05d0006 printed hybrid 195, ISSUE BIS, in the emulator. It co
 ## 48 · Names you can recognize by sight
 
 Read all 237 shapes against the same source frame, including the actual filament and hybrid variants. The new names pick out the strongest visible cue. Two round eyes on legs became BINOCULARS / JUMELLES (159), the two adjoining teeth became TWIN MOLAR / DOUBLE MOLAIRE (124) and the circle with sideways antennae became UNCLE RADAR / TONTON RADAR (140). The silhouette sheet prints both names beside each ID. Registry keys, anchors, style and scene selection are unchanged. The full catalogue, live-camera and bilingual atlas checks passed. The emulator printed the same receipt for ID 195 in RAM build 98d273c076e58d47, with a byte-identical flash fixture after the run.
+
+## 50 · Nicknames for the beings
+
+Some labels described what the field team saw without giving them a name for the being. We reviewed every silhouette and both languages. MOUSTACHE became MOUSTACHU / WHISKERS (035), JUMELLES became CURIEUX / WATCHER (159), and ISSUE BIS became ÉVADÉ / ESCAPEE (195). Where an object already sounded like a nickname, we kept it. Examples include DOUBLE MOLAIRE, SIX COUDES and MADAME FAX.
+
+183 IDs changed in one or both languages. All 237 IDs, discovery keys and renderers stayed fixed. Compared all 237 printed images and 237 silhouette masks with the previous version, byte for byte. Checked both language tables in the simulator and atlas and ran the camera and atlas tests. RAM build dbfdf56ad8811db5 showed ÉVADÉ on the analysis screen and the 512-line receipt in the emulator. The Mac launcher passed its dry run.
