@@ -14,7 +14,7 @@ def export(repo,commit,target,*paths):
         with taropen(mode='r|',fileobj=p.stdout) as t:
             t.extractall(target,filter='data')
         if p.wait():raise RuntimeError('Missing upstream revision '+commit)
-def stage(root):
+def stage(root,mode):
     sdk=root/'appotech-sdk'
     export(root,VPC,OUT,'printer5','dumps/stock-flash.bin','rust-sdk/pd1000/pd1000.ld')
     export(sdk,SDK,OUT/'appotech-sdk','boards','src','include','tools','third_party/fatfs')
@@ -41,6 +41,17 @@ def stage(root):
     boot=boot.replace('PRINTER5: main','PD1000: main')
     boot=boot.replace('        sensor_start(0);','        game_init();\n        sensor_start(0);')
     (app/'main.c').write_text(s+'\n#include "game.h"\n'+boot+'    game_loop(!bad && !aborted);\n}\n')
+    if mode=='probe':
+        boot=boot[boot.index('int main(void)'):boot.index('    pst_snapshot(&started);')]
+        boot=boot.replace('    pst_snapshot(&found);','').replace('    apx_usb_init();','')
+        s=s[:s.index('static void photo_show')].replace('    apx_debug_poll();','').replace('    lamp_check();','')
+        (app/'main.c').write_text(s+'\n#include "probe.h"\n'+boot+'    probe();\n}\n')
+    if mode!='landscape':
+        spi=OUT/'appotech-sdk/src/spi.c'
+        driver=spi.read_text()
+        # Omit the SDK erase and USB flash command handlers entirely.
+        spi.write_text(driver[:driver.index('int apx_spi_erase_sector')]+
+                       driver[driver.index('void apx_spi_shutdown'):driver.index('static uint32_t get32')])
     ld=(OUT/'rust-sdk/pd1000/pd1000.ld').read_text()
     ld=ld.replace('*libvpc_pd1000.a:*','*hunt.o').replace('*usb_all.o(.bss', '*hunt.o(.bss .bss.* COMMON) *usb_all.o(.bss')
     (app/'printer5.ld').write_text(ld)
@@ -48,13 +59,17 @@ def stage(root):
     m=m.replace('adc.c boot_marks.c','adc.c audio.c boot_marks.c').replace('$(BUILD)/sdk/adc.o\n','$(BUILD)/sdk/adc.o $(BUILD)/sdk/audio.o\n')
     m=m.replace('photo.c stubs.c','photo.c stubs.c hunt.c').replace('stock_loops.S printer_stock.h','stock_loops.S $(sort $(wildcard *.h)) printer_stock.h')
     m+='\n$(BUILD)/app/main.o: EXTRA_FILE_CFLAGS := -Wno-unused-function -Wno-unused-variable\n'
+    if mode!='landscape':m=m.replace('adc.c audio.c','adc.c audio.c spi.c')
     (app/'Makefile').write_text(m)
     return app
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--root',type=Path,default=PROJECT.parent/'vision-print-cam')
     p.add_argument('--prefix',type=Path)
+    p.add_argument('--mode',choices=('landscape','probe','collection'),default='landscape')
     args=p.parse_args()
-    app=stage(args.root.resolve())
+    OUT=OUT.parent/args.mode
+    flags=' -DPD_SAVE' if args.mode=='collection' else ''
+    app=stage(args.root.resolve(),args.mode)
     prefix=args.prefix or args.root/'appotech-sdk/toolchain/install'
-    subprocess.run(['make','-j4','PREFIX='+str(prefix.resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'],cwd=app,check=True)
+    subprocess.run(['make','-j4','PREFIX='+str(prefix.resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'+flags],cwd=app,check=True)

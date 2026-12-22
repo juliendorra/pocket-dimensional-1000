@@ -267,3 +267,9 @@ For RAM build b721fe74d5619589 we replayed both confirmation orders and compared
 The original six silhouettes share their ribbon machinery with six additions. Corona grows around an opening, Strider has knees and contour-seeking feet, Colony buds hollow chambers, Loom crosses two rails, Baleen has opposing toothed jaws and Carapace grows a row of swimming shields. The lab can isolate all twelve plans. The live engine subdivides five of the six initial sectors using pooled directional balance, colour and shape coordinates. Dendrite was already relatively uncommon.
 
 During development, the 300 reference crops gave 36, 32, 24, 18, 18, 30, 32, 27, 19, 17, 30 and 17 plan decisions. Across the four synthetic reframings per photograph, plan agreement went from 1,004/1,200 with six plans to 971/1,200 with twelve. These are development data used to choose the thresholds. Native and WebAssembly exposure bytes agreed for all 300 references. This step precedes the finer family catalogue.
+
+## 35 · Can the 211646 keep discoveries without a card?
+
+Located the stock settings record, verified its checksum and found zero photo slots in this dump. Reserved the unused tail of the settings sector for a two-marker experiment. The probe is an independent RAM image. It requires an explicit physical key hold and cannot erase. Stock saves can clear both copies. See [settings experiment](camera/vision211646/landscape/SETTINGS.md).
+
+On the Rust emulator with a local flash snapshot export, a short hold and a partial second marker both left the image unchanged. A full hold changed only the two seven-byte spans. Rebooting the probe on that image reported both markers and did no writes. Host tests exercised all 15 byte boundaries for the probe and each of the 237 IDs. No physical write or Mac USB test.

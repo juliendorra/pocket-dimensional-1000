@@ -1,8 +1,10 @@
 """Rebind the previous verified 211646 launcher to the local RAM build."""
 import hashlib, json, shutil, sys, tempfile, subprocess
 from pathlib import Path
-src,output=map(Path,sys.argv[1:])
-build=Path(__file__).resolve().parents[1]/'out/landscape/printer5/build'
+src,output=map(Path,sys.argv[1:3])
+mode=sys.argv[3] if len(sys.argv)>3 else 'landscape'
+assert mode in ('landscape','collection','probe')
+build=Path(__file__).resolve().parents[1]/'out'/mode/'printer5/build'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 with tempfile.TemporaryDirectory() as tmp:
     target=Path(tmp)/output.stem
@@ -35,6 +37,34 @@ The receipt expires after 60 seconds. Printouts are landscape. Rotate to read.
 
 """+s[s.index('On macOS'):]
     s=s.replace('Only try PRINT','Only confirm printing').replace('from\nrust-sdk/pd1000/build.', 'built with\nhttps://github.com/juliendorra/pocket-dimensional-1000/tree/main/camera/vision211646/landscape.')
+    if mode!='landscape':
+        warning = ('SETTINGS TEST. Hold DOWN for 3s on camera to program two NOR markers.' if mode=='probe'
+                   else 'COLLECTION TEST. If both probe markers exist, discoveries write NOR.')
+        cmd=target/'Launch.command'
+        cmd.write_text(cmd.read_text().replace('This experimental build can operate the thermal printer. No automatic print.',warning))
+        tools=target/'tools/ramlaunch.py'
+        tools.write_text(tools.read_text().replace('Nothing goes to the flash or the card.', 'RAM transfer only. Running firmware CAN write internal flash.'))
+        safety="""Experimental NOR write test for the 211646 ONLY. Fully charge before use.
+Back up the camera flash first. Do not interrupt power or USB during transfer
+or writing. Testing on a physical camera carries a risk of data loss. No
+hardware test yet. Only use a spare, backed-up FAT32 card for USB launch.
+Stock settings saves may clear both copies. No sector erase in these builds.
+"""
+        if mode=='probe':
+            launch.write_text(launch.read_text().split('\nimport apxd\n')[0]+
+                '\nprint("RAM transfer complete. Verify PD1000 SETTINGS TEST on camera. No USB status link.")\n')
+            s=s[:s.index('Build ')]+f"Build {conf['build_id']} · settings probe only.\n"+safety+s[s.index('On macOS'):s.index('5. Look for VERIFIED')]+"""5. Confirm PD1000 SETTINGS TEST on screen. No USB status link. No camera
+   capture or thermal printing. Leave buttons released for a second.
+   BACK cancels. Only if ready to change internal flash, hold DOWN for 3 s.
+   Two seven-byte markers go at 1F8200 and 1F8900. No automatic write.
+6. Wait for BOTH MARKS VERIFIED. On failure stop and record the screen.
+   Hold POWER 3 s when idle. Boot stock normally, then relaunch the probe
+   to check BOTH MARKS PRESENT. Do not press DOWN again on a blank result.
+
+"""+s[s.index('Source and licensing'):]
+        else:
+            s=s.replace('RAM only.', 'RAM game with persistent discovery writes.\n'+safety+warning+
+                '\nWithout both test markers the game runs without saving. No pictures saved.')
     readme.write_text(s)
     (target/'SDK-LICENSE').write_bytes((src.parent.parent.parent/'vision-print-cam/appotech-sdk/LICENSE').read_bytes())
     files=sorted(p for p in target.rglob('*') if p.is_file() and p.name!='SHA256SUMS')
