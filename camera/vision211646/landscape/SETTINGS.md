@@ -35,3 +35,21 @@ python3 check_probe.py before/flash-1.bin before/flash-2.bin --after after/flash
 ```
 
 This comparison never opens USB or writes to the files. A stock change between captures is also a difference. Investigate it before any further trial. Proving retention across a probe reboot in the emulator says nothing about a particular stock boot on hardware.
+
+## Si macOS affiche « Élément Launch.command non ouvert »
+
+Pour le message « Apple n’a pas pu confirmer… », macOS n’a pas pu vérifier ce script téléchargé. Le script de test diffère des précédents par le message qui prévient de l’écriture sur la mémoire NOR. Les droits d’exécution dans les archives sont identiques. Une autorisation précédente peut ne pas s’appliquer à ce fichier.
+
+Vérifiez d’abord les fichiers dans Terminal. Ces commandes correspondent à [l’archive du test 3511a86b8cbb8ee5](https://raw.githubusercontent.com/juliendorra/pocket-dimensional-1000/ed23602ff845fcbce7d3fba1d5bb9613e461fbbf/camera/vision211646/landscape/PD1000-SettingsTest-Mac.zip) décompressée dans Téléchargements. Elles ne lancent aucun script du dossier et n’accèdent pas à la caméra.
+
+```zsh
+cd "$HOME/Downloads/PD1000-SettingsTest-Mac" &&
+echo '5261c7f81bf4ab6467e2e32c4885e8ef1bddfb279dac049916b994cd37bf521b  SHA256SUMS' | /usr/bin/shasum -a 256 -c - &&
+/usr/bin/shasum -a 256 -c SHA256SUMS
+```
+
+Si une vérification échoue, arrêtez-vous. En cas d’alerte indiquant un logiciel malveillant détecté ou un fichier endommagé, ne forcez pas l’ouverture.
+
+Si toutes les lignes indiquent OK et que vous faites confiance à cette version, essayez de nouveau d’ouvrir Launch.command dans le Finder. Dans **Réglages Système → Confidentialité et sécurité**, descendez à **Sécurité** et cliquez sur **Ouvrir quand même** pour Launch.command. Confirmez à la demande du Mac. Cette exception concerne uniquement le fichier choisi. [Procédure Apple](https://support.apple.com/fr-fr/guide/mac-help/mh40616/mac).
+
+Pour tester uniquement le lanceur, laissez la caméra débranchée. Après vérification, dans le même Terminal, exécutez `/bin/zsh ./Launch.command --dry-run`. Le résultat doit annoncer la version 3511a86b8cbb8ee5, sans connexion USB ni mot de passe. Le test d’écriture sur la caméra est une opération distincte. Lisez la procédure de sauvegarde avant de maintenir la touche BAS.
