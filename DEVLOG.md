@@ -449,3 +449,11 @@ DID means Dimensional ID. The number still identifies one of 237 species. The an
 The standard Hunt target has no discovery writer. Commit 4f7365b hid the UNSAVED placeholder for builds without PD_SAVE. The collection experiment checks the original factory prefix and two retention markers before saving. An installed RC1 camera has a different prefix. The browser continues to show NEW or KNOWN for records it can store. The illustrated leaflet shows the first recorded capture. This change enables no new camera storage writes.
 
 Build dd43f8046aefa793 passed the emulated RC1 update, normal boot and SHUTTER recovery checks. Both languages printed 736 rows and fed 80 rows. The LCD test fits all 237 names in both languages alongside the DID and 100%. The editor tests passed for all 16 panels. The PDF is two A4 sides. The downloadable WebUSB catalogue is separate from the public site.
+
+## Persistent discoveries in installed Hunt
+
+The installed camera now has a different storage contract from the original settings experiment. RC1 protects the final 32 KiB during ordinary updates. We allocated two blank, independently erasable 4 KiB sectors at 0x1FA000 and 0x1FB000 for [mirrored DID snapshots](camera/vision211646/recovery/permanent/DISCOVERIES.md). The factory settings and zero-slot photo header remain intact. Discovery occurs at successful analysis, even if the player skips the print. The captured status follows the receipt. Earlier captures cannot be reconstructed.
+
+Hunt build `0b9e308f8e42815c` passed the 497 KiB RC1 chain, simulated WebUSB installation, cold start, SHUTTER recovery and reinstall with the saved banks intact. The browser catalogue passed its transport tests. The emulator recorded DID 195 with NEW and NOUVELLE, then KNOWN and CONNUE after a reboot with no repeat writes. All four print traces completed 736 rows and 80 feed rows. With one bitmap bit damaged, the game recovered from the intact bank and appended a replacement record. A different flash ID yielded UNSAVED without a write. A second synthetic scene produced DID 164 and retained 16 earlier finds across a double rollover.
+
+The host suite checked 237 species and simulated 9,731 interruptions. Physical testing of the discovery writer remains pending. This is a game-only update for the existing 856015 RC1 camera. No loader upgrade is required.

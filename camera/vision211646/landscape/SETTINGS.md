@@ -1,5 +1,7 @@
 # Settings experiment · 211646
 
+This page describes the historical stock settings experiment. [Installed Hunt on RC1](../recovery/permanent/DISCOVERIES.md) uses two separate sectors in the unused photo area and leaves the settings sector and photo header intact.
+
 **Write trial suspended.** The first physical unit reported CHECK FAILED - BLOCKED. Read Only V2 returned SPI 3 ID 856015. The pinned SDK expects 5E4015 and stops before reading status. Do not interpret SR 00 as a protection measurement. The error was reproduced by changing the emulator's JEDEC response alone. Use the [private Mac audit](../audit/) to check the actual layout and make a backup before considering further experiments. The reference camera's addresses are unconfirmed for this unit.
 
 [Read Only V3](PD1000-ReadOnly-V3-Mac.zip) is an optional on-camera diagnostic. It accepts both IDs only in the read-only build, repeats identification three times and has no flash writer. Use a spare backed-up card for RAM launch. Wait for DONE or BLOCKED, photograph the screen, then hold POWER for three seconds when idle. Do not retry the marker test or use the collection build.
@@ -16,7 +18,7 @@ On the second unit V3 read 856015 three times and returned SPI 0, SR 00. PREFIX 
 
 The 2 MiB published stock-flash.bin at Jonathan Perret's 9dde170 has SHA-256 `10a80f9bdc0a1333d26387b8885d9f05381e58f366f6cab7aa3cb02969e7987c`. With the application at 0x02000000, 0x02003058 sums 127 little-endian words, matching 0x9b000bec in the last word of the record at 0x1F8000. The save at 0x020030AC erases the entire 4 KiB sector and programs the first two 256-byte pages. The loader is at 0x020032D4. Only this dump establishes that the trailing 14 pages are erased. This is no guarantee of future availability.
 
-The next sector at 0x1F9000 contains a photo header with capacity 0x6000 and zero slots. The formatter at 0x02037824 divides the capacity by 0x14000. No persistent photo capacity is apparent in this configuration. No PD1000 write touches that area. No pictures, time, place, or individual capture history go into this store.
+The next sector at 0x1F9000 contains a photo header with capacity 0x6000 and zero slots. The formatter at 0x02037824 divides the capacity by 0x14000. No persistent photo capacity is apparent in this configuration. The original settings experiment never wrote to that area. No pictures, time, place, or individual capture history go into this store.
 
 ## Historical test procedure · suspended
 

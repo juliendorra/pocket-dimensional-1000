@@ -26,6 +26,27 @@ app=game.stage(Path(sys.argv[1]).resolve(),'landscape')
 if sensor:
     from permanent.sensor_boot import prepare as prepare_sensor
     prepare_sensor(app)
+if sensor and not print_check:
+    # Only the installed Hunt build gets the two-sector discovery driver.
+    from dock.build import edit
+    shutil.copyfile(here/'permanent/discovery.h',app/'discovery.h')
+    shutil.copyfile(here/'cold/resources.h',app/'resources.h')
+    spi=app.parent/'appotech-sdk/src/spi.c'
+    body=spi.read_text()
+    body=body[:body.index('static uint32_t get32')]  # omit generic debug commands
+    body=edit(body,'info.jedec!=APX_SPI_JEDEC','info.jedec!=0x856015u')
+    for signature,guard in [
+        ('int apx_spi_program(uint32_t address,const void *buffer,size_t length){',
+         'address<0x1fa000u||address>=0x1fc000u||address%256||length!=256'),
+        ('int apx_spi_erase_sector(uint32_t address){',
+         'address!=0x1fa000u&&address!=0x1fb000u')]:
+        body=edit(body,signature,signature+'\n if('+guard+')return APX_SPI_INVALID;')
+    spi.write_text(body)
+    mk=app/'Makefile'
+    mk.write_text(edit(mk.read_text(),'SDK_C   := adc.c','SDK_C   := spi.c adc.c'))
+    main=app/'main.c'
+    main.write_text(edit(main.read_text(),'#include "game.h"',
+                         '#define PD_PERMANENT_DISCOVERIES 1\n#include "game.h"'))
 if solo:
     import standalone
     standalone.prepare(app)

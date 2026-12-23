@@ -8,6 +8,10 @@ After commissioning, power on to run the installed application. For updates, rel
 
 The first installer replaces parts of the factory application. It keeps the original startup header and bootstrap bytes, saves the affected application sectors in RAM and builds the independent recovery program before changing the entry. It does not install a game. The first restart should land on READY. No game code is needed for subsequent WebUSB installs.
 
+## Hunt discoveries
+
+The current [cold-start Hunt game](#current-game-build) remembers the first successful analysis of each DID across power cycles and ordinary RC1 updates. See [storage and recovery tests](DISCOVERIES.md). It needs no new loader or SD card. Earlier games could not record these discoveries retroactively.
+
 ## Before any physical change
 
 - **Check-Files.command** verifies the package without opening USB. The HTML file can be opened offline without connecting a camera.

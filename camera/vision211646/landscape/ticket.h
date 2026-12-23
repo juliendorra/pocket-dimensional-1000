@@ -20,7 +20,9 @@ static void measure(void){
 }
 enum { UNSAVED, FIRST, REPEAT };
 static int discovery;
-#ifdef PD_SAVE
+#ifdef PD_PERMANENT_DISCOVERIES
+#include "discovery.h"
+#elif defined(PD_SAVE)
 #include "discoveries.h"
 static int remember_family(unsigned id){
     int result=UNSAVED;
@@ -36,7 +38,7 @@ static int remember_family(unsigned id){
 static const char *status_line(void){
     if(discovery==FIRST)return LANG("NOUVELLE","NEW");
     if(discovery==REPEAT)return LANG("CONNUE","KNOWN");
-#ifdef PD_SAVE
+#if defined(PD_SAVE) || defined(PD_PERMANENT_DISCOVERIES)
     return LANG("NON SAUV@E","UNSAVED");
 #else
     return "";
@@ -147,7 +149,7 @@ static void capture_game(void){
     dots=0;
     if(!links){notice(LANG("AUCUN SIGNAL","NO SIGNAL"));wait_ms(750);reset_lock();live_resume();return;}
     planes=1+links;
-#ifdef PD_SAVE
+#if defined(PD_SAVE) || defined(PD_PERMANENT_DISCOVERIES)
     discovery=remember_family(species());
 #endif
     printf("PD1000 family %d %s\n",species(),status_line());
