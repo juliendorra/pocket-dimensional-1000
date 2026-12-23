@@ -30,7 +30,7 @@ function timed(task){
  return Promise.race([task,stop]).finally(()=>clearTimeout(timer));
 }
 async function connectDevice(dev,release){
- check(dev.vendorId===0x1908&&dev.productId===0x3319&&dev.productName==='JT5295 SDK Debug','Select JT5295 SDK Debug');
+ check(dev.vendorId===0x1908&&dev.productId===0x3319&&(dev.productName==='JT5295 SDK Debug'||release.products?.includes(dev.productName)),'Select JT5295 SDK Debug');
  await timed(dev.open());
  if(!dev.configuration)await timed(dev.selectConfiguration(1));
  const all=dev.configuration.interfaces;
@@ -51,6 +51,7 @@ async function connectDevice(dev,release){
   return frame.slice(24);
  }
  const info=JSON.parse(str(await exchange(0,0,new Uint8Array())));
+ if(release.identify)release.identify(info);
  check(info.protocol===1&&info.max_payload===4096&&info.board==='vision-211646-jt5295'&&info.build_id===release.build,'Run the matching test build first');
  return (cmd,p)=>exchange(16,cmd,p);
 }

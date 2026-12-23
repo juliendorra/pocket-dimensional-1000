@@ -1,6 +1,6 @@
 # PD1000 permanent firmware RC1
 
-**Experimental firmware for one 211646 with 856015 NOR.** The one-time Mac installer can permanently disable the camera. It has been tested in an emulator. Actual programming, power loss, USB re-enumeration and the Mac launcher on this camera have not been verified. No routine app update needs to change the factory bootstrap or recovery program.
+**Experimental firmware for one 211646 with 856015 NOR.** The one-time Mac installer can permanently disable the camera. The owner reports a successful first install and a working [Hunt 2 update](../PERMANENT.md#cold-start-and-hunt-2). Interrupted installation and restoration remain unverified. No routine app update needs to change the factory bootstrap or recovery program.
 
 ## What the camera will do
 
@@ -65,3 +65,19 @@ The source template `page.html` needs the transport and catalogue inserted by `p
 A successful final acknowledgement checks the transfer CRC. The camera checks the package again before committing it. Only the camera display confirms the write. Transferring the installer as a game or uploading a full-chip dump is unsupported.
 
 The legacy RAM launcher and its browser application have a different wire protocol. They cannot install RC1. The first-install RAM program and the permanent updater are separate build targets. The Mac packaging script expects a previously verified local launcher template. No owner dump or ready-to-install kit is required to build the emulator tests.
+
+### Current game build
+
+The original rehearsal build remains pinned for historical tests. From `camera/vision211646` with the original toolchain and RC1 artifacts available, use the separate target below for cold starts.
+
+```sh
+python3 recovery/build.py "$VPC" "$PREFIX" --sensor
+PYTHONPATH=recovery/permanent python3 - <<'PY'
+from firmware import CAM, WORK, base_image, package, digest
+build, data = package(base_image()[1], CAM/'out/sensor/printer5/build/pd1000.manifest.json')
+(WORK/'hunt-cold.pd2').write_bytes(data)
+print(build, digest(data))
+PY
+```
+
+The bilingual public catalogue is packaged separately to keep the projects independent. Run `python3 recovery/permanent/catalogue.py /path/to/release/catalog.json /tmp/games.html` with the Site checkout and `node recovery/permanent/check_catalogue.cjs /tmp/games.html` for a mock transport test. The loader still reports JT5295 SDK Debug. Use Check camera to distinguish it from older applications. For a red sensor screen, disconnect only when idle, power off, then release POWER and hold SHUTTER for about one second immediately after switching on. Reconnect at WEBUSB UPDATE and READY.

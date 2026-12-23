@@ -4,14 +4,16 @@ import sys,subprocess,shutil
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent/'landscape'))
 import build as game
+sensor=sys.argv[3:]==["--sensor"]
 link=sys.argv[3:]==['--audio-link']
 audio=link or sys.argv[3:]==['--audio-clock']
 dock=sys.argv[3:]==["--dock"]
 first=sys.argv[3:]==["--first"]
 permanent=sys.argv[3:]==["--permanent"]
 solo=first or permanent or dock or audio or sys.argv[3:]==['--standalone']
-if sys.argv[3:] and not solo:raise ValueError('Unknown build mode')
+if sys.argv[3:] and not (solo or sensor):raise ValueError('Unknown build mode')
 game.OUT=here.parent/'out'/('standalone' if solo else 'rehearsal')
+if sensor:game.OUT=here.parent/"out/sensor"
 if dock:
     game.OUT=here.parent/'out/dock'
     subprocess.run([sys.executable,here/'dock/catalog.py'],check=True)
@@ -19,6 +21,9 @@ if permanent:game.OUT=here.parent/'out/updater'
 if first:game.OUT=here.parent/"out/first"
 if audio:game.OUT=here.parent/('out/audio-link' if link else 'out/audio48')
 app=game.stage(Path(sys.argv[1]).resolve(),'landscape')
+if sensor:
+    from permanent.sensor_boot import prepare as prepare_sensor
+    prepare_sensor(app)
 if solo:
     import standalone
     standalone.prepare(app)

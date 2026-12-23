@@ -2,7 +2,7 @@
 
 [Illustrated RC1 reference](permanent/RC1.pdf) · [Installer and failure states](permanent/README.md) · [Factory resources](permanent/STOCK.md) · [Boot layout](cold/EXTENDED.md)
 
-**Experimental development candidate.** Keep first installation separate from game replacement. The 211646 with 856015 has passed RAM tests with earlier builds. The actual device has never demonstrated a successful erase/program/restore cycle in this project. The new firmware was tested only in emulation and through a mock browser transport.
+**Hardware update, 23 December 2026.** The owner reported successful first installation and game replacement on one 211646 with 856015 NOR. Original Hunt started from flash but failed sensor identification. After the WebUSB update to Hunt 2 the owner reported normal operation. See the [startup comparison and build IDs](#cold-start-and-hunt-2). Do not rerun the stock installer to update a game.
 
 ## What changed since the previous review
 
@@ -20,14 +20,30 @@ The first installer reads each sector twice, compares the stock CRCs below 0x1F8
 
 ## Still unverified
 
-Actual NOR programming rules for an already programmed page, real power-loss behavior, on-device cold start, WebUSB enumeration with this build, and independent restoration after failed startup. The next low-risk stop is the read-only stock check. Keep an independent backup and do not infer physical safety from emulator success.
+Recovery after a damaged selector, bootstrap corruption or power loss during commissioning remains unverified on hardware. One successful installation does not establish general NOR partial programming limits. Keep an independent backup.
+
+## Cold start and Hunt 2
+
+The original installed application `6426507d7f1e20f1` displayed NO ID MATCH for sensor 0. SHUTTER retried the same probe. A trace of factory boot in the emulator showed the low six bits of SPR `0x8868` change to `0x30` at PC `0x020276f0` before probing, then to `0x2e` for the detected ID 39. The old application left them at zero until after the probe. A RAM launch after the factory application inherited the enabled state.
+
+Hunt 2 enables selector 0 only when bit 5 is clear. It preserves the other bits, allows 525 ms to settle and retains the stock post-match setting. The existing head-supply check precedes this operation. The delay is a conservative reproduction of the observed startup interval. We have no measured minimum or independent electrical measurement of this rail.
+
+| Build | Evidence |
+| --- | --- |
+| `51bd03acc6aec954` | RC1 recovery receiver paired with the first installation. |
+| `a2f47d238f4efdaa` | Hunt 2 package supplied for the hardware test, SHA-256 prefix `c2a592894ade7140`. Owner reports successful installation and operation. Build inferred from the file supplied. |
+| `015f6eb06a2ac7ad` | Same initialization with TinyUSB name `PD1000 - Hunt`. Emulated replacement, live frame and return to recovery passed. Separate hardware test pending. |
+
+With a local change to Jonathan Perret’s emulator at `747caae`, both lab sensors require bit 5 during stock-mode boot. The original build failed with NO ID MATCH, while the named revision sent 30 frames over 6.5 simulated seconds. The change leaves RAM launches alone. The tests exercise a hypothesis about the hardware. They cannot establish its actual voltage or timing.
+
+The [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site) reads APXD INFO before transferring. A running game and the updater can both appear as JT5295 SDK Debug. The updater ID, board, protocol and interface must match. A 100% transfer means the complete package reached RAM. Only the camera can confirm the flash write. The RC1 receiver is outside its own game-write range. Renaming that receiver would require a separate recovery upgrade.
 
 ## Evidence reconciled with the owner's tests
 
 | Evidence | What it establishes |
 | --- | --- |
 | Two independent 2 MiB reads and the readable BootROM compared again | The owner's reads are identical. The boot and application window matches the reference. Only sectors 0x1F8000 and 0x1F9000 differ from the public dump. Preserve the owner's data. The first 1,024 ROM bytes read as zeros, so this comparison cannot settle reset dispatch. |
-| Initial blocked settings probe, then V3 | The pinned SDK expects 5E4015. The owner's part identified as 856015 three times. V3 read the settings via DMA and byte reads. The first test stopped before a write. Neither erase nor programming nor restoration has been demonstrated here. |
+| Initial blocked settings probe, then V3 | The pinned SDK expects 5E4015. The owner's part identified as 856015 three times. V3 read the settings via DMA and byte reads. The first test stopped before a write. That probe established read access only. |
 | Working game d4cc6404a45b9fd9 | The game entered the ROM USB loader and the replacement answered from RAM. |
 | Two recovery routes, 8e14a5a204fc35ac | A missing game and a tap each produced a fresh ROM response and the game reloaded. The earlier disconnect occurred before the second jump. The successful tap test allowed 20 seconds. Cold firmware polls for two seconds starting in the selector, even if POWER is still held. The buttons share one ADC. |
 | WebUSB rehearsals | The early checks proved transport and CRC. Later a physical WebUSB launch with the previous launcher returned the expected application ID. This was a real handoff in RAM. The current two-app launcher is a different build. |
