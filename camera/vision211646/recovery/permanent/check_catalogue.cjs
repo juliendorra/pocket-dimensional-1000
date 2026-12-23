@@ -8,8 +8,8 @@ class Element {
  setAttribute(k,v){this[k]=v}
  getContext(){return new Proxy({},{get:()=>()=>{}})}
 }
-const fields={};
-const ctx=vm.createContext({document:{documentElement:{},getElementById(id){return fields[id]??=new Element()},createElement(){return new Element()}},Option:Element,navigator:{language:'fr',usb:{}},crypto:require('node:crypto').webcrypto,atob,TextDecoder,TextEncoder,isSecureContext:true,setTimeout,clearTimeout,assert});
+const fields={},listeners={};
+const ctx=vm.createContext({document:{documentElement:{},getElementById(id){return fields[id]??=new Element()},createElement(){return new Element()}},Option:Element,listeners,navigator:{language:'fr',usb:{addEventListener:(k,f)=>listeners[k]=f}},crypto:require('node:crypto').webcrypto,atob,TextDecoder,TextEncoder,isSecureContext:true,setTimeout,clearTimeout,assert});
 const run=s=>vm.runInContext(s,ctx);
 run(html.split('<script>')[1].split('</script>')[0]);
 run(`
@@ -66,6 +66,50 @@ navigator.usb.requestDevice=async()=>({
  run("$('lang').onclick()");assert.match(fields.probe.textContent,/Reconnecter/);
  run("$('lang').onclick();capable=false");await run("changeGame()");
  assert.equal(run('calls.join()'),'0,0,16');assert.equal(run('chunks.length'),0);
+ // Exercise an authorized re-enumeration without a second chooser. The
+ // simulated device object changes across USB detach, as on a real handoff.
+ run(`
+ const makeDevice=navigator.usb.requestDevice;
+ let visible=[],prompts=0;
+ navigator.usb.requestDevice=async()=>{prompts++;return visible[0]};
+ navigator.usb.getDevices=async()=>visible;
+ async function beginWatch(multiple=false){
+   calls=[];prompts=0;capable=true;active=catalog.apps[0].id;
+   product=catalog.products[0];visible=[await makeDevice()];
+   if(multiple)visible.push(await makeDevice());
+   await probe();await changeGame();
+   assert.equal(prompts,1);assert.equal(calls.join(),'0,0,16');
+   product='JT5295 SDK Debug';active=catalog.updater;capable=false;
+ }
+ `);
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ await run('beginWatch()');await settle();
+ assert.equal(run('lastProbe.kind'),'watching');assert(!fields.probe.hidden);
+ await run('makeDevice().then(d=>{visible=[d];listeners.connect({device:d})})');await settle();
+ assert.equal(run('lastProbe.kind'),'ready');assert(!fields.send.disabled);
+ assert.equal(run('prompts'),1);assert.equal(run('calls.join()'),'0,0,16,0');
+ assert.equal(run('chunks.length'),0);
+ await run("beginWatch()");await settle();
+ await run("makeDevice().then(d=>{visible=[d];active='other';return checkReturn(watch)})");
+ assert.equal(run('lastProbe.kind'),'handoff');assert(fields.send.disabled);
+ await run('beginWatch(true)');assert.equal(run('watch'),null);assert(fields.send.disabled);
+ await run('beginWatch()');await settle();
+ await run('makeDevice().then(d=>{visible=[d,d];return checkReturn(watch)})');
+ assert.equal(run('lastProbe.kind'),'handoff');assert.equal(run('calls.join()'),'0,0,16');
+ await run('beginWatch()');await settle();
+ await run('visible=[];watch.until=0;checkReturn(watch)');
+ assert.equal(run('lastProbe.kind'),'handoff');assert(fields.send.disabled);
+ assert.equal(run('prompts'),1);assert.match(fields.probe.textContent,/Reconnect/);
+ await run('makeDevice().then(d=>{visible=[d];return probe()})');
+ assert.equal(run('prompts'),2);assert.equal(run('lastProbe.kind'),'ready');
+ await run('beginWatch()');await settle();
+ await run(`makeDevice().then(d=>{visible=[d];checkReturn(watch);return probe()})`);await settle();
+ assert.equal(run('watch'),null);assert.equal(run('calls.join()'),'0,0,16,0');
+ assert.equal(run('lastProbe.kind'),'ready');
+ await run('beginWatch()');await settle();
+ await run("makeDevice().then(d=>{visible=[d];checkReturn(watch);$('browse').onclick()})");await settle();
+ assert.equal(run('watch'),null);assert(fields.send.disabled);assert.equal(run('calls.join()'),'0,0,16');
+ run("resetConnection();delete navigator.usb.getDevices;navigator.usb.requestDevice=makeDevice");
  for(let i=0;i<3;i++){
    await run("active=catalog.updater;probe()");
    fields.app.selectedIndex=i;await run('choose()');
@@ -89,5 +133,5 @@ navigator.usb.requestDevice=async()=>({
  assert.equal(run('phase'),'error');assert(fields.progress.value<100);
  fields.app.selectedIndex=3;fields.extra.files=[{size:70,arrayBuffer:()=>new ArrayBuffer(70)}];
  await run('choose()');assert.equal(run('phase'),'rejected');assert(fields.send.disabled);
- console.log('PASS direct handoff, stale device, missing capability, stale token, legacy game, named game, mismatch, re-check, FR/EN, three exact transfers, bad ACK, invalid local file');
+ console.log('PASS auto-reconnect, manual fallback, multiple devices, cancellation, direct handoff, stale device, missing capability, stale token, legacy game, named game, mismatch, re-check, FR/EN, three exact transfers, bad ACK, invalid local file');
 })().catch(e=>{console.error(e);process.exitCode=1});

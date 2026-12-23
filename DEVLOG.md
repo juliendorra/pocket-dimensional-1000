@@ -495,3 +495,9 @@ The camera owner reports that the new build and upload worked on hardware. This 
 Why the extra click existed — the game detaches from USB as it hands over to RC1. The page discarded the old handle and always opened a new browser chooser on a user gesture. The TinyUSB device descriptors in the game and RC1 binaries are identical at the device level, including VID 1908, PID 3319 and iSerialNumber 0. The product string changes to JT5295 SDK Debug. The browser may drop permission on disconnect because there is no serial. Matching the VID and PID alone cannot identify a camera or prove the updater is running.
 
 The next experiment is to check already authorized devices after a confirmed handoff, recheck RC1 identity and leave the manual chooser available when the browser requires consent. The firmware and the physical installation confirmation should stay unchanged.
+
+## Automatic WebUSB reconnection after Change game
+
+Added an eight-second watch for a newly authorized RC1 handle after a valid switch acknowledgement. The page uses USB connection events plus bounded polling, asks for INFO only and keeps the manual chooser available. Browsing or starting manual selection cancels a pending search. This release changes the browser page alone.
+
+The mock WebUSB suite covered a fresh updater handle, permission loss, ambiguous devices, wrong build, cancelled lookup and a race with manual selection. It also checked that no game bytes were sent on reconnect. Automatic permission retention across a physical detach remains unverified. A future hardware revision could expose the same stable per-camera USB serial in both modes. This would require changing the installed updater as well as the game.

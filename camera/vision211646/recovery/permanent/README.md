@@ -10,7 +10,11 @@ The first installer replaces parts of the factory application. It keeps the orig
 
 ### Startup and WebUSB
 
-With a compatible game running, connect USB and open the [public updater](https://pd1000-update.juliendorra.chatgpt.site) in desktop Chrome or Edge. From the live viewfinder, click **Check camera**, select the game, then **Change game**. Keep the cable plugged in. Wait for **PD1000 WEBUSB UPDATE** and **READY**, click **Reconnect camera** and select **JT5295 SDK Debug**. Choose a game and send it. Compare both codes on the camera before pressing SHUTTER to install. Wait for **VERIFIED RESTART** before switching off. Entering the updater alone leaves the current installation intact.
+With a compatible game running, connect USB and open the [public updater](https://pd1000-update.juliendorra.chatgpt.site) in desktop Chrome or Edge. From the live viewfinder, click **Check camera**, select the game, then **Change game**. Keep the cable plugged in. The page tries to reconnect automatically. If the camera shows **PD1000 WEBUSB UPDATE** and **READY** while the page is still waiting, click **Reconnect camera** and select **JT5295 SDK Debug**. Choose a game and send it. Compare both codes on the camera before pressing SHUTTER to install. Wait for **VERIFIED RESTART** before switching off. Entering the updater alone leaves the current installation intact.
+
+**Browser permission.** After a successful switch request the page watches for up to eight seconds using WebUSB connection events and `getDevices()`. This API lists only devices the site can already access. The game and RC1 have no USB serial, so Chrome may revoke the grant on detach. Only a user gesture can open the chooser again. The manual option is available throughout the search.
+
+Automatic selection requires one matching camera before the switch, a fresh device handle with the updater product name and a valid APXD INFO response for the expected board, protocol and RC1 build. The page rechecks that only that device remains visible. This does not prove physical identity between USB sessions. Connect one camera at a time. No package is sent on reconnect.
 
 **Older games or a failed switch.** Use manual startup. With the camera off, turn it on, release POWER and immediately tap SHUTTER during the selector’s two-second window while the display is still dark. Check for **PD1000 WEBUSB UPDATE** and **READY**. On a normal boot, Hunt shows the Pocket Dimensional 1000 title while the sensor starts. Once the title appears, the startup window has closed.
 

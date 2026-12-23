@@ -30,7 +30,7 @@ figcaption{white-space:pre-line;font-size:.87rem;font-weight:650}
 #probeStatus,#status,#instructions,#how,#notices{white-space:pre-line;overflow-wrap:anywhere}
 #probeStatus:empty,#status:empty,#games:empty{display:none}
 #probeStatus,#status[data-mode=error],#status[data-mode=rejected]{padding:12px 16px;background:#fff2df;color:#803700;border-radius:8px}
-#probeStatus[data-kind=handoff],#probeStatus[data-kind=available],#probeStatus[data-kind=ready]{background:#e5f8ee;color:#126045}
+#probeStatus[data-kind=watching],#probeStatus[data-kind=handoff],#probeStatus[data-kind=available],#probeStatus[data-kind=ready]{background:#e5f8ee;color:#126045}
 #shortcut,#how,#explain,#instructions,#privacy,details p{color:var(--muted);font-size:.95rem}
 #launch{margin:18px 0;padding:14px 18px;background:var(--pale);border-radius:10px}
 #launch ol{margin:10px 0 0}
@@ -152,7 +152,7 @@ function status(){
  $('connect').hidden=pick;$('picker').hidden=!pick;
  for(let i=1;i<=3;i++)$('n'+i).className=i===(sent?3:pick?2:1)?'now':'';
  $('probe').disabled=busy||!usbOK();
- const kind=lastProbe?.kind, switching=kind==='available'&&!!gameDevice, waiting=kind==='handoff';
+ const kind=lastProbe?.kind, switching=kind==='available'&&!!gameDevice, waiting=kind==='handoff'||kind==='watching';
  $('shortcut').hidden=!usbOK()||!!lastProbe;
  $('probe').hidden=switching;
  $('change').hidden=!switching;
@@ -236,6 +236,7 @@ function describeProbe(){
  ready:t('Mise à jour prête. Choisissez un jeu, puis envoyez-le.','Updater ready. Choose a game and send it.'),
  available:t('Depuis le viseur, quittez le jeu pour ouvrir le mode de mise à jour. Aucun jeu ne sera installé à cette étape.','From the viewfinder, leave the game to open the updater. This step doesn’t install anything.'),
  opening:t('Gardez la caméra branchée.','Keep the camera connected.'),
+ watching:t('Recherche du mode de mise à jour… Gardez le câble branché. Si la caméra affiche READY et que la page reste ici, reconnectez-la avec le bouton ci-dessous.','Looking for the updater… Keep USB connected. If the camera shows READY and this page is still waiting, use the button below.'),
  handoff:t('Gardez le câble branché. Quand la caméra affiche WEBUSB UPDATE et READY, cliquez sur « Reconnecter la caméra » et choisissez « JT5295 SDK Debug ».','Keep USB connected. When the camera shows WEBUSB UPDATE and READY, click “Reconnect camera” and choose “JT5295 SDK Debug”.'),
  retry:t('Changement non confirmé. Si READY apparaît, vérifiez la caméra. Sinon, terminez le tirage ou revenez au premier viseur, puis vérifiez à nouveau.','Switch unconfirmed. If READY appears, check the camera. Otherwise finish printing or return to the first viewfinder, then check again.'),
  game:t('Le jeu est ouvert. Pour le remplacer, redémarrez la caméra en suivant les étapes ci-dessous.','The game is running. To replace it, restart the camera using the steps below.'),
@@ -253,6 +254,56 @@ function describeProbe(){
  $('probeStatus').dataset.kind=p.kind;
  $('probeStatus').textContent=[msg[p.kind],p.known&&p.known+' · '+p.id.toUpperCase(),p.error].filter(Boolean).join('\n');
 }
+// Look only for a newly enumerated updater after an acknowledged return.
+// A game and RC1 have identical VID/PID and no serial in the v9 builds.
+// Never request permission, select between cameras or upload from this path.
+let watch=null;
+const sameModel=d=>d.vendorId===0x1908&&d.productId===0x3319;
+async function onlyCamera(){
+ const devices=(await timed(navigator.usb.getDevices())).filter(sameModel);
+ return devices.length===1?devices[0]:devices.length===0?null:undefined;
+}
+function stopWatching(){
+ if(!watch)return;
+ clearTimeout(watch.timer);watch=null;
+}
+async function checkReturn(session){
+ if(!session||session!==watch||session.scanning)return;
+ clearTimeout(session.timer);
+ session.scanning=true;
+ let candidate;
+ try{candidate=await onlyCamera()}catch{candidate=undefined}
+ session.scanning=false;
+ if(session!==watch)return; // manual chooser or navigation won the race
+ const old=session.game;
+ if((candidate===null||candidate===old)&&Date.now()<session.until){
+  session.timer=setTimeout(()=>checkReturn(session),300);
+  return;
+ }
+ stopWatching();
+ if(Date.now()<session.until && candidate && candidate!==old && candidate.productName==='JT5295 SDK Debug' &&
+    (!old.serialNumber||old.serialNumber===candidate.serialNumber)){
+  busy=true;status();
+  let verified=false;
+  try{
+   // INFO only. No UI state changes until connectDevice validates the entire reply.
+   await connectDevice(candidate,{build:catalog.updater});
+   await timed(candidate.close());
+   verified=await onlyCamera()===candidate;
+  }catch{
+   if(candidate.opened)try{await timed(candidate.close())}catch{}
+  }
+  busy=false;
+  if(verified){
+   connected=candidate;lastProbe={kind:'ready',id:catalog.updater};
+   status();describeProbe();return;
+  }
+ }
+ lastProbe={kind:'handoff'};status();describeProbe();
+}
+navigator.usb?.addEventListener?.('connect',e=>{
+ if(watch&&sameModel(e.device))checkReturn(watch);
+});
 async function changeGame(){
  if(busy||!usbOK()||lastProbe?.kind!=='available'||!gameDevice||connected)return;
  const dev=gameDevice,id=lastProbe.id;
@@ -261,21 +312,27 @@ async function changeGame(){
   const exchange=await connectDevice(dev,{build:id,products:catalog.products,identify:info=>{
    check(info.return_to_updater===catalog.updater && knownName(id) && /^[a-f0-9]{16}$/.test(id),'Game changed');
   }});
+  let canWatch=false;
+  if(navigator.usb.getDevices)try{canWatch=await onlyCamera()===dev}catch{}
   const token=crypto.getRandomValues(new Uint32Array(1))[0]||1;
   const ack=await exchange(5,join(words(token),new TextEncoder().encode(id)));
   check(ack.length===40&&str(ack.slice(0,16))==='PD1000-USB-RAM1\0'&&word(ack,16)===211646&&
    word(ack,20)===1&&word(ack,24)===token&&word(ack,28)===0&&word(ack,36)===5,'Switch refused');
-  lastProbe={kind:'handoff'};
+  lastProbe={kind:canWatch?'watching':'handoff'};
  }catch(e){lastProbe={kind:'retry'}}
  finally{
   if(dev.opened)try{await dev.close()}catch{}
   busy=false;status();describeProbe();
+  if(lastProbe.kind==='watching'){
+   watch={game:dev,until:Date.now()+8000};
+   checkReturn(watch);
+  }
  }
 }
 async function probe(){
  if(busy||phase==='sent'||!usbOK())return;
  if(phase==='running'||phase==='error')phase=item?'ready':'idle';
- gameDevice=null;$('readyHelp').open=false;connected=null;browse=false;busy=true;lastProbe={kind:'selecting'};status();describeProbe();
+ stopWatching();gameDevice=null;$('readyHelp').open=false;connected=null;browse=false;busy=true;lastProbe={kind:'selecting'};status();describeProbe();
  let dev,iface,claimed=false;
  try{
   dev=await navigator.usb.requestDevice({filters:[{vendorId:0x0219,productId:0x3280},{vendorId:0x1908,productId:0x3282},{vendorId:0x1908,productId:0x3319}]});
@@ -356,10 +413,10 @@ function display(){
 }
 $('change').onclick=changeGame;
 $('probe').onclick=probe;
-$('browse').onclick=()=>{browse=true;status()};
+$('browse').onclick=()=>{stopWatching();browse=true;status()};
 function resetConnection(){
  if(busy||phase==='sent')return;
- gameDevice=null;connected=null;lastProbe=null;browse=false;phase=item?'ready':'idle';
+ stopWatching();gameDevice=null;connected=null;lastProbe=null;browse=false;phase=item?'ready':'idle';
  $('probeStatus').textContent='';$('shortcut').hidden=false;status();
 }
 $('restartFlow').onclick=()=>{if(!busy&&phase==='sent'){phase='idle';resetConnection();choose()}};
