@@ -457,3 +457,9 @@ The installed camera now has a different storage contract from the original sett
 Hunt build `0b9e308f8e42815c` passed the 497 KiB RC1 chain, simulated WebUSB installation, cold start, SHUTTER recovery and reinstall with the saved banks intact. The browser catalogue passed its transport tests. The emulator recorded DID 195 with NEW and NOUVELLE, then KNOWN and CONNUE after a reboot with no repeat writes. All four print traces completed 736 rows and 80 feed rows. With one bitmap bit damaged, the game recovered from the intact bank and appended a replacement record. A different flash ID yielded UNSAVED without a write. A second synthetic scene produced DID 164 and retained 16 earlier finds across a double rollover.
 
 The host suite checked 237 species and simulated 9,731 interruptions. Physical testing of the discovery writer remains pending. This is a game-only update for the existing 856015 RC1 camera. No loader upgrade is required.
+
+## Analysis screen collection total
+
+Hunt `6431881b5c8b0e86` counts saved DIDs directly from the accepted bitmap. The browser simulator counts its existing local flags. Both show progress between the discovery badge and the print action. The paper layout and NOR format are unchanged. The LCD tests cover both languages through 237/237. The earlier header test sampled a pixel now occupied by the three-letter DID prefix and number. It now checks the gap between the full identifier and the species name.
+
+The emulator showed NEW 1/237, KNOWN 1/237 after reboot, CONNUE 1/237 after upgrading the earlier discovery build, and NOUVELLE 237/237 with a seeded collection. We also reproduced both [READY screens](camera/vision211646/recovery/permanent/README.md#two-startup-screens-can-say-ready). An early SHUTTER tap entered the independent updater. A later hold entered the older USB checksum test inside Hunt. The counter build keeps the existing boot behavior.

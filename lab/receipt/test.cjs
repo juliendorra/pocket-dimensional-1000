@@ -68,19 +68,21 @@ const screen=vm.runInNewContext(fs.readFileSync(web+'resonance.js','utf8')+`
  detector.strength=100;
  const spans=[];
  lcdText=(buffer,x,y,text,ink,step=12)=>{
-  if(y===8)spans.push([text,x,x+(text.length-1)*step+10]);
+  if(y===8||y===216)spans.push([text,x,x+(text.length-1)*step+10]);
   draw(buffer,x,y,text,ink,step);
  };
  (id,name,fr)=>{
   spans.length=0;
-  drawAnalysis(lcd,detector,fr?'NOUVELLE':'NEW',[],name,id,true,fr?'IMPRIMER':'PRINT');
+  drawAnalysis(lcd,detector,fr?'NOUVELLE':'NEW',[],name,id,true,fr?'IMPRIMER':'PRINT',id);
   return spans;
  }`);
 const sample=fs.readFileSync(web+'atlas/3.bin');
 for(let id=1;id<=237;id++){
  for(const fr of [false,true]){
   const name=art.name(id,fr).slice(5);
-  const [did,animal,percent]=screen(id,name,fr);
+  const [did,animal,percent,badge,progress,action]=screen(id,name,fr);
+  assert.equal(progress[0],id+'/237');
+  assert.ok(badge[2]+8<=progress[1] && progress[2]+4<=action[1] && action[2]+4<=284);
   assert.equal(did[0],'DID '+id);
   assert.equal(animal[0],name);
   assert.equal(percent[0],'100%');

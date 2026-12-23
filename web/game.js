@@ -434,7 +434,11 @@ function recordFamily(shot){
  try{
   const known=localStorage.getItem(key)==='1';
   if(!known)localStorage.setItem(key,'1');
-  if(localStorage.getItem(key)==='1')shot.discovery=known?'known':'new';
+  if(localStorage.getItem(key)!=='1')return;
+  shot.discovery=known?'known':'new';
+  let count=0;
+  for(let id=1;id<=237;id++)if(localStorage.getItem('pd1000.v1.'+id)==='1')count++;
+  shot.count=count;
  }catch{} // Browser blocked persistence.
 }
 function statusText(shot){
@@ -505,10 +509,10 @@ function showAnalysis(){
   [t('UBIQUITÉ','UBIQUITY'),String(planes),Math.min(1,planes/32)]
  ];
  drawAnalysis(reviewLCD,detector,review.id?title:'',values,familyName(review),review.id,
-              review.discovery==='new',t('IMPRIMER','PRINT'));
+              review.discovery==='new',t('IMPRIMER','PRINT'),review.count);
  renderPanel(reviewLCD,display.data);
  view.putImageData(display,0,0);
- $('state').textContent=title;
+ $('state').textContent=title+(review.count?' · '+review.count+'/237':'');
  $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+(review.id?'DID '+review.id+' ':'')+familyName(review);
  $('action').textContent=t('Imprimer le reçu','Print receipt');
  $('action').classList.remove('shutter');

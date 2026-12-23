@@ -2,6 +2,8 @@
 
 The first successful analysis of a species records its DID, even if the player leaves without printing. The screen and paper share that result. A first capture gets a highlighted **NEW** or **NOUVELLE**. Later captures show **KNOWN** or **CONNUE**. A failed capture or a scene without a signal adds nothing. Printing again does not record another discovery.
 
+The analysis footer shows the number of distinct saved DIDs out of 237. It counts the bits in the accepted snapshot after the current find. A repeat does not raise the total. If the save status is unknown the counter stays hidden. No extra storage or receipt space is used.
+
 This list starts with the first compatible game. Earlier builds left no history to import. Changing language, powering off or swapping games through RC1 preserves it. Restoring a complete flash image can replace the list. Browser discoveries are separate. No SD card, photos, coordinates or clock values are required. Older snapshots can reveal the order of recent discoveries.
 
 ## Two separate erase sectors

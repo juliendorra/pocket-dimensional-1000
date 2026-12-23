@@ -106,11 +106,18 @@ static void analysis(void){
     analysis_axis(0,167);analysis_axis(1,194);
     const char *status=status_line();
     int fresh=discovery==FIRST;
-    if(fresh)box(rgb,8,211,12*strlen(status)+10,24,0xbfe9);
-    label(rgb,14,216,status,fresh?0x44:0x5fff);
+    /* Leave room for NOUVELLE, 237/237 and IMPRIMER at full glyph size. */
+    if(fresh)box(rgb,8,211,11*strlen(status)+8,24,0xbfe9);
+    label_step(rgb,12,216,status,fresh?0x44:0x5fff,11);
+#ifdef PD_PERMANENT_DISCOVERIES
+    if(discovery!=UNSAVED){
+        snprintf(s,sizeof s,"%u/%u",discovered_count,(unsigned)DID_COUNT);
+        label_step(rgb,(fr?147:160)-11*(int)strlen(s)/2,216,s,0xffff,11);
+    }
+#endif
     /* PRINT is the bottom button immediately to the right of the LCD. */
     const char *action=LANG("IMPRIMER","PRINT");
-    label(rgb,278-12*(int)strlen(action),216,action,0xbfe9);
+    label_step(rgb,278-11*(int)strlen(action),216,action,0xbfe9,11);
     box(rgb,284,221,26,5,0xbfe9);
     for(int i=0;i<10;i++)box(rgb,299+i,213+i,6,21-2*i,0xbfe9);
     present();display_idle();

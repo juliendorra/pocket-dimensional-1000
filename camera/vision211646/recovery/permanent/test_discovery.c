@@ -55,6 +55,7 @@ static void reset(void){
     writes=erases=0;
 }
 static void both(unsigned count){
+    assert(discovered_count==count);
     for(int i=0;i<2;i++){
         struct did_bank bank;
         assert(did_read(i,&bank) && bank.valid);
@@ -92,7 +93,7 @@ int main(void){
     for(unsigned id=1;id<=DID_COUNT;id++){
         assert(did_save(id)==FIRST);
         both(id);
-        assert(did_save(id)==REPEAT);
+        assert(did_save(id)==REPEAT && discovered_count==id);
     }
     assert(writes==474 && erases==28);
     /* A bad CRC must never manufacture discoveries. */

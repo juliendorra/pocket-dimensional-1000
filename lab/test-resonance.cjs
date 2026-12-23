@@ -78,12 +78,16 @@ for(const name of ['zone','landmarks']){
  for(const fr of [0,1])for(let id=1;id<=237;id++){
   const name=Buffer.from(e.memory.buffer,e.codename(id,fr),24).toString().split('\0')[0].replaceAll('@','É');
   assert.ok(name.length&&name.length<=16);
-  analysis(lcd,d,fr?'NOUVELLE':'NEW',[],name,id,true,fr?'IMPRIMER':'PRINT');
+  analysis(lcd,d,fr?'NOUVELLE':'NEW',[],name,id,true,fr?'IMPRIMER':'PRINT',id);
   assert.equal(lcd[211*320+8],0xbfe9);
+  const slash=(fr?147:160)-Math.floor((String(id).length+4)*11/2)+11*String(id).length;
+  assert.equal(lcd[222*320+slash+4],0xffff);
+  for(let y=211;y<235;y++)for(const x of (fr?[106,188]:[106,208]))assert.equal(lcd[y*320+x],0x44);
   assert.equal(lcd[223*320+313],0xbfe9);
   assert.equal(lcd[167*320+30],0x5fff);
   assert.equal(lcd[194*320+30],0x5fff);
-  for(let y=4;y<24;y++)for(const x of [68,264])assert.equal(lcd[y*320+x],0x44);
+  // DID 237 extends to x=79. The widest name starts at x=86.
+  for(let y=4;y<24;y++)for(const x of [82,264])assert.equal(lcd[y*320+x],0x44);
  }
  console.log('237 bilingual headers, discovery badge, two traces and print arrow passed');
 }

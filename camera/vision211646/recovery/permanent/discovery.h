@@ -96,6 +96,9 @@ static int did_append(unsigned bank,struct did_bank *b,const uint8_t *bits){
        apx_spi_read(addr,did_verify,DID_SECTOR)||memcmp(did_raw,did_verify,DID_SECTOR))return 0;
     return did_read(bank,b)&&!memcmp(b->bits,bits,DID_BYTES);
 }
+/* Derived only from the accepted snapshot, never a separate NOR counter.
+ * Read by the analysis footer only for FIRST or REPEAT. */
+static unsigned discovered_count;
 static int did_save(unsigned id){
     struct did_bank b[2];
     if(!id||id>DID_COUNT||!did_read(0,b)||!did_read(1,b+1))return UNSAVED;
@@ -117,6 +120,9 @@ static int did_save(unsigned id){
             break;
         }
     }
+    discovered_count=0;
+    for(unsigned i=0;i<DID_BYTES;i++)
+        for(unsigned v=bits[i];v;v&=v-1)discovered_count++;
     return known?REPEAT:FIRST;
 }
 #ifndef PD_DISCOVERY_HOST

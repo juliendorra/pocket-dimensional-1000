@@ -97,7 +97,7 @@ if(typeof module!=='undefined')module.exports=Resonance;
 // Same 5 x 7 alphabet as core/glyphs.h, plus the receipt punctuation.
 const glyphs={
  ' ':[0,0,0,0,0],'%':[67,35,16,76,66],'-':[8,8,8,8,8],'+':[8,8,62,8,8],
- '.':[0,96,96,0,0],',':[0,64,48,0,0],
+ '/':[64,48,8,6,1],'.':[0,96,96,0,0],',':[0,64,48,0,0],
 };
 '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((letter,i)=>{
  glyphs[letter]=[
@@ -119,7 +119,7 @@ function lcdText(lcd,x,y,value,ink,step=12){
   x+=step;
  }
 }
-function drawAnalysis(lcd,detector,title,values,echo,id,fresh,action){
+function drawAnalysis(lcd,detector,title,values,echo,id,fresh,action,count){
  const green=0xbfe9,cyan=0x5fff;
  lcd.fill(0x0044);
  if(id)lcdText(lcd,4,8,'DID '+id,cyan,11);
@@ -147,9 +147,14 @@ function drawAnalysis(lcd,detector,title,values,echo,id,fresh,action){
    rect(lcd,30+x,y-h,w,2*h,a.inside(a.position(i))?green:cyan);
   });
  }
- if(fresh)rect(lcd,8,211,12*title.length+10,24,green);
- lcdText(lcd,14,216,title,fresh?0x44:cyan);
- lcdText(lcd,278-12*action.length,216,action,green);
+ if(fresh)rect(lcd,8,211,11*title.length+8,24,green);
+ lcdText(lcd,12,216,title,fresh?0x44:cyan,11);
+ if(count){
+  const progress=count+'/237';
+  const center=action.length>5?147:160;
+  lcdText(lcd,center-Math.floor(progress.length*11/2),216,progress,0xffff,11);
+ }
+ lcdText(lcd,278-11*action.length,216,action,green,11);
  rect(lcd,284,221,26,5,green);
  for(let i=0;i<10;i++)rect(lcd,299+i,213+i,6,21-2*i,green);
 }
