@@ -4,7 +4,12 @@ from shutil import copyfile
 from dock.build import edit
 
 def prepare(app):
-    copyfile(Path(__file__).with_name('splash.h'),app/'splash.h')
+    for header in ('splash.h','splash_art.h'):
+        copyfile(Path(__file__).with_name(header),app/header)
+    # Keep the compressed art alongside the game tables in the large bank.
+    linker=app/'printer5.ld'
+    linker.write_text(edit(linker.read_text(),' .extra_bss (NOLOAD)',
+        ' .splash : ALIGN(4) { *(.splash) } > EXTRA_RAM\n .extra_bss (NOLOAD)'))
     # The pinned SDK lights the empty panel after reset. In Hunt, light it
     # after the first completed DMA frame, including a startup error screen.
     display=app.parent/'appotech-sdk/src/display_st7789.c'

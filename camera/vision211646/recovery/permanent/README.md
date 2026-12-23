@@ -16,6 +16,10 @@ The current installed Hunt target skips the one-second in-game SHUTTER test. It 
 
 Older games and the separate RAM rehearsal can show **PD1000 USB TEST** after a late SHUTTER hold. This test checks a stream checksum and discards the bytes. RAM ONLY describes the test, even when Hunt launched from flash. When idle, hold POWER for three seconds to turn off and try the earlier gesture.
 
+### Title artwork
+
+The 320 × 240 frame uses the leaflet’s Interplanar Optical Works mark and survey illustration with the carton’s typography and colors. The firmware build reads the checked-in `splash_art.h`. To regenerate it, run `node web/kit/splash.cjs` from the repository root with Sharp and Liberation Sans available. Supply an optional SVG output filename for a vector proof. Each run stores a length of 1–16 and one of 16 ink shades in a single byte. The linker places the runs alongside the game tables in EXTRA_RAM.
+
 ## Hunt discoveries
 
 The current [cold-start Hunt game](#current-game-build) remembers the first successful analysis of each DID across power cycles and ordinary RC1 updates. See [storage and recovery tests](DISCOVERIES.md). It needs no new loader or SD card. Earlier games could not record these discoveries retroactively.
