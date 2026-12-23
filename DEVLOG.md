@@ -477,3 +477,7 @@ In the 856015 emulator, build `769cbc05bfe8e234` lit the title at 3.32 s and rec
 The star and speed stripes gave the first splash an unrelated identity. Hunt now reuses the four rings of Interplanar Optical Works and the leaflet’s survey landscape, with the carton’s cream background, navy lettering and italic red 1000. The [art compiler](web/kit/splash.cjs) reads the leaflet vectors and produces 11,982 bytes of runs and a 32-byte palette. The generated header reproduced byte for byte.
 
 In the 856015 emulator, build `56266ed9e7eb15e7` displayed its title at 3.31 s and received the first sensor frame at 4.63 s. The late SHUTTER press continued to live view. Early SHUTTER still opened RC1. The simulated upgrade preserved the saved DID 195 and its repeat capture performed no flash write. The offline WebUSB catalogue passed the bilingual transfer checks. Physical display appearance remains to be checked.
+
+## Viewfinder palette at startup
+
+Kept the leaflet illustration and carton lettering. The 320 × 240 title now uses the viewfinder inks and draws its reticle over the tree. Verified the title, normal startup and early SHUTTER route in the emulator.

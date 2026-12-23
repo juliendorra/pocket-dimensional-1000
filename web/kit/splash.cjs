@@ -1,31 +1,36 @@
-/* Compile the printed identity once for Hunt's native 320 × 240 screen.
+/* Compile the viewfinder-colour identity once for Hunt's native 320 × 240 screen.
  * Run with Node, sharp and Liberation Sans. Normal firmware builds use the
  * checked-in palette and runs, and don't require a font or rasterizer. */
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const sharp=require('sharp');
 const src=fs.readFileSync(path.join(__dirname,'../manual/index.html'),'utf8');
 const lib=src.slice(src.indexOf('const $=s=>'),src.indexOf('function content(fr)'));
-const {logo,landscape,g,line}=vm.runInNewContext(lib+';({logo,landscape,g,line})');
-const K='#122839',R='#e24921',C='#fff5dd';
-function type(x,y,s,size,spacing,color=K,italic=false){
+const {logo,landscape,g}=vm.runInNewContext(lib+';({logo,landscape,g})');
+// Use the very same RGB565 endpoints as lcd_base() in core/lcd.h.
+function hex565(v){
+ const channels=[(v>>11)*255/31,((v>>5)&63)*255/63,(v&31)*255/31];
+ return '#'+channels.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('');
+}
+const dark=hex565(0x0044),cyan=hex565(0x5fff),lime=hex565(0xbfe9),white=hex565(0xffff);
+function type(x,y,s,size,spacing,color=white,italic=false){
  return `<text x="${x}" y="${y}" font-family="Liberation Sans" font-weight="bold"
  font-style="${italic?'italic':'normal'}" font-size="${size}" letter-spacing="${spacing}" fill="${color}">${s}</text>`;
 }
-const title=type(17,71,'Pocket',38,-2.1)+type(17,105,'Dimensional',38,-2.1)+type(232,105,'1000',34,-2,R,true);
+const title=type(17,71,'Pocket',38,-2.1)+type(17,105,'Dimensional',38,-2.1)+type(232,105,'1000',34,-2,lime,true);
 const imprint=g(18,13,.88,logo.replace('viewBox','width="38" height="25" viewBox'))+
- type(58,29,'INTERPLANAR OPTICAL WORKS',12,1.3);
-const scene=g(56,120,1.35,landscape()+
- line('M56 31V22H65M89 22H98V31M56 50V59H65M89 59H98V50M72 40H82M77 35V45',2.2,R));
+ type(58,29,'INTERPLANAR OPTICAL WORKS',12,1.3,cyan);
+// Hunt draws the live viewfinder reticle on the trunk at (160,174).
+const scene=g(56,120,1.35,landscape());
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 320 240"
- stroke-linecap="round" stroke-linejoin="round"><rect width="320" height="240" fill="${C}"/>
- ${imprint+title+scene}</svg>`.replaceAll('var(--ink)',K).replaceAll('var(--red)',R).replaceAll('"white"','"'+C+'"');
+ stroke-linecap="round" stroke-linejoin="round"><rect width="320" height="240" fill="${dark}"/>
+ ${imprint+title+scene}</svg>`.replaceAll('var(--ink)',cyan).replaceAll('var(--red)',lime).replaceAll('"white"','"'+dark+'"');
 
-// A small two-ink palette keeps anti-aliased edges without a full RGB image.
+// A small display palette keeps anti-aliased edges without a full RGB image.
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 function ramp(target,n){
- return Array.from({length:n},(_,i)=>rgb(C).map((v,k)=>Math.round(v+(rgb(target)[k]-v)*(i+1)/n)));
+ return Array.from({length:n},(_,i)=>rgb(dark).map((v,k)=>Math.round(v+(rgb(target)[k]-v)*(i+1)/n)));
 }
-const palette=[rgb(C),...ramp(K,9),...ramp(R,6)];
+const palette=[rgb(dark),...ramp(cyan,6),...ramp(white,5),...ramp(lime,4)];
 function encode(pixels){
  const runs=[];
  for(let i=0;i<pixels.length;i+=3){

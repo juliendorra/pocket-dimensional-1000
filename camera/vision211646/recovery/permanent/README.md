@@ -18,7 +18,7 @@ Older games and the separate RAM rehearsal can show **PD1000 USB TEST** after a 
 
 ### Title artwork
 
-The 320 × 240 frame uses the leaflet’s Interplanar Optical Works mark and survey illustration with the carton’s typography and colors. The firmware build reads the checked-in `splash_art.h`. To regenerate it, run `node web/kit/splash.cjs` from the repository root with Sharp and Liberation Sans available. Supply an optional SVG output filename for a vector proof. Each run stores a length of 1–16 and one of 16 ink shades in a single byte. The linker places the runs alongside the game tables in EXTRA_RAM.
+The 320 × 240 frame uses the leaflet’s Interplanar Optical Works mark and survey illustration with the carton’s typography in the viewfinder’s indigo, cyan and lime palette. The firmware build reads the checked-in `splash_art.h`. To regenerate it, run `node web/kit/splash.cjs` from the repository root with Sharp and Liberation Sans available. Supply an optional SVG output filename for a vector proof of the artwork before the firmware draws the live-view reticle. Each run stores a length of 1–16 and one of 16 ink shades in a single byte. The linker places the runs alongside the game tables in EXTRA_RAM.
 
 ## Hunt discoveries
 
