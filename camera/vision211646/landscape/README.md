@@ -43,3 +43,15 @@ Tap UP while aiming to toggle the steady lamp. The yellow bolt beside the percen
 The 211646 stock image lists the ir device at 0x02078864. Its open and ioctl entries at 0x02002540 and 0x02002894 configure bank B mask 1 as an output and set the latch to 0 or 1. The game uses masked SDK writes only for PB0 and leaves the pin alone until requested. Test with paper clear of the slot and the printer idle.
 
 See the [RAM exit procedure and permanent recovery requirements](RECOVERY.md) before considering any installation.
+
+## If printing stops
+
+A completed print returns to the viewfinder. The camera only shows an alert when it detects a problem. The first count is for image rows. The second count is for blank paper advance. ADC is the last raw reading from a printed line, not a temperature in degrees. It may be zero if nothing was printed.
+
+* **Curved arrow · Fermer l’alerte / Dismiss alert** abandons the unfinished print and returns to the viewfinder. Closing the alert never moves the paper. M switches languages.
+* **Printer key** is available only when an action appears, after a five-second pause. Release the key and press it once. The pause does not guarantee cooling. The driver checks the printer again before it can move or heat.
+* **Finir le tirage / Finish print** prints just the remaining rows. Leave the strip in place. A fine seam is possible.
+* **Finir l’avance / Finish feed** advances only the remaining blank rows. The print head stays inactive.
+* **Réimprimer la photo / Reprint photo** restarts the interrupted image on a replacement roll. Replace the roll before pressing PRINT. **Réessayer / Try again** starts an image that had not yet begun.
+
+One extra attempt is available per image. If no action appears, dismiss the alert. After one minute without a choice the camera discards the pending job. A stopped motor, paper slippage or a weak thermal mark may be invisible to the software.
