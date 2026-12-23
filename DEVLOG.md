@@ -359,3 +359,7 @@ The public C game built as `db86bb1e1d46a3d4`. In a 29-second simulated run a sy
 ## 53 · The factory startup copy and the rest of flash
 
 Mapped the [2 MiB factory image and compared three initial copy lengths](camera/vision211646/FLASH.md). The factory build leaves only 40 zero bytes before the end of its 497 KiB copy. The emulator shows selective SPI reads from the resource directory afterwards. All twelve apparently empty sectors before settings are white pixels inside a bitmap. We retained the original copy length as the baseline. The [documentation index](docs/README.md) links the project notes and printable material.
+
+## 54 · Consolidating the development branches
+
+Checked the ancestry of both naming branches and retired their local names after preserving their commits. The [branch history](docs/HISTORY.md) explains what reached main, why we changed approaches and which work remains separate. GitHub had only one branch. No remote branch was deleted.

@@ -15,3 +15,5 @@ Start with the [development log](../DEVLOG.md) for the history of the project. B
 - [Field camera](../field/README.md) and [acoustic experiments](../lab/acoustic/README.md)
 - [Receipt editor](../lab/receipt/README.md), [illustrated atlas](../art/catalogue/Atlas-237.pdf) and [silhouettes](../art/catalogue/Silhouettes-237.pdf)
 - [Leaflet editor](../web/manual/README.md), [A4 leaflet](../web/kit/manual.pdf), [carton](../web/kit/carton-A3.pdf) and [advertisements](../web/kit/ads.pdf)
+
+See [branch history and retired approaches](HISTORY.md) for the decisions behind earlier versions.
