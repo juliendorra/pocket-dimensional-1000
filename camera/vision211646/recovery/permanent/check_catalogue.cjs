@@ -52,6 +52,17 @@ navigator.usb.requestDevice=async()=>({
    assert(!fields.send.disabled);await run("$('send').onclick()");
    assert.equal(run('phase'),'sent');assert(run('chunks.length===item.data.length&&item.data.every((x,j)=>x===chunks[j])'));
    assert.equal(fields.progress.value,100);assert(!fields.confirm.hidden);assert(fields.games.hidden);
+   for(const [off,play,again] of [[/3 seconds/,/starts automatically/,/Install another game/],
+                                 [/3 secondes/,/démarre automatiquement/,/Installer un autre jeu/]]){
+     assert.match(fields.start.textContent,/VERIFIED RESTART/);
+     assert.match(fields.tip.textContent,/VERIFIED RESTART/);
+     assert.match(fields.unplug.textContent,/USB/);
+     assert.match(fields.powerOff.textContent,off);
+     assert.match(fields.play.textContent,play);
+     assert.match(fields.restartFlow.textContent,again);
+     run("$('lang').onclick()");
+     assert.equal(run('phase'),'sent');assert(fields.send.disabled);
+   }
    run("$('restartFlow').onclick()");assert(fields.picker.hidden);
  }
  await run("probe()");fields.app.selectedIndex=0;await run("choose()");await run("corrupt=true;$('send').onclick()");

@@ -31,7 +31,10 @@ figcaption{white-space:pre-line;font-size:.87rem;font-weight:650}
 #probeStatus:empty,#status:empty,#games:empty{display:none}
 #probeStatus,#status[data-mode=error],#status[data-mode=rejected]{padding:12px 16px;background:#fff2df;color:#803700;border-radius:8px}
 #probeStatus[data-kind=ready]{background:#e5f8ee;color:#126045}
-#shortcut,#how,#explain,#instructions,#tip,#privacy,details p{color:var(--muted);font-size:.95rem}
+#shortcut,#how,#explain,#instructions,#privacy,details p{color:var(--muted);font-size:.95rem}
+#launch{margin:18px 0;padding:14px 18px;background:var(--pale);border-radius:10px}
+#launch ol{margin:10px 0 0}
+#launch li:last-child{margin-bottom:0}
 #explain{margin:0 0 14px}
 #intro,#back,#browse,#save{color:var(--blue);padding:5px;background:none;border:0;font-size:.94rem}
 #back,#browse{display:block;margin:10px auto 0}
@@ -92,7 +95,10 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <div id="confirm" hidden>
 <div id="proof"><div class="row"><small>BUILD</small><code id="bid">—</code></div>
 <div class="row"><small>SHA</small><code id="hash">—</code></div></div>
-<p id="finish"></p><p id="tip"></p><button id="restartFlow"></button></div>
+<p id="finish"></p>
+<div id="launch"><strong id="tip"></strong>
+<ol><li id="unplug"></li><li id="powerOff"></li><li id="play"></li></ol></div>
+<button id="restartFlow"></button></div>
 <button id="back"></button>
 </section></main>
 <footer><span id="privacy"></span><span>211646 · 856015 · RC1</span></footer>
@@ -152,7 +158,7 @@ function status(){
  $('browse').disabled=busy;
  $('updateTitle').textContent=transfer?t('Envoi du jeu','Sending game'):sent?t('Confirmez sur la caméra','Confirm on the camera'):t('Choisissez votre jeu','Choose your game');
  $('start').hidden=phase==='error';
- $('start').textContent=sent||transfer?t('Gardez la caméra branchée.','Keep the camera connected.'):linked?t('Caméra prête.','Camera ready.'):t('Aperçu des jeux · Caméra non connectée','Browse games · Camera not connected');
+ $('start').textContent=sent?t('Gardez le câble USB branché jusqu’à ce que la caméra affiche VERIFIED RESTART.','Keep USB connected until the camera shows VERIFIED RESTART.'):transfer?t('Gardez la caméra branchée.','Keep the camera connected.'):linked?t('Caméra prête.','Camera ready.'):t('Aperçu des jeux · Caméra non connectée','Browse games · Camera not connected');
  $('connectInstead').hidden=linked||sent||busy||phase==='error';
  $('back').hidden=busy||sent||!linked&&phase!=='error';
  $('games').hidden=$('other').hidden=sent||transfer||phase==='error';
@@ -292,8 +298,11 @@ function display(){
  $('back').textContent=t('Retour à la connexion','Back to connection');
  $('connectInstead').textContent=t('Connecter ma caméra','Connect my camera');
  $('finish').textContent=t('Les deux codes correspondent ? Appuyez puis relâchez le déclencheur du haut pour installer le jeu. Si un code diffère, ne confirmez pas.','If both codes match, press and release the top shutter button to install. If either differs, do not confirm.');
- $('tip').textContent=t('Attendez VERIFIED RESTART avant de redémarrer. Pour lancer le jeu, rallumez la caméra sans toucher au déclencheur.','Wait for VERIFIED RESTART before restarting. Switch on without pressing the shutter to play.');
- $('restartFlow').textContent=t('J’ai redémarré la caméra','I’ve restarted the camera');
+ $('tip').textContent=t('Quand la caméra affiche VERIFIED RESTART','When the camera shows VERIFIED RESTART');
+ $('unplug').textContent=t('Débranchez le câble USB.','Unplug the USB cable.');
+ $('powerOff').textContent=t('Pour éteindre la caméra, maintenez le bouton ⏻ en bas à gauche pendant 3 secondes, puis relâchez-le.','To turn the camera off, hold the ⏻ button at the bottom left for 3 seconds, then release it.');
+ $('play').textContent=t('Une fois l’écran éteint, rallumez la caméra avec ce même bouton. Le jeu démarre automatiquement.','Once the screen goes dark, turn the camera back on with the same button. The game starts automatically.');
+ $('restartFlow').textContent=t('Installer un autre jeu','Install another game');
  $('stockTitle').textContent=t('Première installation sur Mac','First installation on Mac');
  $('step1').textContent=t('Le firmware d’origine et le chargeur ROM utilisent une interface de stockage protégée. WebUSB peut la masquer ou en refuser l’accès. Utilisez le kit Mac RC1 une seule fois.','Stock firmware and the ROM loader use protected USB storage. WebUSB may hide or reject them. Use the RC1 Mac kit once.');
  $('step2').textContent=t('Batterie chargée, deux sauvegardes identiques et carte FAT32 sauvegardée. Lancez Check-Files.command, puis Check-USB.command. Vérifiez 0219:3280. Démontez les volumes puis lancez First-Install.command. Pour tester sans écrire, appuyez sur BACK à STOCK OK  NO WRITES.','Charge the battery. Keep two matching backups and use a backed-up FAT32 card. Run Check-Files.command and Check-USB.command. Check for 0219:3280. Unmount volumes, then run First-Install.command. For a read-only test press BACK at STOCK OK  NO WRITES.');
