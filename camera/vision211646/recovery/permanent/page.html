@@ -4,83 +4,99 @@
 <title>Pocket Dimensional 1000 · WebUSB</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#112c50;--blue:#124bcd;--line:#c9d4df;--ice:#e7f2ff;--rust:#972c12}
-body{margin:0 auto;padding:24px 18px;max-width:820px;color:var(--ink);background:#f1f5f8;font:1rem/1.48 system-ui,sans-serif}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding:0 0 16px;font-weight:800;letter-spacing:-.04em}header i{font-size:clamp(1rem,4vw,1.3rem)}
-button,select,input::file-selector-button{cursor:pointer;background:white;color:var(--ink);padding:11px 14px;border:1px solid #8194aa;border-radius:6px;font:inherit;font-weight:650}
-button:enabled:hover,input::file-selector-button:hover{box-shadow:0 0 0 2px #78acff}
-button:disabled,select:disabled{opacity:.55;cursor:default}
-#lang{padding:6px 12px;font-size:.9rem}
-main{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-section{padding:clamp(16px,4vw,30px)}
-h1,h2{letter-spacing:-.035em;margin:4px 0 10px;line-height:1.13}
-h1{font-size:clamp(1.75rem,5vw,2.4rem)}h2{font-size:1.3rem}
-.hero{background:var(--ink);color:white;display:grid;grid-template-columns:1fr 30%;gap:16px;align-items:center}
-.hero svg{width:100%;height:auto}.hero p{color:#d8e6ff;margin-bottom:0}
-p{margin:8px 0}small,label,footer,code,output{font:.875rem/1.45 ui-monospace,monospace}
-.hero small{color:#8edbff;letter-spacing:.06em}
-select,#send,progress{width:100%}select{margin:5px 0 12px;appearance:none;padding-right:35px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%23112c50' stroke-width='2'/%3E%3C/svg%3E") right 12px center no-repeat}
-#send{background:var(--blue);color:white;border:0;margin:14px 0 10px}
-#probe{min-width:170px;color:var(--blue);border-color:var(--blue)}
-#probeStatus,#status{overflow-wrap:anywhere;white-space:pre-line}
-#probeStatus:empty{display:none}
-#probeStatus,#status[data-mode=sent]{padding:14px;background:var(--ice);border-radius:5px}
-[data-mode=error]{color:var(--rust)}
-progress{height:12px;accent-color:var(--blue)}.progress{gap:16px}
-#extra{width:100%;margin-bottom:14px;font-size:1rem}
-#proof{border-block:1px dashed var(--line);padding:10px 0}
-#proof .row{padding:2px 0;flex-wrap:wrap}
-code{font-weight:bold;overflow-wrap:anywhere}footer{margin-top:16px;flex-wrap:wrap}
-.setup{border-bottom:1px solid var(--line)}.setup h2{margin:0}
-details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--blue)}
-#stockGuide{border-left:3px solid #ec683b;padding-left:12px}
-#stockGuide p:last-child{color:var(--rust)}
-#instructions{margin-top:10px;color:#425875}
-#receiver{display:block;color:var(--blue);margin:7px 0}
-[hidden]{display:none!important}
-@media(max-width:540px){.hero{grid-template-columns:1fr}.hero svg{display:none}.setup>.row{display:block}#probe{width:100%;margin-top:14px}body{padding:14px 10px}.row{gap:6px}}
-
-#games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
-#games:empty{display:none}
-.game{padding:0 0 15px;overflow:hidden;text-align:left;border:2px solid #c5d3e2;border-radius:10px;display:flex;flex-direction:column;position:relative}
-.game canvas{width:100%;aspect-ratio:2.6;image-rendering:pixelated}
-.game strong,.game span{margin:10px 14px 0;line-height:1.26}
-.game strong{font-size:1.15rem;letter-spacing:-.03em}.game span{font-weight:400;font-size:1rem;margin-top:5px}
-.game[aria-pressed=true]{border-color:var(--blue);background:#edf5ff}
+:root{--ink:#112b51;--blue:#174ed4;--line:#cbd6e1;--muted:#456080;--pale:#edf4ff}
+body{margin:0 auto;padding:24px 18px;max-width:860px;color:var(--ink);background:#f4f6f7;font:16px/1.48 system-ui,sans-serif}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px;font-size:1.26rem;font-weight:850;font-style:italic;letter-spacing:-.05em}
+button,input::file-selector-button,select{cursor:pointer;background:white;color:var(--blue);border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:650;padding:9px 14px;max-width:100%}
+button:disabled,select:disabled{opacity:.52;cursor:default}
+button:enabled:hover,summary:hover{box-shadow:0 0 0 2px #8cafff}
+#lang{padding:5px 12px;font-size:.88rem}
+main{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+nav{gap:0;background:#e6ecf2}
+nav span{flex:1;text-align:center;padding:12px 0;font-weight:650;font-size:.94rem;color:var(--muted)}
+nav span.now{background:var(--ink);color:white}
+section{padding:clamp(18px,4vw,36px)}
+h1,h2{letter-spacing:-.04em;margin:0 0 14px;line-height:1.1;font-size:clamp(1.65rem,4.6vw,2.1rem)}
+p{margin:10px 0}
+#startbox{display:grid;grid-template-columns:1fr 40%;gap:16px;align-items:center}
+ol{margin:18px 0;padding-left:23px}
+li{padding-left:6px;margin-bottom:12px}
+li::marker{font-weight:bold;color:var(--blue)}
+figure{margin:0;padding:12px 14px 14px;background:var(--pale);border-radius:12px;text-align:center}
+svg{display:block;width:100%;margin:auto;max-width:265px}
+figcaption{white-space:pre-line;font-size:.87rem;font-weight:650}
+#probe,#send,#connectInstead{background:var(--blue);color:white;width:100%;border:0;padding:14px;font-size:1.05rem}
+#probeStatus,#status,#instructions,#how,#notices{white-space:pre-line;overflow-wrap:anywhere}
+#probeStatus:empty,#status:empty,#games:empty{display:none}
+#probeStatus,#status[data-mode=error],#status[data-mode=rejected]{padding:12px 16px;background:#fff2df;color:#803700;border-radius:8px}
+#probeStatus[data-kind=ready]{background:#e5f8ee;color:#126045}
+#shortcut,#how,#explain,#instructions,#tip,#privacy,details p{color:var(--muted);font-size:.95rem}
+#explain{margin:0 0 14px}
+#intro,#back,#browse,#save{color:var(--blue);padding:5px;background:none;border:0;font-size:.94rem}
+#back,#browse{display:block;margin:10px auto 0}
+#start{font-size:.95rem;color:#136344;margin:0 0 18px}
+details{margin-top:16px}summary{cursor:pointer;color:var(--blue);font-weight:600}
+#risk{color:#972c12}
+#games{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:14px}
+.game{padding:0 0 16px;overflow:hidden;text-align:left;border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;position:relative;color:var(--ink)}
+.game canvas{width:100%;aspect-ratio:2.4;image-rendering:pixelated}
+.game strong,.game span{margin:13px 15px 0;line-height:1.26}
+.game strong{font-size:1.15rem;letter-spacing:-.03em}.game span{font-weight:400;font-size:.96rem;margin-top:5px}
+.game[aria-pressed=true]{border-color:var(--blue);background:var(--pale)}
 .game[aria-pressed=true]::after{content:"✓";position:absolute;background:var(--blue);color:white;top:10px;right:10px;border:2px solid white;width:26px;height:26px;text-align:center;border-radius:50%}
-#probeStatus[data-kind=ready]{background:#dcf7ed;color:#085736}
-#probeStatus[data-kind=game],#probeStatus[data-kind=wrong]{background:#fff0df;color:#85350e}
-#proof{margin-top:14px}#save{font-size:.92rem;padding:6px 12px}
-#notices{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
-#tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}#tools select{width:auto;max-width:100%;margin:0}
-#readyHelp{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
-.hero svg{max-height:132px}.hero h1{margin-top:9px}
-.setup{padding-block:20px}#probe{background:var(--blue);color:white}
-@media(max-width:600px){#games{grid-template-columns:1fr;gap:9px}.game{display:grid;grid-template-columns:29% 1fr;padding:0;align-items:center}.game canvas{height:100%;grid-row:1/3;object-fit:cover}.game strong{margin:10px 8px 0;font-size:1rem}.game span{font-size:.9rem;margin:4px 8px 10px}.game[aria-pressed=true]::after{right:auto;left:5px;top:5px}}
+#tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+#extra{width:100%;margin:12px 0}
+#proof{border:1px solid var(--line);padding:12px 16px;border-radius:10px;margin:12px 0}
+#proof .row{padding:2px 0;flex-wrap:wrap}
+code,small{font:600 .94rem/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+#status{margin-top:12px}
+#notices{font-size:.83rem;white-space:pre-wrap}
+progress{width:100%;height:14px;accent-color:var(--blue)}
+footer{flex-wrap:wrap;margin:12px 0 0;font-size:.85rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:620px){
+body{padding:12px 10px}header{font-size:1.08rem;margin:4px 4px 14px}
+nav span{font-size:.8rem}#startbox,#games{grid-template-columns:1fr;gap:8px}
+figure{order:-1;display:flex;gap:10px;align-items:center;padding:6px 12px}figure svg{width:42%;margin:0}figcaption{text-align:left;flex:1}
+ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;align-items:center}.game canvas{height:100%;grid-row:1/3;object-fit:cover}.game strong{margin:10px 8px 0;font-size:1rem}.game span{font-size:.9rem;margin:4px 8px 10px}.game[aria-pressed=true]::after{right:auto;left:5px;top:5px}}
 </style>
-<header><i>Pocket Dimensional 1000</i><button id="lang">FR</button></header>
-<main><section class="hero"><div><small>WEBUSB · 211646 / 856015 · RC1</small><h1 id="title"></h1><p id="intro"></p></div>
-<svg viewBox="0 0 222 168" fill="none" stroke="#bae7ff" stroke-width="2" aria-hidden="true">
+<header>Pocket Dimensional 1000<button id="lang">FR</button></header>
+<main><nav><span id="n1"></span><span id="n2"></span><span id="n3"></span></nav>
+<section id="connect">
+<h1 id="title"></h1><p id="shortcut"></p><p id="probeStatus" role="status"></p>
+<div id="startbox"><div><ol><li id="off"></li><li id="boot"></li><li id="tap"></li><li id="ready"></li></ol></div>
+<figure>
+<svg viewBox="-6 -24 230 198" fill="none" stroke="#16385d" stroke-width="2" aria-hidden="true">
 <rect x="7" y="12" width="191" height="149" rx="33"/><path d="M142 12l3-6h23l3 6M198 72h10v22h-10m10-11h14M21 57v64q0 26 20 40m141-110v72q0 22-18 38" stroke-width="1"/>
 <circle cx="37" cy="39" r="20"/><circle cx="37" cy="39" r="16"/><circle cx="37" cy="39" r="5"/>
 <rect x="149" y="28" width="34" height="14" rx="7"/><circle cx="174" cy="35" r="3" fill="#64eece" stroke="none"/>
-<rect x="51" y="50" width="104" height="84" rx="12"/><rect x="57" y="56" width="92" height="72" rx="7" fill="#134dbe"/>
-<path stroke="#fff" stroke-width="3" d="M103 112V74m-7 6 7-8 7 8M103 102l-15-12v-6m15 12 14-13v-6"/><circle cx="103" cy="112" r="4" fill="white"/><circle cx="88" cy="84" r="3" fill="white"/><path fill="white" d="M114 74h6v6h-6z"/>
-<g stroke-width="1.5"><circle cx="35" cy="70" r="9"/><circle cx="35" cy="94" r="9"/><circle cx="35" cy="118" r="9"/>
+<rect x="51" y="50" width="104" height="84" rx="12"/><rect x="57" y="56" width="92" height="72" rx="7" fill="#112b51"/>
+<text x="103" y="97" fill="white" text-anchor="middle" stroke="none" font-family="monospace" font-size="17">READY</text><g stroke-width="1.5"><circle cx="35" cy="70" r="9"/><circle cx="35" cy="94" r="9"/><circle cx="35" cy="118" r="9"/>
 <circle cx="171" cy="70" r="9"/><circle cx="171" cy="94" r="9"/><circle cx="171" cy="118" r="9"/>
-<path d="M31 72l4-5 4 5m-8 20 4 5 4-5m-4 20v6m-3-3a4 4 0 1 0 6 0M168 69h5q5 4-2 5m0-8-3 3 3 3m-4 26v-8l4 5 4-5v8m-7 20v-4h6v4m-8 3v-4h10v4h-10"/></g></svg></section>
-<section class="setup"><div class="row"><h2 id="checkTitle"></h2><button id="probe"></button></div>
-<p id="explain"></p><p id="probeStatus" role="status"></p><details id="readyHelp"><summary id="helpTitle"></summary><p id="how"></p></details>
-<details id="first"><summary id="stockTitle"></summary><div id="stockGuide"><p id="step1"></p><p id="step2"></p><p id="risk"></p></div></details></section>
-<section><h2 id="updateTitle"></h2><code id="receiver"></code><p id="start"></p>
-<div id="games"></div><div id="tools"><label for="app" id="choice"></label><select id="app"></select><button id="save" disabled></button></div><label id="fileLabel" for="extra"></label><input id="extra" type="file" accept=".pd2" hidden>
+<path d="M31 72l4-5 4 5m-8 20 4 5 4-5m-4 20v6m-3-3a4 4 0 1 0 6 0M168 69h5q5 4-2 5m0-8-3 3 3 3m-4 26v-8l4 5 4-5v8m-7 20v-4h6v4m-8 3v-4h10v4h-10"/></g><g stroke="#dc420e" stroke-width="3"><circle cx="35" cy="118" r="13"/><path d="M22 118H5M140 11V4H173V11M156 4V-5"/></g>
+<g fill="#b53205" stroke="none" font-family="system-ui" font-weight="800" font-size="13"><text x="0" y="110">A</text><text x="151" y="-8">B</text></g></svg>
+<figcaption id="caption"></figcaption></figure></div>
+<p id="explain"></p><button id="probe"></button><button id="browse"></button>
+<details id="readyHelp"><summary id="helpTitle"></summary><p id="how"></p></details>
+<details id="first"><summary id="stockTitle"></summary><div id="stockGuide"><p id="step1"></p><p id="step2"></p><p id="risk"></p></div></details>
+</section>
+<section id="picker" hidden>
+<h2 id="updateTitle"></h2><p id="start"></p>
+<div id="games"></div>
+<details id="other"><summary id="choice"></summary><div id="tools"><select id="app" aria-labelledby="choice"></select><button id="save" disabled></button></div><label id="fileLabel" for="extra"></label><input id="extra" type="file" accept=".pd2" hidden></details>
+<p id="instructions"></p>
+<button id="send" disabled></button><button id="connectInstead"></button>
+<div id="meter" class="row"><progress id="progress" value="0" max="100"></progress><output id="pct">0%</output></div>
+<p role="status" id="status"></p>
+<div id="confirm" hidden>
 <div id="proof"><div class="row"><small>BUILD</small><code id="bid">—</code></div>
-<div class="row"><small>SHA-256 / 16</small><code id="hash">—</code></div>
-<div class="row"><small id="size"></small><code id="used">—</code></div></div>
-<button id="send" disabled></button><div class="row progress"><progress id="progress" value="0" max="100"></progress><output id="pct">0%</output></div><p role="status" id="status"></p>
-<div id="instructions"></div><details id="credits" hidden><summary>Licences</summary><div id="notices"></div></details></section></main>
-<footer><span id="privacy"></span><span>USB · 1908 / 3319</span></footer>
+<div class="row"><small>SHA</small><code id="hash">—</code></div></div>
+<p id="finish"></p><p id="tip"></p><button id="restartFlow"></button></div>
+<button id="back"></button>
+</section></main>
+<footer><span id="privacy"></span><span>211646 · 856015 · RC1</span></footer>
+<details id="credits" hidden><summary>Licences</summary><div id="notices"></div></details>
 <script>
 /* TRANSPORT */
 const catalog=/* DATA */;
@@ -122,39 +138,55 @@ const unavailable=()=>t('Ouvrez cette page dans un onglet Chrome ou Edge sur ord
 function setProgress(n){
  lastProgress=n;$('progress').value=n;$('pct').textContent=Math.floor(n)+'%';
 }
-function controls(){
- for(const id of ['app','extra','probe','send'])$(id).disabled=busy;
- $('probe').disabled=busy||!usbOK();
- $('send').disabled=busy||!usbOK()||!item||phase==='sent'||['game','wrong','webcam','blocked','claimed','failed','other'].includes(lastProbe?.kind);
- $('save').disabled=busy||!item;
- for(const [i,b] of [...$('games').children].entries()){b.disabled=busy;b.setAttribute('aria-pressed',String(i===$('app').selectedIndex))}
-}
+let connected=null,browse=false;
 function status(){
  const external=$('app').selectedIndex===catalog.apps.length;
- const labels={
- idle:external?t('Choisissez un fichier .pd2 de confiance.','Choose a trusted .pd2 package.'):'',
- loading:t('Vérification du paquet…','Checking package…'),
- ready:external?t('Fichier non signé. Vérifiez sa provenance.','Unsigned file. Verify its source.'):t('Paquet intégré vérifié.','Bundled package verified.'),
- chooser:t('Choisissez JT5295 SDK Debug.','Select JT5295 SDK Debug.'),
- sending:t('Transfert en mémoire vive…','Sending to camera RAM…'),
- sent:t('Transfert terminé en RAM. Rien n’est encore installé. Vérifiez BUILD et SHA sur la caméra. Si les deux correspondent, appuyez puis relâchez le déclencheur. Gardez le câble branché. Attendez VERIFIED  RESTART avant de redémarrer.','Transfer to RAM complete. Installation is pending. Compare BUILD and SHA on the camera. If both match, press and release SHUTTER. Keep power connected. Wait for VERIFIED  RESTART before restarting.'),
- rejected:t('Fichier refusé · ','Rejected · ')+fileError,
- cancelled:t('Sélection annulée. Aucun transfert.','Selection cancelled. No transfer.'),
- running:t('Jeu actif. Aucun transfert. ','Game running. No transfer. ')+restart(),
- error:t('Transfert non confirmé. Consultez l’écran avant de réessayer. ','Transfer unconfirmed. Check the camera screen before retrying. ')+problem
- };
- $('status').dataset.mode=['error','rejected'].includes(phase)?'error':phase;
- if(phase==='ready'&&['game','wrong','failed','blocked','claimed','webcam','other'].includes(lastProbe?.kind))
-  labels.ready=t('Vérifiez à nouveau la caméra en mode WEBUSB UPDATE.','Check the camera again in WEBUSB UPDATE mode.');
- $('status').textContent=!usbOK()&&!['rejected','sent'].includes(phase)?unavailable():labels[phase];
- $('send').textContent=phase==='sent'?t('Confirmez sur la caméra','Confirm on camera'):t('Envoyer en mémoire vive','Send to camera RAM');
+ const sent=phase==='sent', transfer=phase==='sending'||phase==='chooser', linked=!!connected;
+ const pick=browse||linked||sent||transfer||phase==='error';
+ $('connect').hidden=pick;$('picker').hidden=!pick;
+ for(let i=1;i<=3;i++)$('n'+i).className=i===(sent?3:pick?2:1)?'now':'';
+ $('probe').disabled=busy||!usbOK();
+ $('shortcut').hidden=!usbOK()||lastProbe?.kind==='game';
+ $('probe').textContent=busy?t('Connexion…','Connecting…'):t('Vérifier la caméra','Check camera');
+ $('explain').textContent=usbOK()?t('Cliquez ci-dessous, puis choisissez « JT5295 SDK Debug » dans la fenêtre USB.','Click below, then select “JT5295 SDK Debug” in the USB window.'):unavailable();
+ $('browse').disabled=busy;
+ $('updateTitle').textContent=transfer?t('Envoi du jeu','Sending game'):sent?t('Confirmez sur la caméra','Confirm on the camera'):t('Choisissez votre jeu','Choose your game');
+ $('start').hidden=phase==='error';
+ $('start').textContent=sent||transfer?t('Gardez la caméra branchée.','Keep the camera connected.'):linked?t('Caméra prête.','Camera ready.'):t('Aperçu des jeux · Caméra non connectée','Browse games · Camera not connected');
+ $('connectInstead').hidden=linked||sent||busy||phase==='error';
+ $('back').hidden=busy||sent||!linked&&phase!=='error';
+ $('games').hidden=$('other').hidden=sent||transfer||phase==='error';
+ $('send').hidden=!linked||sent||transfer;
+ $('send').disabled=!linked||busy||!usbOK()||!item||sent;
+ const game=catalog.apps[$('app').selectedIndex];
+ const name=game?.name||$('app').children[$('app').selectedIndex]?.textContent||t('le fichier','file');
+ $('send').textContent=t('Envoyer ','Send ')+(external?t('le fichier','file'):name);
+ $('save').disabled=busy||!item;
+ $('instructions').hidden=sent||transfer||!linked;
+ $('instructions').textContent=t('Le jeu actuel sera remplacé après votre confirmation sur la caméra.','The current game will be replaced when you confirm on the camera.');
+ $('app').disabled=$('extra').disabled=busy||sent;
  $('extra').hidden=$('fileLabel').hidden=!external;
- controls();
+ $('meter').hidden=!transfer;
+ $('confirm').hidden=!sent;
+ for(const [i,b] of [...$('games').children].entries()){b.disabled=busy;b.setAttribute('aria-pressed',String(i===$('app').selectedIndex))}
+ const labels={
+ idle:external?t('Choisissez un fichier .pd2 de confiance.','Choose a trusted .pd2 file.'):'',
+ loading:t('Vérification…','Checking…'),
+ ready:external?t('Fichier non signé. Vérifiez sa provenance.','Unsigned file. Verify its source.'):'',
+ chooser:t('Vérification de la caméra…','Checking camera…'),
+ sending:t('Envoi en cours. Gardez le câble branché.','Sending. Keep the cable connected.'),
+ sent:t('Envoi terminé. Comparez ces deux codes avec ceux de l’écran REPLACE GAME.','Transfer complete. Installation pending. Compare both codes with the REPLACE GAME screen.'),
+ rejected:t('Fichier refusé · ','Rejected · ')+fileError,
+ cancelled:t('Sélection annulée.','Selection cancelled.'),
+ error:t('Envoi non confirmé. Consultez l’écran avant de réessayer. ','Transfer unconfirmed. Check the camera screen before retrying. ')+problem
+ };
+ $('status').dataset.mode=phase;
+ $('status').textContent=labels[phase]||'';
 }
 async function choose(){
  const rev=++epoch;
  item=null;phase='loading';setProgress(0);status();
- for(const id of ['bid','hash','used'])$(id).textContent='—';
+ for(const id of ['bid','hash'])$(id).textContent='—';
  const pick=catalog.apps[$('app').selectedIndex],local=$('extra').files[0];
  try{
   if(!pick&&!local){phase='idle';status();return}
@@ -164,7 +196,7 @@ async function choose(){
   if(rev!==epoch)return;
   item=file;phase='ready';
   $('bid').textContent=file.id.toUpperCase();$('hash').textContent=file.sha.slice(0,16).toUpperCase();
-  $('used').textContent=Math.ceil((bytes.length-56)/1024)+' / 1 860 KiB';
+
  }catch(e){if(rev!==epoch)return;phase='rejected';fileError=e.message}
  status();
 }
@@ -180,33 +212,31 @@ function knownName(id){
   (['6426507d7f1e20f1','a2f47d238f4efdaa'].includes(id)?'Pocket Dimensional 1000':'');
 }
 function releaseInfo(){return {build:catalog.updater,products:catalog.products||[],identify:showIdentity}}
-function restart(){return t(
- 'Hors transfert, débranchez le câble USB. Maintenez POWER 3 s puis relâchez. Écran éteint, rallumez, relâchez POWER et maintenez aussitôt le déclencheur du haut pendant 1 s, écran encore noir. Relâchez. Attendez PD1000 WEBUSB UPDATE et READY. Rebranchez le câble et vérifiez à nouveau.',
- 'When no transfer is running, unplug USB. Hold POWER for 3 seconds and release. Once the screen is off, turn on, release POWER and immediately hold the top SHUTTER for 1 second while the screen is dark. Release it. Wait for PD1000 WEBUSB UPDATE and READY. Reconnect USB and check again.')}
 const hex=(n,width=4)=>n.toString(16).padStart(width,'0').toUpperCase();
 function describeProbe(){
  const p=lastProbe;
  if(!p)return;
  const msg={
  ready:t('Mise à jour prête. Choisissez un jeu, puis envoyez-le.','Updater ready. Choose a game and send it.'),
- game:t('Jeu en cours. Aucun paquet envoyé. ','Game running. No package sent. ')+restart(),
- wrong:t('Récepteur incompatible. Aucun paquet envoyé. ','Unexpected updater ID. No package sent. ')+restart(),
+ game:t('Le jeu est ouvert. Pour le remplacer, redémarrez la caméra en suivant les étapes ci-dessous.','The game is running. To replace it, restart the camera using the steps below.'),
+ wrong:t('Cette version ne permet pas la mise à jour. Vérifiez le modèle et cherchez READY sur la caméra.','This version cannot receive games. Check the model and look for READY on the camera.'),
  selecting:t('Sélectionnez la caméra.','Select your camera.'),
- absent:t('Aucun appareil sélectionné. Le navigateur peut masquer les interfaces protégées.','No camera selected. The browser may hide protected interfaces.'),
+ absent:t('Aucune caméra sélectionnée. Vérifiez le câble et cherchez READY sur la caméra.','No camera selected. Check the cable and look for READY on the camera.'),
  webcam:t('Mode webcam. Pour le premier lancement, éteignez la caméra et insérez une carte FAT32 compatible sauvegardée.','Webcam mode. For first setup, turn the camera off and insert a compatible backed-up FAT32 card.'),
  blocked:t('Accès au stockage refusé par le navigateur. Utilisez le lanceur Mac.','Browser denied mass-storage access. Use the Mac launcher.'),
  claimed:t('Interface accessible. Aucun ordre envoyé. L’accès au chargeur suivant reste à vérifier.','Interface claimed and released. No command sent. Access to the next loader remains untested.'),
- vendor:t('Interface constructeur détectée. Vérifiez READY et le numéro ci-dessous. Le transfert vérifiera la version.','Vendor interface detected. Check READY and the updater ID below. The transfer will verify the build.'),
+ vendor:t('Caméra non identifiée. Vérifiez que la caméra affiche READY.','Unidentified camera. Check that the camera shows READY.'),
  other:t('Mode USB non reconnu. Aucun ordre envoyé.','Unrecognized USB mode. No command sent.'),
  failed:t('Accès indisponible. Fermez les autres applications USB et vérifiez le mode.','Access unavailable. Close other USB apps and check the mode.')
  };
+ $('shortcut').hidden=!usbOK()||p.kind==='game';
  $('probeStatus').dataset.kind=p.kind;
- $('probeStatus').textContent=[p.description,p.known,p.id?.toUpperCase(),msg[p.kind],p.error].filter(Boolean).join('\n');
+ $('probeStatus').textContent=[msg[p.kind],p.known&&p.known+' · '+p.id.toUpperCase(),p.error].filter(Boolean).join('\n');
 }
 async function probe(){
- if(busy||!usbOK())return;
+ if(busy||phase==='sent'||!usbOK())return;
  if(phase==='running'||phase==='error')phase=item?'ready':'idle';
- busy=true;controls();lastProbe={kind:'selecting'};describeProbe();
+ connected=null;browse=false;busy=true;lastProbe={kind:'selecting'};status();describeProbe();
  let dev,iface,claimed=false;
  try{
   dev=await navigator.usb.requestDevice({filters:[{vendorId:0x0219,productId:0x3280},{vendorId:0x1908,productId:0x3282},{vendorId:0x1908,productId:0x3319}]});
@@ -219,7 +249,7 @@ async function probe(){
   if(interfaces.length!==1||!alt)return;
   if(id==='1908:3319'&&alt.interfaceClass===255){
    if(!dev.productName){lastProbe.kind='vendor';return}
-   await connectDevice(dev,releaseInfo());return
+   await connectDevice(dev,releaseInfo());connected=dev;return
   }
   if(!['0219:3280','1908:3319'].includes(id)||alt.interfaceClass!==8||
      alt.interfaceSubclass!==6||alt.interfaceProtocol!==80)return;
@@ -236,8 +266,8 @@ async function probe(){
   lastProbe.kind=!dev&&e.name==='NotFoundError'?'absent':dev&&e.name==='SecurityError'?'blocked':'failed';
   if(dev)lastProbe.error=e.name;
  }finally{
-  if(claimed)try{await dev.releaseInterface(iface)}catch(e){lastProbe.kind='failed';lastProbe.error=e.name}
-  if(dev?.opened)try{await dev.close()}catch(e){lastProbe.kind='failed';lastProbe.error=e.name}
+  if(claimed)try{await dev.releaseInterface(iface)}catch(e){connected=null;lastProbe.kind='failed';lastProbe.error=e.name}
+  if(dev?.opened)try{await dev.close()}catch(e){connected=null;lastProbe.kind='failed';lastProbe.error=e.name}
   if(lastProbe.kind==='webcam'||(lastProbe.kind==='blocked'&&dev?.vendorId===0x219))$('first').open=true;
   busy=false;status();describeProbe();
  }
@@ -245,22 +275,30 @@ async function probe(){
 function display(){
  document.documentElement.lang=fr?'fr':'en';
  $('lang').textContent=t('EN','FR');
- $('title').textContent=t('Changer de jeu','Switch games');
- $('helpTitle').textContent=t('Écran rouge ou jeu déjà ouvert ?','Red screen or a game already running?');
- $('how').textContent=restart();
+ $('n1').textContent=t('1  Connexion','1  Connect');
+ $('n2').textContent=t('2  Jeu','2  Game');
+ $('n3').textContent=t('3  Installation','3  Install');
+ $('title').textContent=t('Passer en mode mise à jour','Start in update mode');
+ $('shortcut').textContent=t('Déjà sur READY ? Branchez la caméra et cliquez sur « Vérifier la caméra ».','Already on READY? Plug in the camera and click “Check camera”.');
+ $('off').textContent=t('Débranchez le câble USB. Si la caméra est allumée, maintenez Marche / arrêt (A) pendant 3 secondes, puis relâchez-le pour l’éteindre.','Unplug USB. If the camera is on, hold Power (A) for 3 seconds, then release it to switch off.');
+ $('boot').textContent=t('Rallumez la caméra avec le même bouton (A), puis relâchez-le.','Switch on with Power (A), then let go.');
+ $('tap').textContent=t('Appuyez aussitôt sur le déclencheur du haut (B) pendant 1 seconde, écran encore noir. Relâchez-le.','Immediately hold the top shutter (B) for 1 second, then release it. Don’t wait for the screen to light up.');
+ $('ready').textContent=t('Quand l’écran affiche READY, branchez le câble USB à l’ordinateur.','When the screen says READY, connect USB to your computer.');
+ $('caption').textContent=t('A · Marche / arrêt\nB · Déclencheur','A · Power\nB · Shutter');
+ $('helpTitle').textContent=t('Le jeu s’ouvre à la place de READY ?','Game started instead of READY?');
+ $('how').textContent=t('Recommencez depuis la première étape. Le bouton du haut doit être enfoncé dans les deux premières secondes du démarrage. Appuyez sur un seul bouton à la fois.','Start again at step 1. Press the top button in the first two seconds of startup. Press only one button at a time.');
  $('save').textContent=t('Télécharger .pd2','Download .pd2');
- $('intro').textContent=t('Installez un jeu par USB sur la caméra 211646 équipée de la mémoire 856015. Version expérimentale.','Install a game over USB on the 211646 camera with 856015 flash. Experimental release.');
- $('checkTitle').textContent=t('Connexion USB','USB connection');
- $('probe').textContent=t('Vérifier la caméra','Check camera');
- $('explain').textContent=t('Sur ordinateur, ouvrez Chrome ou Edge. Choisissez la caméra affichée. JT5295 SDK Debug est le nom du programme de mise à jour et de certains anciens jeux. La vérification lit la version sans envoyer de jeu.','Use desktop Chrome or Edge. Select the camera. The updater and some older games appear as JT5295 SDK Debug. This check reads the software version without sending a game.');
+ $('browse').textContent=t('Voir les jeux sans caméra','Browse games without a camera');
+ $('back').textContent=t('Retour à la connexion','Back to connection');
+ $('connectInstead').textContent=t('Connecter ma caméra','Connect my camera');
+ $('finish').textContent=t('Les deux codes correspondent ? Appuyez puis relâchez le déclencheur du haut pour installer le jeu. Si un code diffère, ne confirmez pas.','If both codes match, press and release the top shutter button to install. If either differs, do not confirm.');
+ $('tip').textContent=t('Attendez VERIFIED RESTART avant de redémarrer. Pour lancer le jeu, rallumez la caméra sans toucher au déclencheur.','Wait for VERIFIED RESTART before restarting. Switch on without pressing the shutter to play.');
+ $('restartFlow').textContent=t('J’ai redémarré la caméra','I’ve restarted the camera');
  $('stockTitle').textContent=t('Première installation sur Mac','First installation on Mac');
  $('step1').textContent=t('Le firmware d’origine et le chargeur ROM utilisent une interface de stockage protégée. WebUSB peut la masquer ou en refuser l’accès. Utilisez le kit Mac RC1 une seule fois.','Stock firmware and the ROM loader use protected USB storage. WebUSB may hide or reject them. Use the RC1 Mac kit once.');
  $('step2').textContent=t('Batterie chargée, deux sauvegardes identiques et carte FAT32 sauvegardée. Lancez Check-Files.command, puis Check-USB.command. Vérifiez 0219:3280. Démontez les volumes puis lancez First-Install.command. Pour tester sans écrire, appuyez sur BACK à STOCK OK  NO WRITES.','Charge the battery. Keep two matching backups and use a backed-up FAT32 card. Run Check-Files.command and Check-USB.command. Check for 0219:3280. Unmount volumes, then run First-Install.command. For a read-only test press BACK at STOCK OK  NO WRITES.');
  $('risk').textContent=t('PRINT puis le déclencheur remplace le logiciel d’origine. Risque de panne définitive. Consultez la notice avant de confirmer. En cas de message ENTRY ERROR ou RESTORE ERROR, gardez la caméra alimentée et ne redémarrez pas.','PRINT followed by SHUTTER replaces the stock application and can permanently disable the camera. Read the guide before committing. For ENTRY ERROR or RESTORE ERROR keep power connected and do not restart.');
- $('updateTitle').textContent=t('Choisissez votre jeu','Choose your game');
- $('receiver').textContent='WEBUSB UPDATE · '+catalog.updater.toUpperCase();
- $('start').textContent=t('Sans carte SD. Vérifiez que la caméra affiche WEBUSB UPDATE et READY. USB TEST est le mode du jeu.','No SD card needed. Check the camera for WEBUSB UPDATE and READY. USB TEST belongs to the game.');
- $('choice').textContent=t('Paquet','Package');
+ $('choice').textContent=t('Autres options · fichier .pd2 et test audio','More options · .pd2 file and audio test');
  const i=$('app').selectedIndex;
  const names=catalog.apps.map((g,n)=>g.name||(!n?'Pocket Dimensional 1000':t('Liaison acoustique','Acoustic link')));
  $('app').replaceChildren(...names.map(name=>new Option(name)),new Option(t('Fichier local .pd2','Local .pd2 file')));
@@ -269,26 +307,36 @@ function display(){
    b.children[1].textContent=names[n];b.children[2].textContent=catalog.apps[n][t('fr','en')];
  }
  $('fileLabel').textContent=t('Paquet de jeu','Game package');
- $('size').textContent=t('ESPACE','SPACE');
+ $('other').open=$('other').open||!$('games').children.length;
  $('progress').setAttribute('aria-label',t('Transfert USB','USB transfer'));
  $('privacy').textContent=t('Traitement local · Aucune donnée envoyée en ligne','Local processing · No data uploaded');
- $('instructions').textContent=t('La confirmation sur la caméra efface le jeu précédent. Gardez une alimentation stable. N’utilisez que des paquets de confiance.','Confirming on the camera erases the previous game. Keep power connected. Only use packages you trust.');
  status();describeProbe();
 }
 $('probe').onclick=probe;
+$('browse').onclick=()=>{browse=true;status()};
+function resetConnection(){
+ if(busy||phase==='sent')return;
+ connected=null;lastProbe=null;browse=false;phase=item?'ready':'idle';
+ $('probeStatus').textContent='';$('shortcut').hidden=false;status();
+}
+$('restartFlow').onclick=()=>{if(!busy&&phase==='sent'){phase='idle';resetConnection();choose()}};
+$('back').onclick=$('connectInstead').onclick=resetConnection;
+navigator.usb?.addEventListener?.('disconnect',e=>{
+ if(e.device===connected&&!busy&&phase!=='sent')resetConnection();
+});
 $('lang').onclick=()=>{fr=!fr;display()};$('app').onchange=$('extra').onchange=choose;
 $('send').onclick=async()=>{
- if(!item||busy||$('send').disabled||phase==='sent'||!usbOK())return;
+ if(!connected||!item||busy||$('send').disabled||phase==='sent'||!usbOK())return;
  const file=item;let dev;
  busy=true;phase='chooser';setProgress(0);status();
  try{
-  dev=await navigator.usb.requestDevice({filters:[{vendorId:0x1908,productId:0x3319,classCode:255}]});
+  dev=connected;
   const x=await connectDevice(dev,releaseInfo());
   phase='sending';status();
   await transmit(file.data,x,n=>setProgress(Math.min(99,n)));
   phase='sent';lastProbe=null;$('probeStatus').textContent='';setProgress(100);
  }catch(e){
-  phase=e.name==='NotFoundError'?'cancelled':lastProbe?.kind==='game'?'running':'error';
+  connected=null;browse=false;phase=['game','wrong'].includes(lastProbe?.kind)?'running':'error';
   problem=e.message==='Unexpected updater ID'?t('Mauvaise version du récepteur.','Unexpected updater ID'):e.message;
  }finally{if(dev?.opened)try{await dev.close()}catch{}busy=false;status()}
 };
@@ -306,7 +354,7 @@ for(const [i,g] of catalog.apps.entries()){
  const c=canvas.getContext('2d');
  /* COVER */
  b.append(canvas,document.createElement('strong'),document.createElement('span'));
- b.onclick=()=>{if(!busy){$('app').selectedIndex=i;choose()}};
+ b.onclick=()=>{if(!busy){$('app').selectedIndex=i;$('other').open=false;choose()}};
  $('games').append(b);
 }
 display();choose();

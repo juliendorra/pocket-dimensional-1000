@@ -108,7 +108,9 @@ static void graphs(void){
     box(rgb,12,26,296*charge/1000,3,band?bright:0x5fff);
 }
 static void reset_lock(void){charge=standing=band=last_frame=0;}
+#include "shutdown.h"
 static int game_frame(const uint8_t *src){
+    if(power_step)return 0;
     memcpy(scene,src,sizeof scene);
     unsigned scan_code=scan(scene,320,160,120);
     unsigned a=profile(0),b=profile(1),r=a<b?a:b;

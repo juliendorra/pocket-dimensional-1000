@@ -385,3 +385,11 @@ The owner reported a complete print stopping short of the tear bar. The original
 On a matched textured scene the 211646 emulator produced identical head data for all 47,104 strobes before and after the change. The new job advanced 856 rows total, read the thermistor 736 times and powered the printer for 13.853 s. Simulated paper loss on feed row 101 shut down the motor. Heat refusal after 180 printed rows advanced zero extra rows. The 16.192 s print, 3 s feed and 18 s supply limits are unchanged. The updated trace check counts phase changes after the last strobe. The separate 48-line survey diagnostic retains factory advance as a reference. Audio V2 has no printing path.
 
 The RC1 emulator committed the application, started the live sensor from flash and returned to updater `51bd03acc6aec954` on a shutter restart. No bootstrap or updater changes are needed.
+
+## Visible shutdown and guided WebUSB updates
+
+Hunt build `942f549afd3755c7` shows a 30-segment gauge while POWER is down. The three-second threshold is unchanged. The final screen asks for release because the POWER key shares a resistor ladder with other keys. Releasing early restores the viewfinder or the pending analysis. This is game UI and does not change recovery, startup or the active print loop.
+
+In the 497 KiB emulator chain, RC1 verified the replacement, the camera produced a first frame and shutter recovery returned to the updater. A 1.75 s hold cancelled and a 3.72 s hold shut down on release. In a separate run, cancelling in analysis and pressing PRINT completed 736 image rows and 120 feed rows with 47,104 pulses. Physical tear clearance still needs a paper check.
+
+The updater separates connection, game selection and on-camera confirmation. A running game is identified before any package is sent. The browser reopens the same selected device and verifies its updater ID again immediately before transfer. The catalogue test covers language changes, browsing offline, an incorrect receiver, a receiver change, three byte-exact packages, bad acknowledgements and a malformed file.

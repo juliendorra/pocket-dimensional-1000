@@ -13,7 +13,7 @@ const ctx=vm.createContext({document:{documentElement:{},getElementById(id){retu
 const run=s=>vm.runInContext(s,ctx);
 run(html.split('<script>')[1].split('</script>')[0]);
 run(`
-let active='6426507d7f1e20f1', product='JT5295 SDK Debug',chunks=[],calls=[],corrupt=false;
+let active='a2f47d238f4efdaa', product='JT5295 SDK Debug',chunks=[],calls=[],corrupt=false;
 navigator.usb.requestDevice=async()=>({
  vendorId:0x1908,productId:0x3319,productName:product,open(){this.opened=true},close(){},claimInterface(){},
  configuration:{interfaces:[{interfaceNumber:0,alternate:{interfaceClass:255,endpoints:['in','out'].map(direction=>({direction,type:'bulk',endpointNumber:1}))}}]},
@@ -35,8 +35,10 @@ navigator.usb.requestDevice=async()=>({
  await run('choose()');
  assert.equal(fields.games.children.length,2);
  await run('probe()');assert.equal(run('lastProbe.kind'),'game');assert(fields.send.disabled);
- assert.match(fields.probeStatus.textContent,/débranchez/);
- run("$('lang').onclick()");assert.match(fields.probeStatus.textContent,/unplug USB/);
+ assert.match(fields.probeStatus.textContent,/A2F47D238F4EFDAA/);
+ assert.match(fields.off.textContent,/Débranchez/);assert(fields.picker.hidden);
+ run("$('lang').onclick()");assert.match(fields.off.textContent,/Unplug USB/);
+ run("$('browse').onclick()");assert(fields.send.hidden);assert(!fields.picker.hidden);run("$('connectInstead').onclick()");
  await run("product=catalog.products[1];active=catalog.apps[1].id;probe()");
  assert.equal(run('lastProbe.kind'),'game');assert.equal(run('calls.join()'),'0,0');
  await run("product='JT5295 SDK Debug';active='unknown';probe()");assert(fields.send.disabled);
@@ -49,9 +51,10 @@ navigator.usb.requestDevice=async()=>({
    fields.app.selectedIndex=i;await run('choose()');
    assert(!fields.send.disabled);await run("$('send').onclick()");
    assert.equal(run('phase'),'sent');assert(run('chunks.length===item.data.length&&item.data.every((x,j)=>x===chunks[j])'));
-   assert.equal(fields.progress.value,100);
+   assert.equal(fields.progress.value,100);assert(!fields.confirm.hidden);assert(fields.games.hidden);
+   run("$('restartFlow').onclick()");assert(fields.picker.hidden);
  }
- fields.app.selectedIndex=0;await run("choose()");await run("corrupt=true;$('send').onclick()");
+ await run("probe()");fields.app.selectedIndex=0;await run("choose()");await run("corrupt=true;$('send').onclick()");
  assert.equal(run('phase'),'error');assert(fields.progress.value<100);
  fields.app.selectedIndex=3;fields.extra.files=[{size:70,arrayBuffer:()=>new ArrayBuffer(70)}];
  await run('choose()');assert.equal(run('phase'),'rejected');assert(fields.send.disabled);

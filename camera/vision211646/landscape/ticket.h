@@ -195,8 +195,14 @@ static void game_loop(int ok){
         if(press){since=now;held=0;}
         previous=key;
         if(!key)released=1;
-        if(held==0&&key==APX_BUTTON_POWER&&now-since>=POWER_OFF_MS){
-            held=1;lamp_off();apx_power_off();
+        if(shutdown_hold(key,now,0x44,0xbfe9,0x5fff)){lamp_off();apx_power_off();}
+        if(key==APX_BUTTON_POWER)continue;
+        if(power_step){
+            power_step=0;
+            if(state==FROZEN)analysis();
+            else if(state==RUNNING)reset_lock();
+            else if(state==FAILED)screen_show();
+            else notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));
         }
         if(state==ABORTED)continue;
         if(key==APX_BUTTON_MODE&&!held&&now-since>=HOLD_MS){
