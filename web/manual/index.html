@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Dimensional 1000 · Instruction sheet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182532;background:#dfe3e5;font:14px Arial,Helvetica,sans-serif}
+nav,aside{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:12px 3vw;background:#142534;color:white}
+nav b{margin-right:auto;letter-spacing:-.3px;font-size:16px}nav b span{color:#ff8262}
+button,select,.file{appearance:none;cursor:pointer;font:600 13px Arial;color:inherit;padding:9px 13px;border:1px solid #ffffff44;border-radius:4px;background:transparent}
+select{appearance:auto;padding:6px;color:#152735;background:white;border-color:#bbc4c6}
+button:hover,.file:hover{background:#ffffff20}button.on,#print{background:#ffdf6f;color:#172734;border-color:transparent}
+aside{background:white;color:#1c3143;gap:12px;border-bottom:1px solid #cad1d4}
+aside button,aside .file{border-color:#bbc4c6;padding:7px 10px}aside button:hover,aside .file:hover{background:#e8eef0}
+input[type=color]{vertical-align:middle;width:26px;height:24px;padding:1px;cursor:pointer}
+#status{margin-left:auto;font-size:13px;font-weight:bold}#status.bad{color:#b02010}
+#stage{padding:24px 0;overflow:auto}#frame{margin:auto;position:relative;box-shadow:0 6px 24px #102d3a2b}
+#book{--ink:#152939;--red:#cc421e;transform-origin:top left;width:297mm}
+.sheet{color:var(--ink);width:297mm;height:210mm;position:relative;background:#fff;display:grid;grid-template-columns:repeat(4,74.25mm);grid-template-rows:repeat(2,105mm);font-family:Arial,Helvetica,sans-serif}
+.sheet[hidden]{display:none}
+section{padding:6.4mm 5.6mm 5.7mm;position:relative;overflow:hidden}
+.inside{height:100%;display:flex;flex-direction:column;gap:2.1mm}
+.inside>*{flex-shrink:0}
+section.current{box-shadow:inset 0 0 0 1.5px #3286bc}section.full{box-shadow:inset 0 0 0 3px #d21b12}
+[contenteditable]{cursor:text;outline:none;overflow-wrap:anywhere;white-space:pre-line}
+[contenteditable]:hover,[contenteditable]:focus{background:#ffdb674a;outline:1px dashed #b79838}
+h1,h2,p,figure,dl,dd,dt{margin:0}
+h2{border-top:.65mm solid var(--ink);padding-top:1.55mm;font-weight:800;font-size:12.8pt;letter-spacing:-.38pt;line-height:1.05;display:flex;gap:1.5mm;align-items:baseline}
+h2 i{font:bold 10pt 'Courier New',monospace;font-style:normal;color:var(--red)}
+section[data-n="7"] p{font-style:italic}section[data-n="7"] h2{font-size:11.5pt}section[data-n="7"] small b{display:block;text-transform:uppercase}
+figure{display:flex;justify-content:center;align-items:center;width:100%;height:var(--h,32mm)}
+figure svg,figure img{height:100%;width:100%;object-fit:contain;display:block}
+svg{overflow:visible}
+p,dl{font-size:calc(8.35pt * var(--sz,1));line-height:1.23;letter-spacing:-.04pt}
+p strong,dt{font-weight:bold}
+dl{display:grid;grid-template-columns:auto 1fr;column-gap:1.9mm;row-gap:1.1mm}
+dt{color:var(--red)}
+small{font-size:calc(7.5pt * var(--sz,1));line-height:1.21;display:block;padding-top:1.55mm;border-top:.22mm solid var(--ink);margin-top:auto}
+small b{color:var(--red);font-size:.93em;letter-spacing:.1pt}
+.cover .inside{gap:1.5mm}
+.brand{font:bold 7pt Arial;letter-spacing:.62pt;text-transform:uppercase;display:flex;align-items:center;gap:1.5mm;border-top:.65mm solid;padding-top:1.45mm}
+.brand svg{height:4.7mm;width:7mm}
+h1{font-size:24pt;line-height:.91;letter-spacing:-1.3pt;font-weight:900;margin-top:1.2mm}
+h1 em{display:block;color:var(--red);font:bold italic 26pt/.93 Arial;letter-spacing:-1.3pt;position:relative}
+h1 em:after{position:absolute;content:"";left:22mm;right:0;top:1.2mm;height:1.3mm;background:currentColor;box-shadow:0 2mm,0 4mm}
+.cover p{font-size:calc(8.4pt * var(--sz,1));font-weight:bold}
+.cover small{font:bold 7pt/1.1 Arial;letter-spacing:.45pt;display:flex;justify-content:space-between}
+.guides{position:absolute;inset:0;pointer-events:none}
+.guides span{position:absolute;display:block;border-left:.19mm dashed #74849480;top:0;bottom:0}
+.guides span:last-child{top:50%;width:100%;height:0;border-left:none;border-top:.19mm dashed #74849480}
+.guides span:before,.guides span:after{content:'';position:absolute;top:3.4mm;left:-.16mm;height:1.8mm;border-left:.28mm solid var(--ink)}
+.guides span:after{top:auto;bottom:3.4mm}
+.guides span:last-child:before,.guides span:last-child:after{top:-.16mm;left:3.4mm;width:1.8mm;height:0;border-left:none;border-top:.28mm solid var(--ink)}
+.guides span:last-child:after{left:auto;right:3.4mm}
+#book.clean .guides{display:none}
+footer{max-width:1120px;padding:0 16px 24px;margin:auto;font:14px/1.5 Arial;color:#29404c}
+footer details{margin-top:8px}summary{cursor:pointer;font-weight:bold}
+@page{size:297mm 210mm;margin:0}
+@media print{
+ html,body,#frame,#stage,#book{background:white!important;padding:0!important;margin:0!important;overflow:visible!important;transform:none!important;box-shadow:none!important;width:297mm!important;height:auto!important}
+ nav,aside,footer{display:none!important}.sheet,.sheet[hidden]{display:grid!important;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet:last-child{break-after:auto}section{box-shadow:none!important}[contenteditable]{background:none!important;outline:none!important}
+ .guides span:not(:last-child){border-left-color:transparent}.guides span:last-child{border-top-color:transparent}
+}
+</style>
+<nav><b><span>◉</span> PD 1000　/　Manual editor</b><button id="en" class="on">Recto · EN</button><button id="fr">Verso · FR</button>
+<button id="save">Save editable HTML</button><button id="export">Export JSON</button><label class="file">Import JSON<input id="import" type="file" accept=".json" hidden></label><button id="print">Print / PDF</button></nav>
+<aside>
+<label>Panel <select id="panel"></select></label>
+<label>Drawing <select id="art"></select></label>
+<label class="file">Replace image<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+<label>Height <input id="height" type="range" min="14" max="52" style="width:76px;vertical-align:middle"></label>
+<label>Text <select id="size"></select></label>
+<label>Ink <input type="color" value="#cc421e" id="color"></label>
+<label><input id="fold" type="checkbox" checked> Fold marks</label>
+<button id="reset">Reset panel</button><span id="status"></span>
+</aside>
+<div id="stage"><div id="frame"><main id="book"></main></div></div>
+<footer>Click any text to edit it. Select a panel to change the drawing or type size. Changes stay in this browser when local storage is available. Save an editable HTML copy to keep a portable version.
+<details open><summary>Print & fold · Impression et pliage</summary>
+A4 landscape, 100%, double-sided, flip on the short edge. Set margins to none and turn off headers. Only small edge marks print. Start English side up. Fold the bottom half behind the top. Fold the three vertical creases like an accordion, tucking panel 01 behind the cover. The folded guide measures 74.25 × 105 mm.<br>
+A4 paysage, taille réelle, recto verso, bord court. Sans marges ni en-têtes. Face anglaise vers vous, rabattez le bas derrière le haut. Pliez en accordéon en glissant le volet 01 derrière la couverture. Format fermé 74,25 × 105 mm.</details></footer>
+<script id="embedded" type="application/json">null</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const R='var(--red)',K='var(--ink)',W='white';
+const rect=(x,y,w,h,r=0,fill='none',sw=1.5,stroke=K)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const dot=(x,y,r,fill=W,sw=1.3,stroke=K)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const line=(d,sw=1.4,stroke=K,fill="none")=>`<path d="${d}" stroke="${stroke}" stroke-width="${sw}" fill="${fill}"/>`;
+const txt=(x,y,t,size=10,color=K,weight=700,anchor='middle')=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-weight="${weight}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${t}</text>`;
+const g=(x,y,s,inner)=>`<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+const svg=(w,h,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const logo=svg(38,25,seq(4,i=>`<ellipse cx="${11+i*5}" cy="12.5" rx="8" ry="11" stroke="${R}" stroke-width="2.1" fill="none" transform="rotate(32 ${11+i*5} 12.5)"/>`));
+const tag=(x,y,n)=>dot(x,y,7.7,R,0)+txt(x,y+3.45,n,10.5,W);
+function button(x,y,k){
+ const icons=[line('M-3.8 2.7L0 -3.8L3.8 2.7Z'),line('M-3.8 -2.7L0 3.8L3.8 -2.7Z'),line('M0 -5V0 M-3 -3A4.4 4.4 0 1 0 3 -3'),line('M-4 -1H1A3 3 0 1 1 -1 4M-4 -1L-1 -4M-4 -1L-1 1.5'),txt(0,3.8,'M',10.7),rect(-4.6,-1.7,9.2,5,1.3,W,1.2)+rect(-3.1,-5,6.2,3,0,W,1.2)+rect(-3,1.3,6,3,0,W,1.2)];
+ return g(x,y,1,dot(0,0,10.7,W,1.6)+dot(0,0,8.7,W,.8)+icons[k]);
+}
+function back(){
+ return rect(156,1,16,5,2,W)+rect(0,4,202,170,28,W,2)+line('M2 32Q8 16 26 16H178Q196 16 201 29M0 127L15 135H186L202 127M16 42V135Q20 167 37 173M186 39V135Q182 167 165 173',1)+
+ dot(26,28,23,W,1.7)+dot(26,28,20)+dot(26,28,16,K)+dot(26,28,10)+dot(29,25,3,K,0)+rect(145,17,42,22,10,W)+rect(148,20,36,16,8)+dot(155,28,1.5,K)+dot(176,28,2,R,0)+
+ rect(45,41,112,90,13,W,1.9)+rect(48,44,106,84,11,W,.8)+rect(56,53,90,66,2,W,1.35)+seq(6,i=>button(i<3?29:173,68+23*(i%3),i))+
+ line('M1 82H-2V94H1M201 82H204V94H201')+line('M6 138L17 144M194 138L184 144',.9);
+}
+function front(open=false){
+ let b=rect(23,1,19,4,2,W)+rect(1,4,200,170,31,W,2.4)+line('M2 69H200M2 57H200M15 73H187M39 74V134Q39 167 55 174M163 74V134Q163 167 147 174M2 132H200',1.25)+
+ rect(22,16,38,34,8,W,1.7)+rect(142,16,38,34,8,W,1.7)+seq(36,i=>dot(148+5.25*(i%6),21+4.8*Math.floor(i/6),1.25,K,.5))+
+ dot(101,33,27,W,2)+dot(101,33,22,K)+dot(101,33,13,W,0)+line('M42 77H160',4);
+ if(open)b+=rect(40,78,122,84,0,W)+line('M60 106L70 85H151L145 106',2,K,W)+line('M61 100H145C157 100 157 150 145 150H61Z',2,K,W)+
+ `<ellipse cx="61" cy="125" rx="10" ry="25" fill="white" stroke="${K}" stroke-width="2"/><ellipse cx="61" cy="125" rx="4" ry="12" fill="none" stroke="${K}" stroke-width="2"/>`+
+ line('M1 186H201Q197 223 160 223H40Q5 223 1 186Z',2,K,W)+rect(79,170,44,32,1,W,2)+rect(43,209,116,7,1,W,1.6)+
+ line('M9 123H39L29 117M39 123L29 129M193 123H165L175 117M165 123L175 129',3.3,R);
+ else b+=line('M47 78L57 125H164Q151 100 156 78Z',1.8,K,W)+txt(105,111,'2 cm',23,R)+line('M177 78V124M170 78H184M170 124H184',2.4,R);
+ return b;
+}
+function landscape(){
+ const branch=(x,y,n,a,l)=>{
+   let X=x+Math.sin(a)*l,Y=y-Math.cos(a)*l;
+   return line('M'+x.toFixed(1)+' '+y.toFixed(1)+'L'+X.toFixed(1)+' '+Y.toFixed(1),.65+n*.52)+
+    (n?branch(X,Y,n-1,a-.37-.08*Math.cos(x),l*.72)+branch(X,Y,n-1,a+.59,l*.83):dot(X,Y,1.35,K,0));
+ };
+ return line('M0 56Q38 36 73 58T154 45M0 65H154M0 73H154M0 77L54 69M140 78L115 70',1)+
+ rect(12,40,36,23,0,W)+line('M6 40L30 26L54 40Z',1.5,K,K)+rect(18,47,8,7)+rect(32,47,9,16)+
+ line('M105 63V42H151V63M108 41V35H130V41')+seq(7,i=>rect(109+6*i,47,2,7,0,K,.3))+
+ branch(77,70,5,-.05,20)+seq(7,i=>line('M'+(54+6*i)+' 69l4 -3',.9));
+}
+const stripe=(x,y,n,dx=2.2)=>seq(n,i=>{let h=1+Math.abs(Math.sin(i*.7)*Math.cos(i*.32))*(Math.abs(i-n/2)<n*.13?13:5);return line('M'+(x+i*dx)+' '+(y-h)+'v'+2*h,1.3,Math.abs(i-n/2)<n*.13?R:K)});
+function art(id,fr){
+ const t=(a,b)=>fr?b:a;
+ if(id==='cover')return svg(252,181,g(23,3,1,back())+g(80,66,.57,landscape())+line('M111 83v-6h7M142 83v-6h-7M111 95v6h7M142 95v6h-7M122 89H131M126 85v8',1.55,R)+stripe(82,114,41,2.1));
+ if(id==='keys')return svg(280,200,g(39,20,1,back())+line('M18 88H55M18 134H55M224 88H262M224 111H262M224 134H262M203 20V10H229',1.55,R)+tag(11,88,1)+tag(11,134,2)+tag(269,88,3)+tag(269,111,4)+tag(269,134,5)+tag(236,10,6));
+ if(id==='roll')return svg(446,235,g(2,6,1,front(true))+g(245,6,1,front())+line('M207 94H239M231 86L239 94L231 102',3.3,R)+txt(343,211,t('CLOSE','FERMER'),16,K));
+ if(id==='survey')return svg(226,136,rect(5,2,216,132,7,W,2)+g(14,3,1.1,landscape())+line('M81 38V28H92M116 28H127V38M81 62V72H92M116 72H127V62M98 50H110M104 44V56',2.2,R)+stripe(17,114,80)+`<g transform="translate(201 11) rotate(90)">${stripe(0,0,40,2.2)}</g>`+txt(25,126,'X',9)+txt(211,18,'Y',9));
+ if(id==='lock')return svg(242,112,rect(1,1,152,109,6,W,2)+rect(7,7,140,21,2,K)+txt(77,21,t('CONTACT','CONTACT'),11,W)+txt(14,43,'X',10)+stripe(25,39,52)+txt(14,62,'Y',10)+stripe(25,60,52)+line('M9 74H144',1)+txt(77,94,t('RESONANCE   100%','RÉSONANCE   100%'),11,K)+g(161,36,.38,back())+line('M183 4V26H222V34M216 28L222 34L228 28',2.2,R)+txt(210,14,'1 s',15,R));
+ if(id==='paper'){
+   let being=seq(9,i=>line('M38 61Q'+(74-i*3)+' '+(65-i*4)+' 77 41Q'+(85+3*i)+' '+(70-i*4)+' 111 57M77 41Q'+(85+i*2)+' 25 111 26',.86,K));
+   return svg(290,137,rect(1,1,288,135,0,W,1.4)+g(24,12,1.15,landscape()+being)+line('M20 5V132M210 6V131',.7)+
+   '<g transform="translate(13 127) rotate(-90)">'+txt(0,0,'POCKET DIMENSIONAL 1000',8,K,700,'start')+'</g>'+
+   stripe(28,116,76)+txt(246,18,'ID 01',13)+txt(246,33,t('THRESHOLD','GARDE-'),8.7)+txt(246,43,t('GUARD','SEUIL'),8.7)+line('M219 47H277')+
+   ['83.8 %','+0.4 s','162 Hz','44'].map((v,i)=>txt(245,58+21*i,fr?v.replace('.',','):v,12)).join(''));
+ }
+ if(id==='route')return svg(240,118,line('M7 111V9H116M145 9H233V111M9 25H65V60H9M9 53H64M156 13V68H232M156 59H232M174 21H212V50H174Z',1.5)+line('M116 9V37M145 9Q143 36 116 37',1)+
+ seq(12,i=>line('M'+(15+i*4)+' 28v21',.65))+seq(6,i=>line('M'+(161+i*13)+' 112l-7 -26',.8))+
+ g(107,62,.9,seq(9,i=>`<ellipse cx="0" cy="-12" rx="4" ry="12" transform="rotate(${i*40})" stroke="${K}" stroke-width="1.4" fill="white"/>`)+dot(0,0,4,K))+
+ line('M53 98L83 62L90 82Z M153 100L136 65L122 84Z',1.3,R)+line('M71 101H134M127 96L134 101L127 106',1.9,R)+tag(48,103,'A')+tag(158,104,'B'));
+ if(id==='care')return svg(260,68,
+   dot(34,28,12,W,1.8)+seq(12,i=>`<g transform="rotate(${30*i} 34 28)">${line('M34 9V3',1.6)}</g>`)+line('M10 52L57 4',3,R)+
+   line('M72 4V60M177 4V60',.8)+g(83,8,.95,rect(4,4,70,44,2,W,1.5)+line('M5 8L39 31L74 8M6 46L28 25M72 46L51 25',1.5)+line('M64 46L70 53L85 37',3,R))+
+   line('M205 41H239M205 49H239M208 32C197 21 222 19 211 5M221 32C210 21 235 19 224 5M234 32C223 21 248 19 237 5',1.8)+line('M196 55L247 3',3,R));
+ return '';
+}
+function content(fr){
+ const t=(a,b)=>fr?b:a;
+ return [
+ {title:'Pocket\nDimensional',sub:'1000',brand:t('Interplanar Optical Works','Optique Interplanaire'),type:'cover',h:36,body:[t('The smallest, most accessible resonant anomaly survey camera on the market!','Le plus petit et le plus accessible des appareils de détection d’anomalies résonantes !')],note:t('INSTRUCTIONS','MODE D’EMPLOI'),key:t('EN · 01','FR · 01')},
+ {title:t('Camera controls','Commandes'),type:'keys',h:37,rows:[
+ ['1',t('Up · Switch the lamp on or off.','Haut · Allumer ou éteindre la lampe.')],
+ ['2',t('Power · Hold for 3 s to switch off.','Marche · Maintenir 3 s pour éteindre.')],
+ ['3',t('Back · Cancel. Hold in the finder to change lenses.','Retour · Annuler. Maintenir en visée pour changer d’objectif.')],
+ ['4',t('M · Tap for language, hold for sound.','M · Appui bref, langue. Long, son.')],
+ ['5',t('Print · Same action as the shutter.','Imprimer · Même effet que le déclencheur.')],
+ ['6',t('Shutter · Capture and print.','Déclencheur · Capturer et imprimer.')]],key:t('CONTENTS','COFFRET'),note:t('Camera and two rolls of thermal paper.','Appareil et deux rouleaux de papier thermique.')},
+ {title:t('Load the paper','Charger le papier'),type:'roll',h:31,rows:[
+ ['A',t('Switch off. Open the paper door below the main lens.','Éteignez l’appareil. Ouvrez la trappe sous l’objectif principal.')],
+ ['B',t('Set the roll in the cradle as shown. Draw the free end up to the slot.','Posez le rouleau comme indiqué. Amenez le papier vers la fente.')],
+ ['C',t('Leave 2 cm outside. Close the door evenly on both sides.','Laissez dépasser 2 cm. Refermez la trappe des deux côtés.')]],key:t('BLANK PAPER','PAPIER BLANC'),note:t('Check the roll direction. Only one side records a presence.','Vérifiez le sens du rouleau. Une seule face enregistre les présences.')},
+ {title:t('Who else is home?','Qui vit chez vous ?'),type:'survey',h:34,body:[t('Check your home’s resonance level. Switch on and sweep slowly across a doorway, a curtain or the branches outside.','Mesurez la résonance de votre foyer. Allumez l’appareil et balayez lentement un seuil, un rideau ou les branches dehors.'),t('Watch both traces. X reads across the scene. Y reads from top to bottom. Look for a peak near the centre of each.','Observez les deux tracés. X lit la scène de gauche à droite. Y la lit de haut en bas. Cherchez un pic au centre de chacun.')],key:t('NORMAL','NORMAL'),note:t('The blue finder shows interdimensional resonance. The being appears only on paper.','Le viseur bleu indique la résonance interdimensionnelle. L’être apparaît uniquement sur le papier.')},
+ {title:t('One press','Un seul geste'),type:'lock',h:28,rows:[
+ ['1',t('Hold the cross still for one second. The camera signals when it detects the anomalous resonance of an interdimensional being.','Immobilisez la croix une seconde. L’appareil vous alerte dès qu’il détecte la résonance anormale d’un être interdimensionnel.')],
+ ['2',t('When the bar turns green, press the shutter once. Your Pocket Dimensional 1000 automatically prints a dimensional receipt.','Quand la barre passe au vert, déclenchez une fois. Votre Pocket Dimensional 1000 imprime automatiquement un reçu dimensionnel.')]],key:t('PAPER EXIT','SORTIE PAPIER'),note:t('Keep the slot clear. Wait for the motor to stop before tearing off your receipt.','Dégagez la fente. Attendez l’arrêt du moteur avant de détacher le reçu.')},
+ {title:t('Read the receipt','Lire le reçu'),type:'paper',h:29,rows:[
+ [t('Tether','Ancrage'),t('How firmly the being holds to the edges of this room.','Force du lien entre l’être et les contours de la pièce.')],
+ [t('Drift','Dérive'),t('Seconds ahead of or behind the moment of capture.','Avance ou retard en secondes sur l’instant du relevé.')],
+ [t('Pulse','Pouls'),t('Rate at which the outline returns.','Fréquence de retour du contour.')],
+ [t('Ubiquity','Ubiquité'),t('Number of simultaneous attachments.','Nombre d’attaches simultanées.')]],key:t('ID 01–237','ID 01–237'),note:t('The number identifies the species. Two individuals can share a number.','Le numéro désigne l’espèce. Deux individus peuvent porter le même numéro.')},
+ {title:t('Survey a room','Explorer une pièce'),type:'route',h:30,body:[t('Start at A. Take a reading at the edge of a familiar object. Note the place and time on the back of the receipt.','Au point A, visez le bord d’un objet familier. Notez le lieu et l’heure au dos du reçu.'),t('Take one step to B. Aim at the same edge. Compare the ID numbers and trace the points where each outline touches the room.','Faites un pas vers B. Visez le même bord. Comparez les numéros et repérez les points de contact des silhouettes avec la pièce.')],key:t('FIELD NOTE 07','NOTE DE TERRAIN 07'),note:t('If the same being appears in two rooms, check whether the rooms share a wall.','Si le même être occupe deux pièces, vérifiez si elles ont un mur commun.')},
+ {title:t('Important information','Informations importantes'),type:'care',h:16,body:[
+ t('Thermal impressions naturally fade over time. This is a normal characteristic of the recording medium.','Les impressions thermiques s’effacent naturellement avec le temps. Il s’agit d’une caractéristique normale du support d’enregistrement.'),
+ t('The Pocket Dimensional 1000 does not attract, repel or otherwise influence interdimensional beings.','Le Pocket Dimensional 1000 n’attire pas les êtres interdimensionnels, ne les repousse pas et n’exerce sur eux aucune autre influence.'),
+ t('The absence of a detectable resonance does not guarantee the absence of an interdimensional being.','L’absence de résonance détectable ne garantit pas l’absence d’un être interdimensionnel.')],
+ key:t('For recreational use only.','USAGE RÉCRÉATIF UNIQUEMENT.'),note:t('Not suitable for professional dimensional surveying.','Ne convient pas aux relevés dimensionnels professionnels.')}
+ ].map((p,i)=>({...p,sz:[105,100,110,105,105,110,110,105][i]}));
+}
+const drawings=['cover','keys','roll','survey','lock','paper','route','care'];
+const labels=['Camera','Buttons','Paper roll','Viewfinder','Analysis','Receipt','Survey','Storage'];
+const storage='pd1000.leaflet.2',base=()=>({format:'PD1000-fold-1',color:'#cc421e',fold:true,en:content(false),fr:content(true)});
+let data=base(),side='en',index=0,local=true;
+function check(d){
+ const clean=base();
+ if(d.format!==clean.format||!/^#[0-9a-f]{6}$/i.test(d.color)||typeof d.fold!=='boolean')throw Error('Unknown file');
+ clean.color=d.color;clean.fold=d.fold;
+ for(let lang of ['en','fr'])clean[lang].forEach((p,i)=>{
+  let from=d[lang][i];
+  if(!drawings.includes(from.type)||!Number.isInteger(from.h)||from.h<14||from.h>52||![85,90,95,100,105,110,115].includes(from.sz))throw Error('Invalid settings');
+  for(let key in p){
+   const copy=(a,b)=>{if(Array.isArray(a))return a.map((v,j)=>copy(v,b[j]));if(typeof a!==typeof b)throw Error('Invalid field');return b};
+   p[key]=copy(p[key],from[key]);
+  }
+  if(from.photo){if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(from.photo))throw Error('Image format');p.photo=from.photo}
+ });
+ return clean;
+}
+const embedded=JSON.parse($('embedded').textContent);
+try{data=check(embedded||JSON.parse(localStorage.getItem(storage))||base())}catch{}
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const editable=(key,value)=>`<span contenteditable="plaintext-only" spellcheck="false" data-key="${key}">${esc(value)}</span>`;
+function panel(p,i,fr){
+ const e=k=>editable(k,p[k]);
+ const title=i?`<h2><i>0${i}</i>${e('title')}</h2>`:`<div class="brand">${logo}${e('brand')}</div><h1>${e('title')}<em>${e('sub')}</em></h1>`;
+ const image=p.photo?'<img alt="" src="'+p.photo+'">':art(p.type,fr);
+ return `<section class="${i?'':'cover'}" data-n="${i}" style="--sz:${p.sz/100};--h:${p.h}mm"><div class="inside">${title}<figure>${image}</figure>`+
+ (p.body?p.body.map((v,j)=>'<p>'+editable('body.'+j,v)+'</p>').join(''):'')+
+ (p.rows?'<dl>'+p.rows.map(([a,b],j)=>'<dt>'+editable('rows.'+j+'.0',a)+'</dt><dd>'+editable('rows.'+j+'.1',b)+'</dd>').join('')+'</dl>':'')+
+ `<small><b>${e('key')}</b> ${e('note')}</small></div></section>`;
+}
+const pick=()=>data[side][index];
+const langs=['en','fr'];
+function fit(){
+ let scale=Math.min(1.25,Math.max(.63,(innerWidth-32)/$('book').offsetWidth));
+ $('book').style.transform='scale('+scale+')';$('frame').style.width=$('book').offsetWidth*scale+'px';$('frame').style.height=$('book').offsetHeight*scale+'px';
+}
+function measure(){
+ let failures=[];
+ for(let lang of langs){
+  let page=$(lang+'Sheet'),hidden=page.hidden;page.hidden=false;
+  page.querySelectorAll('.inside').forEach((el,i)=>{
+   let bad=el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1;
+   el.parentElement.classList.toggle('full',bad);
+   if(bad)failures.push(lang.toUpperCase()+' '+String(i).padStart(2,'0'));
+  });
+  page.hidden=hidden;
+ }
+ $('status').classList.toggle('bad',!!failures.length);
+ $('status').textContent=failures.length?'Overflow · '+failures.join(', '):local?'16 panels fit · A4':'16 panels fit · Save a copy';
+ return !failures.length;
+}
+function persist(){
+ try{localStorage.setItem(storage,JSON.stringify(data));local=true}catch{local=false}
+ measure();
+}
+function select(i){
+ index=i;$('panel').value=i;
+ for(let el of document.querySelectorAll('section'))el.classList.toggle('current',+el.dataset.n===i&&!el.parentElement.hidden);
+ $('art').value=pick().photo?'custom':pick().type;$('height').value=pick().h;$('size').value=pick().sz;
+}
+function render(){
+ $('book').innerHTML=langs.map(lang=>`<div class="sheet" lang="${lang}" id="${lang}Sheet" ${lang===side?'':'hidden'}>${data[lang].map((p,i)=>panel(p,i,lang==='fr')).join('')}<div class="guides">${seq(3,i=>'<span style="left:'+(i+1)*25+'%"></span>')}<span></span></div></div>`).join('');
+ $('book').style.setProperty('--red',data.color);$('color').value=data.color;$('fold').checked=data.fold;$('book').classList.toggle('clean',!data.fold);
+ $('panel').innerHTML=data[side].map((p,i)=>'<option value="'+i+'">'+(i?'0'+i:'Cover')+' · '+esc(p.title.replace('\n',' ').slice(0,25))+'</option>').join('');
+ langs.forEach(l=>$(l).classList.toggle('on',side===l));
+ select(index);fit();measure();
+}
+$('art').innerHTML=drawings.map((d,i)=>'<option value="'+d+'">'+labels[i]+'</option>').join('')+'<option value="custom" disabled>Image</option>';
+$('size').innerHTML=[85,90,95,100,105,110,115].map(n=>'<option value="'+n+'">'+n+'%</option>').join('');
+langs.forEach(l=>$(l).onclick=()=>{side=l;render()});
+$('panel').onchange=e=>{select(+e.target.value);document.querySelector('.current').scrollIntoView({block:'nearest',inline:'nearest'})};
+$('book').addEventListener('pointerdown',e=>{let s=e.target.closest('section');if(s)select(+s.dataset.n)});
+$('book').addEventListener('input',e=>{
+ const target=e.target.closest('[data-key]');if(!target)return;
+ select(+target.closest('section').dataset.n);const path=target.dataset.key.split('.'),key=path.pop();
+ path.reduce((a,k)=>a[k],pick())[key]=target.innerText.replace(/\n$/,'');persist()
+});
+function update(){render();persist()}
+$('art').onchange=e=>{pick().type=e.target.value;delete pick().photo;update()};
+$('height').oninput=e=>{pick().h=+e.target.value;document.querySelector('.current').style.setProperty('--h',pick().h+'mm');persist()};
+$('size').onchange=e=>{pick().sz=+e.target.value;update()};
+$('color').oninput=e=>{data.color=e.target.value;$('book').style.setProperty('--red',data.color);persist()};
+$('fold').onchange=e=>{data.fold=e.target.checked;update()};
+$('reset').onclick=()=>{if(confirm('Restore this panel to its original design?')){data[side][index]=base()[side][index];update()}};
+$('photo').onchange=e=>{
+ const file=e.target.files[0],p=pick();if(!file)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type))return alert('Use a PNG, JPEG or WebP.');
+ let reader=new FileReader();reader.onload=()=>{p.photo=reader.result;update()};reader.readAsDataURL(file);e.target.value='';
+};
+$('import').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{const d=check(JSON.parse(await file.text()));if(confirm('Replace both sides with this file?')){data=d;update()}}catch{alert('Choose a PD1000 manual JSON file.')}
+};
+function download(name,body,type){
+ const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download='PD1000-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+$('export').onclick=()=>download('manual.json',JSON.stringify(data,null,2),'application/json');
+$('save').onclick=()=>{
+ const root=document.documentElement.cloneNode(true);
+ root.querySelector('#embedded').textContent=JSON.stringify(data).replaceAll('<','\\u003c');
+ root.querySelector('#book').replaceChildren();root.querySelector('#panel').replaceChildren();
+ download('editable.html','<!doctype html>\n'+root.outerHTML,'text/html;charset=utf-8');
+};
+$('print').onclick=()=>{if(measure())window.print();else alert('Shorten the marked text or reduce the drawing height first.')};
+addEventListener('resize',fit);render();
+</script></html>
