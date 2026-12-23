@@ -1,13 +1,11 @@
 --- a/printer_stock.h
 +++ b/printer_stock.h
-@@ -14,5 +14,4 @@
+@@ -14,4 +14,3 @@
  #define PST_PASSES 32u                  /* stock: 32 passes per half-line (0x0204ae10), two half-lines per line (0x0204ae28) */
 -#define PST_PRINT_LINES_MAX 512u        /* the photo: stock size for a 4:3 picture (0x02049cfc..0x02049d30: width (3 * 128 * w / h) & ~31 = 512 for
 -                                         * 640 x 480, height 384); about 64 mm at the assumed 8 lines per mm */
 +#define PST_PRINT_LINES_MAX 736u        /* Full PD1000 receipt. The head still has 384 dots. */
--#define PST_POST_FEED_LINES 80u         /* stock: 40 x two calls of the four-half-step routine after a print (0x0204afb8..0x0204afe0) */
-+#define PST_POST_FEED_LINES 120u        /* 80 factory rows + 40 extra for the tear bar. Motor only. */
- #define PST_FEED_LONG_LINES 160u        /* DOWN held 1 s: printer3's long feed */
+ #define PST_POST_FEED_LINES 80u         /* stock: 40 x two calls of the four-half-step routine after a print (0x0204afb8..0x0204afe0) */
 @@ -50,13 +49,12 @@
  /* ---- hard limits on time ----------------------------------------------------------------------------------------------------------
 - * printer4 measured on the camera 20.0 ms per printed line (48 lines, its thermistor read after every line included) and printer3 13.34 ms
@@ -24,7 +22,7 @@
 + * Measured print time ~20.0 ms per line, estimated 20.3 with every strobe capped.
 + * Allow 22 ms per printed line. This is a deadline, never a motor or pulse delay.
 + * The 18 s supply guard starts independently before PB6 rises and spans the feed.
-+ * Budget 14 ms per blank row (measured 13.34 ms) plus 128 ms setup. */
++ * Reserve 20 ms per final feed line (measured 13.34 ms) plus 200 ms setup. */
 +#define PST_LINES_MAX 200u
 +#define PST_PRINT_LINE_MS 22u
 +#define PST_PRINT_CAP_MS(lines) ((lines) * PST_PRINT_LINE_MS)
@@ -35,7 +33,7 @@
 @@ -65,3 +63,3 @@
  _Static_assert(PST_FEED_LONG_LINES <= PST_LINES_MAX && PST_POST_FEED_LINES <= PST_LINES_MAX, "feeds within the per-press limit");
 -_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS + PST_MOTION_CAP_MS + 1000u, "the supply cap leaves room for a full print and feed");
-+_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS(PST_PRINT_LINES_MAX) + PST_POST_FEED_LINES * 14u + 128u, "reserve time for setup and final feed");
++_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS(PST_PRINT_LINES_MAX) + PST_POST_FEED_LINES * 20u + 200u, "the supply cap leaves room for the expected 80-line feed");
  _Static_assert(PST_SUPPLY_CAP_MS <= 18000u, "PB6 on at most 18 s per press");
 @@ -118,3 +116,3 @@
  #define PST_LINE_LOG 200u

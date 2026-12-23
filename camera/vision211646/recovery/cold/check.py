@@ -21,7 +21,7 @@ def run(name,image,*keys,game=False):
     if game:
         require('entry 02180000 stack 00004f38' in s and 'entry 0010385c' not in s,'game route')
         require(m['build_id'] in s and 'printer not ready' not in s,'game identity or printer')
-        require('print done lines 736 feed 120 strobes 47104' in s and 'therm 736 paper 1472 cap_ms 16192' in s,'print')
+        require('print done lines 736 feed 80 strobes 47104' in s and 'therm 736 paper 1472 cap_ms 16192' in s,'print')
         subprocess.run([sys.executable,str(CAM/'landscape/check_continuous.py'),name+'.head'],cwd=work,check=True)
     else:
         require('entry 0010385c stack 00004f38' in s and 'entry 02180000' not in s and 'CPU clock 96000000 Hz' in s,name)
