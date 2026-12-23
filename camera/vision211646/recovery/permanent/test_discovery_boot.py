@@ -18,7 +18,7 @@ def page(bank, slot, bits):
     return record.ljust(248, b'\xff') + head
 
 
-def capture(args, original, label):
+def capture(args, original, label, late_shutter=False):
     with tempfile.TemporaryDirectory() as d:
         src, dst = Path(d)/'before.bin', Path(d)/'after.bin'
         src.write_bytes(original)
@@ -32,7 +32,12 @@ def capture(args, original, label):
                '--trace', '--flash', src, '--flash-id', '856015', '--flash-out', dst,
                '--timer3', '--te-ms', '16.7', '--scene', scene,
                '--key', '6.5:M:0.23', '--key', '8.3:SHUTTER:0.23', '--seconds', '12']
+        if late_shutter:
+            # This gesture used to trap the player in the RAM rehearsal.
+            cmd.extend(['--key','3.2:SHUTTER:0.55'])
         log = subprocess.run(cmd, check=True, capture_output=True, timeout=160).stderr
+        assert b'USB rehearsal' not in log and b'PD1000 UPDATER' not in log
+        assert log.index(b'LCD control a800 = 00000033') < log.index(b'backlight ON') < log.index(b'first frame')
         outcome = re.search(rb'PD1000 family (\d+) (\w+)', log)
         assert outcome and outcome[2].decode() == label and b'EXCEPTION' not in log, log[-1200:]
         if label == 'KNOWN':
@@ -51,6 +56,8 @@ def main():
     pkg = args.pd2.read_bytes()
     assert len(image) == 0x200000 and image[BASE:END] == b'\xff' * 8192
     assert 56 < len(pkg) <= 56 + 0x1f8000 - 0x27000
+    code = pkg[56:56+struct.unpack_from('<I', pkg, 16)[0]]
+    assert b'PD1000-USB-RAM1\0' in code and b'USB TEST' not in pkg
     image[0x26000:0x26038] = pkg[:56]
     image[0x27000:0x27000+len(pkg)-56] = pkg[56:]
     did, first = capture(args, image, 'NEW')
@@ -73,7 +80,7 @@ def main():
     for bank in range(2):
         offset = BASE + bank*4096
         assert rolled[offset:offset+4096] == page(bank, 0, bits | mask) + b'\xff'*3840
-    assert capture(args, rolled, 'KNOWN') == (did, rolled)
+    assert capture(args, rolled, 'KNOWN', late_shutter=True) == (did, rolled)
     print(f'PASS DID {did}, first capture, double rollover, cold repeat with no write')
 
 

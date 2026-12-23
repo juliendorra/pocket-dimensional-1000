@@ -1,5 +1,19 @@
 """Apply to an exported 211646 printer5 tree only, before compilation."""
+from pathlib import Path
+from shutil import copyfile
+from dock.build import edit
+
 def prepare(app):
+    copyfile(Path(__file__).with_name('splash.h'),app/'splash.h')
+    # The pinned SDK lights the empty panel after reset. In Hunt, light it
+    # after the first completed DMA frame, including a startup error screen.
+    display=app.parent/'appotech-sdk/src/display_st7789.c'
+    source=edit(display.read_text(),'state=APX_DISPLAY_READY;apx_display_backlight(1);',
+                'state=APX_DISPLAY_READY;')
+    source=edit(source,'void apx_display_init(void) {',
+                'static int unlit;\nvoid apx_display_init(void) {\n    unlit=1;')
+    display.write_text(edit(source,'source=NULL;state=APX_DISPLAY_READY;\n                    last_transfer_ticks',
+        'source=NULL;state=APX_DISPLAY_READY;\n                    if(unlit){unlit=0;apx_display_backlight(1);}\n                    last_transfer_ticks'))
     usb = app.parent/'appotech-sdk/src/tusb/usb_tusb.c'
     source = usb.read_text()
     assert source.count('"JT5295 SDK Debug"') == 2 and 'string[40]' in source
@@ -19,7 +33,8 @@ def prepare(app):
         delay_ms(525);
     }"""))
     main = app/'main.c'
-    text = main.read_text()
+    text = edit(main.read_text(), '#include "game.h"', '#include "game.h"\n#include "splash.h"')
+    text = edit(text,'        game_init();','        game_init();\n        hunt_splash();')
     a = text.index('    screen_line(0, "PRINTER5', text.index('static void fail('))
     b = text.index('    screen_line(10,', a)
     text = text[:a] + '''    screen_line(0, "BUILD %.16s", APX_BUILD_ID);

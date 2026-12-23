@@ -8,11 +8,13 @@ After commissioning, power on to run the installed application. For updates, rel
 
 The first installer replaces parts of the factory application. It keeps the original startup header and bootstrap bytes, saves the affected application sectors in RAM and builds the independent recovery program before changing the entry. It does not install a game. The first restart should land on READY. No game code is needed for subsequent WebUSB installs.
 
-### Two startup screens can say READY
+### Startup and WebUSB
 
-Look at the top line. **PD1000 WEBUSB UPDATE** accepts installation packages. From power off, switch on, release POWER and immediately tap SHUTTER during the selector’s two-second window while the display is still dark.
+For a game update, turn on the camera, release POWER and immediately tap SHUTTER during the selector’s two-second window while the display is still dark. Check for **PD1000 WEBUSB UPDATE** and **READY**. On a normal boot, Hunt shows the Pocket Dimensional 1000 title while the sensor starts. Once the title appears, the startup window has closed.
 
-**PD1000 USB TEST** is a transfer rehearsal inside Hunt. Once the selector has handed over to Hunt, holding SHUTTER for 250 ms during the one-second game check enters that test. It checks a stream checksum and discards the bytes. RAM ONLY describes the test, even when Hunt launched from flash. When idle, hold POWER for three seconds to turn off and try the earlier gesture.
+The current installed Hunt target skips the one-second in-game SHUTTER test. It retains the bounded USB receiver. The browser, RC1 updater and selector look for the receiver marker in the game code. The marker is a compatibility check and cannot establish that the receiver runs. The independent RC1 updater is what makes installation possible before the game starts.
+
+Older games and the separate RAM rehearsal can show **PD1000 USB TEST** after a late SHUTTER hold. This test checks a stream checksum and discards the bytes. RAM ONLY describes the test, even when Hunt launched from flash. When idle, hold POWER for three seconds to turn off and try the earlier gesture.
 
 ## Hunt discoveries
 

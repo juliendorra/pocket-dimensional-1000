@@ -462,4 +462,12 @@ The host suite checked 237 species and simulated 9,731 interruptions. Physical t
 
 Hunt `6431881b5c8b0e86` counts saved DIDs directly from the accepted bitmap. The browser simulator counts its existing local flags. Both show progress between the discovery badge and the print action. The paper layout and NOR format are unchanged. The LCD tests cover both languages through 237/237. The earlier header test sampled a pixel now occupied by the three-letter DID prefix and number. It now checks the gap between the full identifier and the species name.
 
-The emulator showed NEW 1/237, KNOWN 1/237 after reboot, CONNUE 1/237 after upgrading the earlier discovery build, and NOUVELLE 237/237 with a seeded collection. We also reproduced both [READY screens](camera/vision211646/recovery/permanent/README.md#two-startup-screens-can-say-ready). An early SHUTTER tap entered the independent updater. A later hold entered the older USB checksum test inside Hunt. The counter build keeps the existing boot behavior.
+The emulator showed NEW 1/237, KNOWN 1/237 after reboot, CONNUE 1/237 after upgrading the earlier discovery build, and NOUVELLE 237/237 with a seeded collection. We also reproduced both [READY screens](camera/vision211646/recovery/permanent/README.md#startup-and-webusb). An early SHUTTER tap entered the independent updater. A later hold entered the older USB checksum test inside Hunt. The counter build keeps the existing boot behavior.
+
+## One startup gesture and the Pocket Dimensional 1000 title
+
+The permanent Hunt target no longer installs the RAM rehearsal’s USB TEST screen or its one-second key check. The real receiver and identifier remain in the application for compatibility with the deployed RC1 selector and WebUSB updater. The independent recovery program and its early SHUTTER route are untouched. The RAM rehearsal is still available separately.
+
+The staged display driver now enables the backlight when the first DMA frame finishes, including a startup error frame. Hunt renders its 320 × 240 title using the same display buffer as the viewfinder. Starting sensor setup immediately after queuing the title delayed the transfer until the sensor was ready. Waiting for the display to finish first made the title visible during sensor setup.
+
+In the 856015 emulator, build `769cbc05bfe8e234` lit the title at 3.32 s and received its first camera frame at 4.67 s. The previous build received its first frame at 5.60 s in the same scene. A 0.8 s SHUTTER tap reached the updater. A 3.2 s press held for 550 ms continued to the viewfinder. The simulated RC1 upgrade retained DID 195 with CONNUE 1/237. The rollover and repeat checks passed. Physical display timing remains unverified.

@@ -57,7 +57,9 @@ if solo:
         if link:
             import acoustic
             acoustic.prepare(app)
-else:
+elif not sensor:
+    # The standalone selector owns SHUTTER on installed cameras. Keep the
+    # actual receiver below for RC1 compatibility, without a second UI.
     for name in ['boot.h','gate.h']:
         shutil.copyfile(here/name,app/name)
     main=app/'main.c'
