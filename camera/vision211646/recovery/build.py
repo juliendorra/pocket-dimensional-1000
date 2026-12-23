@@ -4,7 +4,8 @@ import sys,subprocess,shutil
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent/'landscape'))
 import build as game
-sensor=sys.argv[3:]==["--sensor"]
+print_check=sys.argv[3:]==["--print-check"]
+sensor=print_check or sys.argv[3:]==["--sensor"]
 link=sys.argv[3:]==['--audio-link']
 audio=link or sys.argv[3:]==['--audio-clock']
 dock=sys.argv[3:]==["--dock"]
@@ -14,6 +15,7 @@ solo=first or permanent or dock or audio or sys.argv[3:]==['--standalone']
 if sys.argv[3:] and not (solo or sensor):raise ValueError('Unknown build mode')
 game.OUT=here.parent/'out'/('standalone' if solo else 'rehearsal')
 if sensor:game.OUT=here.parent/"out/sensor"
+if print_check:game.OUT=here.parent/"out/print-check"
 if dock:
     game.OUT=here.parent/'out/dock'
     subprocess.run([sys.executable,here/'dock/catalog.py'],check=True)
@@ -79,4 +81,4 @@ if first:
     from permanent.prepare import first as prepare_first
     s=prepare_first(app,s)
 debug.write_text(s)
-subprocess.run(['make','-j4','PREFIX='+str(Path(sys.argv[2]).resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'],cwd=app,check=True)
+subprocess.run(['make','-j4','PREFIX='+str(Path(sys.argv[2]).resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'+(' -DPD_PRINT_CHECK' if print_check else '')],cwd=app,check=True)

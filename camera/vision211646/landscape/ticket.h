@@ -152,10 +152,16 @@ static void capture_game(void){
     printf("PD1000 form %d links %u digest %08lx\n",morphology(),links,(unsigned long)checksum(photo_frame,640*480));
     analysis();
 }
+#ifdef PD_PRINT_CHECK
+#include "print_check.h"
+#endif
 static void print_game(int ok){
     if(!ok){notice(LANG("IMPRIMANTE INDISPONIBLE","PRINTER NOT READY"));wait_ms(1500);return;}
     notice(LANG("IMPRESSION...","PRINTING..."));
     ticket();
+#ifdef PD_PRINT_CHECK
+    mark_tail();
+#endif
     // The full raster already has the stride the print loop expects.
     _Static_assert(SLIP_WIDTH<=PST_PRINT_LINES_MAX && !(SLIP_WIDTH%2),"unsupported receipt");
     pst_buffer_figures(print_buffer,SLIP_WIDTH,&photo_info);
@@ -175,11 +181,16 @@ static void print_game(int ok){
     printf("PD1000 continuous ticks %lu supply %lu therm %u paper %u cap_ms %u\n",
         (unsigned long)(last.t_print_end-last.t_print_start),(unsigned long)(last.t_off-last.t_on),
         last.therm_line_reads,last.paper_halflines_checked,PST_PRINT_CAP_MS(SLIP_WIDTH));
+#ifdef PD_PRINT_CHECK
+    report_open=1;
+    print_report();
+#else
     notice(last.outcome==PST_DONE?LANG("TIRAGE TERMIN@","PRINT COMPLETE"):
            last.outcome==PST_REFUSED_NO_PAPER||last.outcome==PST_PAPER_OUT?LANG("PAS DE PAPIER","NO PAPER"):
            last.outcome==PST_REFUSED_HOT||last.outcome==PST_STOPPED_HOT?LANG("TROP CHAUD","TOO HOT"):
            LANG("IMPRESSION ARR@T@E","PRINT STOPPED"));
     wait_ms(1500);
+#endif
 }
 static void game_loop(int ok){
     uint32_t previous=0,since=0,offered=0;
@@ -199,12 +210,23 @@ static void game_loop(int ok){
         if(key==APX_BUTTON_POWER)continue;
         if(power_step){
             power_step=0;
+#ifdef PD_PRINT_CHECK
+            if(report_open){print_report();continue;}
+#endif
             if(state==FROZEN)analysis();
             else if(state==RUNNING)reset_lock();
             else if(state==FAILED)screen_show();
             else notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));
         }
         if(state==ABORTED)continue;
+#ifdef PD_PRINT_CHECK
+        if(report_open){
+            if(released&&press==APX_BUTTON_EXIT){
+                report_open=0;released=0;held=1;live_resume();
+            }
+            continue;
+        }
+#endif
         if(key==APX_BUTTON_MODE&&!held&&now-since>=HOLD_MS){
             held=1;sound_on^=1;
             if(sound_ready&&!sound_on)apx_audio_stop();
@@ -220,6 +242,9 @@ static void game_loop(int ok){
             if(accept)print_game(ok);
             memset(print_buffer,255,sizeof print_buffer);memset(photo_frame,0,sizeof photo_frame);memset(vu_grid,0,sizeof vu_grid);
             reset_lock();released=0;
+#ifdef PD_PRINT_CHECK
+            if(report_open)continue;
+#endif
             if(state!=ABORTED)live_resume();
         }else if(state==RUNNING&&released&&press==APX_BUTTON_UP){
             lamp_toggle();reset_lock();released=0;

@@ -393,3 +393,17 @@ Hunt build `942f549afd3755c7` shows a 30-segment gauge while POWER is down. The 
 In the 497 KiB emulator chain, RC1 verified the replacement, the camera produced a first frame and shutter recovery returned to the updater. A 1.75 s hold cancelled and a 3.72 s hold shut down on release. In a separate run, cancelling in analysis and pressing PRINT completed 736 image rows and 120 feed rows with 47,104 pulses. Physical tear clearance still needs a paper check.
 
 The updater separates connection, game selection and on-camera confirmation. A running game is identified before any package is sent. The browser reopens the same selected device and verifies its updater ID again immediately before transfer. The catalogue test covers language changes, browsing offline, an incorrect receiver, a receiver change, three byte-exact packages, bad acknowledgements and a malformed file.
+
+## Cut-off receipt with a blank margin
+
+A photograph from the owner shows the end of another receipt on the left, then a new receipt with text ending partway across the data column and a blank margin on the right. The margin alone cannot establish the motor travel after a particular job. We had treated a short feed as the likely cause without measuring the actual stop reason. There is no evidence yet that 80 blank rows were insufficient.
+
+The pre-gauge 120-row package `b46c9ac5abf5bb69` matched the app bytes in the emulator fixture. On a detailed test scene the last nonzero dot data reached row 733 of 736, with 47,104 strobe pulses and 480 final motor half-steps. This rules out a fixed cutoff at the photograph boundary for that run. It does not measure real paper travel, print-head voltage or the temperature of the owner's camera. The driver only enters the final feed after a successful print. A paper, thermal or time stop before completion skips that feed.
+
+### Optional Hunt print check
+
+Build with `python3 recovery/build.py "$VPC" "$PREFIX" --print-check` from the camera directory. Use the existing application packager with `out/print-check/printer5/build/pd1000.manifest.json`. This is a separate application build. The standard release and updater are unchanged.
+
+The four bars in the unused badge space end at rows 640, 672, 704 and 736. They enter the normal heat preflight. There is no change to the printer loop or its protection limits. After the printer shuts off, the camera shows completed image and feed rows, pulses, times, outcome number and raw thermistor readings (start, minimum, last). BACK returns to the viewfinder. These are software counts, not encoder measurements. A partial print with zero feed points to the reported stop condition. Full counts with a missing bar call for checking the next emerging paper, actual travel and marking. A complete image with a partial feed narrows the issue to the final advance.
+
+Build `566395b75fdf4d08` passed the simulated RC1 replacement, first frame and shutter recovery. In the merged emulator the normal run gave 736/736 rows, 120/120 feed and 47,104 pulses. An injected ADC value of 150 at 24.7 s stopped the run at 691 rows, zero feed, 44,224 pulses. Both reports remained visible until BACK. The injected value is a test input, not a sensor measurement on the owner's device.
