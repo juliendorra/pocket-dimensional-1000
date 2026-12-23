@@ -26,11 +26,11 @@ li::marker{font-weight:bold;color:var(--blue)}
 figure{margin:0;padding:12px 14px 14px;background:var(--pale);border-radius:12px;text-align:center}
 svg{display:block;width:100%;margin:auto;max-width:265px}
 figcaption{white-space:pre-line;font-size:.87rem;font-weight:650}
-#probe,#send,#connectInstead{background:var(--blue);color:white;width:100%;border:0;padding:14px;font-size:1.05rem}
+#change,#probe,#send,#connectInstead{background:var(--blue);color:white;width:100%;border:0;padding:14px;font-size:1.05rem}
 #probeStatus,#status,#instructions,#how,#notices{white-space:pre-line;overflow-wrap:anywhere}
 #probeStatus:empty,#status:empty,#games:empty{display:none}
 #probeStatus,#status[data-mode=error],#status[data-mode=rejected]{padding:12px 16px;background:#fff2df;color:#803700;border-radius:8px}
-#probeStatus[data-kind=ready]{background:#e5f8ee;color:#126045}
+#probeStatus[data-kind=handoff],#probeStatus[data-kind=available],#probeStatus[data-kind=ready]{background:#e5f8ee;color:#126045}
 #shortcut,#how,#explain,#instructions,#privacy,details p{color:var(--muted);font-size:.95rem}
 #launch{margin:18px 0;padding:14px 18px;background:var(--pale);border-radius:10px}
 #launch ol{margin:10px 0 0}
@@ -68,7 +68,8 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <main><nav><span id="n1"></span><span id="n2"></span><span id="n3"></span></nav>
 <section id="connect">
 <h1 id="title"></h1><p id="shortcut"></p><p id="probeStatus" role="status"></p>
-<div id="startbox"><div><ol><li id="off"></li><li id="boot"></li><li id="tap"></li><li id="ready"></li></ol></div>
+<p id="explain"></p><button id="probe"></button><button id="change" hidden></button><button id="browse"></button>
+<details id="readyHelp"><summary id="helpTitle"></summary><div id="startbox"><div><ol><li id="off"></li><li id="boot"></li><li id="tap"></li><li id="ready"></li></ol></div>
 <figure>
 <svg viewBox="-6 -24 230 198" fill="none" stroke="#16385d" stroke-width="2" aria-hidden="true">
 <rect x="7" y="12" width="191" height="149" rx="33"/><path d="M142 12l3-6h23l3 6M198 72h10v22h-10m10-11h14M21 57v64q0 26 20 40m141-110v72q0 22-18 38" stroke-width="1"/>
@@ -80,8 +81,7 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <path d="M31 72l4-5 4 5m-8 20 4 5 4-5m-4 20v6m-3-3a4 4 0 1 0 6 0M168 69h5q5 4-2 5m0-8-3 3 3 3m-4 26v-8l4 5 4-5v8m-7 20v-4h6v4m-8 3v-4h10v4h-10"/></g><g stroke="#dc420e" stroke-width="3"><circle cx="35" cy="118" r="13"/><path d="M22 118H5M140 11V4H173V11M156 4V-5"/></g>
 <g fill="#b53205" stroke="none" font-family="system-ui" font-weight="800" font-size="13"><text x="0" y="110">A</text><text x="151" y="-8">B</text></g></svg>
 <figcaption id="caption"></figcaption></figure></div>
-<p id="explain"></p><button id="probe"></button><button id="browse"></button>
-<details id="readyHelp"><summary id="helpTitle"></summary><p id="how"></p></details>
+<p id="how"></p></details>
 <details id="first"><summary id="stockTitle"></summary><div id="stockGuide"><p id="step1"></p><p id="step2"></p><p id="risk"></p></div></details>
 </section>
 <section id="picker" hidden>
@@ -144,7 +144,7 @@ const unavailable=()=>t('Ouvrez cette page dans un onglet Chrome ou Edge sur ord
 function setProgress(n){
  lastProgress=n;$('progress').value=n;$('pct').textContent=Math.floor(n)+'%';
 }
-let connected=null,browse=false;
+let connected=null,browse=false,gameDevice=null;
 function status(){
  const external=$('app').selectedIndex===catalog.apps.length;
  const sent=phase==='sent', transfer=phase==='sending'||phase==='chooser', linked=!!connected;
@@ -152,9 +152,15 @@ function status(){
  $('connect').hidden=pick;$('picker').hidden=!pick;
  for(let i=1;i<=3;i++)$('n'+i).className=i===(sent?3:pick?2:1)?'now':'';
  $('probe').disabled=busy||!usbOK();
- $('shortcut').hidden=!usbOK()||lastProbe?.kind==='game';
- $('probe').textContent=busy?t('Connexion…','Connecting…'):t('Vérifier la caméra','Check camera');
- $('explain').textContent=usbOK()?t('Cliquez ci-dessous, puis choisissez « JT5295 SDK Debug » dans la fenêtre USB.','Click below, then select “JT5295 SDK Debug” in the USB window.'):unavailable();
+ const kind=lastProbe?.kind, switching=kind==='available'&&!!gameDevice, waiting=kind==='handoff';
+ $('shortcut').hidden=!usbOK()||!!lastProbe;
+ $('probe').hidden=switching;
+ $('change').hidden=!switching;
+ $('change').disabled=busy;
+ $('change').textContent=busy?t('Ouverture…','Opening…'):t('Changer de jeu','Change game');
+ $('probe').textContent=busy?t('Connexion…','Connecting…'):waiting?t('Reconnecter la caméra','Reconnect camera'):t('Vérifier la caméra','Check camera');
+ $('explain').textContent=!usbOK()?unavailable():lastProbe?'':t('Dans la fenêtre USB, choisissez le jeu en cours ou « JT5295 SDK Debug ».','In the USB window, choose the running game or “JT5295 SDK Debug”.');
+ $('explain').hidden=!$('explain').textContent;
  $('browse').disabled=busy;
  $('updateTitle').textContent=transfer?t('Envoi du jeu','Sending game'):sent?t('Confirmez sur la caméra','Confirm on the camera'):t('Choisissez votre jeu','Choose your game');
  $('start').hidden=phase==='error';
@@ -206,24 +212,32 @@ async function choose(){
  }catch(e){if(rev!==epoch)return;phase='rejected';fileError=e.message}
  status();
 }
-function showIdentity(info){
+function showIdentity(info,dev){
  const id=String(info.build_id||'');
  const valid=info.protocol===1&&info.max_payload===4096&&info.board==='vision-211646-jt5295';
  const known=knownName(id);
  lastProbe={kind:!valid?'wrong':id===catalog.updater?'ready':known?'game':'wrong',id,known};
+ if(lastProbe.kind==='game' && info.return_to_updater===catalog.updater && dev){
+   gameDevice=dev;lastProbe.kind='available';
+ }
+ if(lastProbe.kind==='game')$('readyHelp').open=true;
  describeProbe();
 }
 function knownName(id){
  return catalog.apps.find(g=>g.id===id)?.name||catalog.known?.[id]||
   (['6426507d7f1e20f1','a2f47d238f4efdaa'].includes(id)?'Pocket Dimensional 1000':'');
 }
-function releaseInfo(){return {build:catalog.updater,products:catalog.products||[],identify:showIdentity}}
+function releaseInfo(dev){return {build:catalog.updater,products:catalog.products||[],identify:info=>showIdentity(info,dev)}}
 const hex=(n,width=4)=>n.toString(16).padStart(width,'0').toUpperCase();
 function describeProbe(){
  const p=lastProbe;
  if(!p)return;
  const msg={
  ready:t('Mise à jour prête. Choisissez un jeu, puis envoyez-le.','Updater ready. Choose a game and send it.'),
+ available:t('Depuis le viseur, quittez le jeu pour ouvrir le mode de mise à jour. Aucun jeu ne sera installé à cette étape.','From the viewfinder, leave the game to open the updater. This step doesn’t install anything.'),
+ opening:t('Gardez la caméra branchée.','Keep the camera connected.'),
+ handoff:t('Gardez le câble branché. Quand la caméra affiche WEBUSB UPDATE et READY, cliquez sur « Reconnecter la caméra » et choisissez « JT5295 SDK Debug ».','Keep USB connected. When the camera shows WEBUSB UPDATE and READY, click “Reconnect camera” and choose “JT5295 SDK Debug”.'),
+ retry:t('Changement non confirmé. Si READY apparaît, vérifiez la caméra. Sinon, terminez le tirage ou revenez au premier viseur, puis vérifiez à nouveau.','Switch unconfirmed. If READY appears, check the camera. Otherwise finish printing or return to the first viewfinder, then check again.'),
  game:t('Le jeu est ouvert. Pour le remplacer, redémarrez la caméra en suivant les étapes ci-dessous.','The game is running. To replace it, restart the camera using the steps below.'),
  wrong:t('Cette version ne permet pas la mise à jour. Vérifiez le modèle et cherchez READY sur la caméra.','This version cannot receive games. Check the model and look for READY on the camera.'),
  selecting:t('Sélectionnez la caméra.','Select your camera.'),
@@ -235,14 +249,33 @@ function describeProbe(){
  other:t('Mode USB non reconnu. Aucun ordre envoyé.','Unrecognized USB mode. No command sent.'),
  failed:t('Accès indisponible. Fermez les autres applications USB et vérifiez le mode.','Access unavailable. Close other USB apps and check the mode.')
  };
- $('shortcut').hidden=!usbOK()||p.kind==='game';
+ $('shortcut').hidden=true;
  $('probeStatus').dataset.kind=p.kind;
  $('probeStatus').textContent=[msg[p.kind],p.known&&p.known+' · '+p.id.toUpperCase(),p.error].filter(Boolean).join('\n');
+}
+async function changeGame(){
+ if(busy||!usbOK()||lastProbe?.kind!=='available'||!gameDevice||connected)return;
+ const dev=gameDevice,id=lastProbe.id;
+ busy=true;gameDevice=null;lastProbe={kind:'opening'};status();describeProbe();
+ try{
+  const exchange=await connectDevice(dev,{build:id,products:catalog.products,identify:info=>{
+   check(info.return_to_updater===catalog.updater && knownName(id) && /^[a-f0-9]{16}$/.test(id),'Game changed');
+  }});
+  const token=crypto.getRandomValues(new Uint32Array(1))[0]||1;
+  const ack=await exchange(5,join(words(token),new TextEncoder().encode(id)));
+  check(ack.length===40&&str(ack.slice(0,16))==='PD1000-USB-RAM1\0'&&word(ack,16)===211646&&
+   word(ack,20)===1&&word(ack,24)===token&&word(ack,28)===0&&word(ack,36)===5,'Switch refused');
+  lastProbe={kind:'handoff'};
+ }catch(e){lastProbe={kind:'retry'}}
+ finally{
+  if(dev.opened)try{await dev.close()}catch{}
+  busy=false;status();describeProbe();
+ }
 }
 async function probe(){
  if(busy||phase==='sent'||!usbOK())return;
  if(phase==='running'||phase==='error')phase=item?'ready':'idle';
- connected=null;browse=false;busy=true;lastProbe={kind:'selecting'};status();describeProbe();
+ gameDevice=null;$('readyHelp').open=false;connected=null;browse=false;busy=true;lastProbe={kind:'selecting'};status();describeProbe();
  let dev,iface,claimed=false;
  try{
   dev=await navigator.usb.requestDevice({filters:[{vendorId:0x0219,productId:0x3280},{vendorId:0x1908,productId:0x3282},{vendorId:0x1908,productId:0x3319}]});
@@ -255,7 +288,7 @@ async function probe(){
   if(interfaces.length!==1||!alt)return;
   if(id==='1908:3319'&&alt.interfaceClass===255){
    if(!dev.productName){lastProbe.kind='vendor';return}
-   await connectDevice(dev,releaseInfo());connected=dev;return
+   await connectDevice(dev,releaseInfo(dev));connected=dev;return
   }
   if(!['0219:3280','1908:3319'].includes(id)||alt.interfaceClass!==8||
      alt.interfaceSubclass!==6||alt.interfaceProtocol!==80)return;
@@ -268,7 +301,7 @@ async function probe(){
   }
   await dev.claimInterface(iface);claimed=true;lastProbe.kind='claimed';
  }catch(e){
-  if(lastProbe.kind==='game'||lastProbe.kind==='wrong')return;
+  if(['game','available','wrong'].includes(lastProbe.kind))return;
   lastProbe.kind=!dev&&e.name==='NotFoundError'?'absent':dev&&e.name==='SecurityError'?'blocked':'failed';
   if(dev)lastProbe.error=e.name;
  }finally{
@@ -284,15 +317,15 @@ function display(){
  $('n1').textContent=t('1  Connexion','1  Connect');
  $('n2').textContent=t('2  Jeu','2  Game');
  $('n3').textContent=t('3  Installation','3  Install');
- $('title').textContent=t('Passer en mode mise à jour','Start in update mode');
- $('shortcut').textContent=t('Déjà sur READY ? Branchez la caméra et cliquez sur « Vérifier la caméra ».','Already on READY? Plug in the camera and click “Check camera”.');
+ $('title').textContent=t('Connecter la caméra','Connect camera');
+ $('shortcut').textContent=t('Branchez la caméra au Mac ou au PC. Laissez le jeu dans le viseur ou la caméra sur READY.','Connect the camera to your computer. Leave it on the live viewfinder or READY.');
  $('off').textContent=t('Débranchez le câble USB. Si la caméra est allumée, maintenez Marche / arrêt (A) pendant 3 secondes, puis relâchez-le pour l’éteindre.','Unplug USB. If the camera is on, hold Power (A) for 3 seconds, then release it to switch off.');
  $('boot').textContent=t('Rallumez la caméra avec le même bouton (A), puis relâchez-le.','Switch on with Power (A), then let go.');
  $('tap').textContent=t('Appuyez aussitôt sur le déclencheur du haut (B) pendant 1 seconde, écran encore noir. Relâchez-le.','Immediately hold the top shutter (B) for 1 second, then release it. Don’t wait for the screen to light up.');
  $('ready').textContent=t('Quand l’écran affiche READY, branchez le câble USB à l’ordinateur.','When the screen says READY, connect USB to your computer.');
  $('caption').textContent=t('A · Marche / arrêt\nB · Déclencheur','A · Power\nB · Shutter');
- $('helpTitle').textContent=t('Le jeu s’ouvre à la place de READY ?','Game started instead of READY?');
- $('how').textContent=t('Recommencez depuis la première étape. Le bouton du haut doit être enfoncé dans les deux premières secondes du démarrage. Appuyez sur un seul bouton à la fois.','Start again at step 1. Press the top button in the first two seconds of startup. Press only one button at a time.');
+ $('helpTitle').textContent=t('Démarrage manuel avec le déclencheur','Start the updater manually with the shutter');
+ $('how').textContent=t('Sur un ancien jeu, faites cette manipulation une dernière fois pour installer la nouvelle version.','With an older game, use this method once to install the new version.');
  $('save').textContent=t('Télécharger .pd2','Download .pd2');
  $('browse').textContent=t('Voir les jeux sans caméra','Browse games without a camera');
  $('back').textContent=t('Retour à la connexion','Back to connection');
@@ -321,17 +354,18 @@ function display(){
  $('privacy').textContent=t('Traitement local · Aucune donnée envoyée en ligne','Local processing · No data uploaded');
  status();describeProbe();
 }
+$('change').onclick=changeGame;
 $('probe').onclick=probe;
 $('browse').onclick=()=>{browse=true;status()};
 function resetConnection(){
  if(busy||phase==='sent')return;
- connected=null;lastProbe=null;browse=false;phase=item?'ready':'idle';
+ gameDevice=null;connected=null;lastProbe=null;browse=false;phase=item?'ready':'idle';
  $('probeStatus').textContent='';$('shortcut').hidden=false;status();
 }
 $('restartFlow').onclick=()=>{if(!busy&&phase==='sent'){phase='idle';resetConnection();choose()}};
 $('back').onclick=$('connectInstead').onclick=resetConnection;
 navigator.usb?.addEventListener?.('disconnect',e=>{
- if(e.device===connected&&!busy&&phase!=='sent')resetConnection();
+ if((e.device===connected||e.device===gameDevice)&&!busy&&phase!=='sent')resetConnection();
 });
 $('lang').onclick=()=>{fr=!fr;display()};$('app').onchange=$('extra').onchange=choose;
 $('send').onclick=async()=>{

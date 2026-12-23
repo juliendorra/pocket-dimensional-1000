@@ -103,5 +103,8 @@ if permanent:
 if first:
     from permanent.prepare import first as prepare_first
     s=prepare_first(app,s)
+if sensor and not print_check:
+    from permanent.change_game import prepare as prepare_switch
+    s=prepare_switch(app,s,'ticket.h',here/'dock/verify.h')
 debug.write_text(s)
 subprocess.run(['make','-j4','PREFIX='+str(Path(sys.argv[2]).resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'+(' -DPD_PRINT_CHECK' if print_check else '')],cwd=app,check=True)

@@ -10,9 +10,13 @@ The first installer replaces parts of the factory application. It keeps the orig
 
 ### Startup and WebUSB
 
-For a game update, turn on the camera, release POWER and immediately tap SHUTTER during the selector’s two-second window while the display is still dark. Check for **PD1000 WEBUSB UPDATE** and **READY**. On a normal boot, Hunt shows the Pocket Dimensional 1000 title while the sensor starts. Once the title appears, the startup window has closed.
+With a compatible game running, connect USB and open the [public updater](https://pd1000-update.juliendorra.chatgpt.site) in desktop Chrome or Edge. From the live viewfinder, click **Check camera**, select the game, then **Change game**. Keep the cable plugged in. Wait for **PD1000 WEBUSB UPDATE** and **READY**, click **Reconnect camera** and select **JT5295 SDK Debug**. Choose a game and send it. Compare both codes on the camera before pressing SHUTTER to install. Wait for **VERIFIED RESTART** before switching off. Entering the updater alone leaves the current installation intact.
 
-The current installed Hunt target skips the one-second in-game SHUTTER test. It retains the bounded USB receiver. The browser, RC1 updater and selector look for the receiver marker in the game code. The marker is a compatibility check and cannot establish that the receiver runs. The independent RC1 updater is what makes installation possible before the game starts.
+**Older games or a failed switch.** Use manual startup. With the camera off, turn it on, release POWER and immediately tap SHUTTER during the selector’s two-second window while the display is still dark. Check for **PD1000 WEBUSB UPDATE** and **READY**. On a normal boot, Hunt shows the Pocket Dimensional 1000 title while the sensor starts. Once the title appears, the startup window has closed.
+
+**RC1 handoff.** The installed release build keeps the bounded receiver marker and advertises `return_to_updater` in APXD INFO. The page checks the known game build and capability twice. Operation 16 command 5 takes a nonzero 32-bit challenge and the exact 16 ASCII bytes of the running build ID. It accepts no address or executable data. The build ID and challenge correlate requests. They do not authenticate the host. A USB host with permission can request a return while idle. Writing a replacement still requires confirmation at the camera.
+
+The only accepted target is RC1 `51bd03acc6aec954`. The loader already copied its two segments into DDR starting at 0x02015600. The game checks SHA-256 over all 57,548 bytes before acknowledging. It only opens the command window at the viewfinder or a sensor failure, with printer supply, strobe and motor phases inactive. After the USB reply drains, it stops capture, shuts down peripherals, detaches USB and runs the SDK trampoline outside the game windows. The trampoline rebuilds those windows and starts RC1. No SD card, loader rewrite or BootROM command is involved. The browser requires a fresh identity check before enabling game transfer. A different recovery layout needs separate validation.
 
 Older games and the separate RAM rehearsal can show **PD1000 USB TEST** after a late SHUTTER hold. This test checks a stream checksum and discards the bytes. RAM ONLY describes the test, even when Hunt launched from flash. When idle, hold POWER for three seconds to turn off and try the earlier gesture.
 
@@ -89,9 +93,9 @@ The emulator uses a scratch export of Jonathan Perret's vpcemu-rs revision 9dde1
 
 [Open the WebUSB page](https://pd1000-update.juliendorra.chatgpt.site) in a top-level desktop Chrome or Edge tab. [USB modes and access check](../../BOOT.md#can-webusb-start-the-first-installer) explains the protected stock interface and what the optional test measures. The access check works independently of package selection. No device serial, USB log or firmware file is sent to a server.
 
-The source template `page.html` needs the transport and catalogue inserted by `page.py`. The generator emits two pages in `out/permanent/`.
+The public catalogue uses `catalogue.py`. For legacy builds the same template also accepts the transport and catalogue inserted by `page.py`. The generator emits two pages in `out/permanent/`.
 
-- `local-files.html` is the hosted version. Select a local trusted game such as `hunt.pd2` or `audio.pd2`. It includes no firmware payload.
+- `local-files.html` is the file-only variant. Select a local trusted game such as `hunt.pd2` or `audio.pd2`. It includes no firmware payload.
 - `PD1000-Update.html` is the offline version with both applications embedded. It accepts a local file too.
 
 A successful final acknowledgement checks the transfer CRC. The camera checks the package again before committing it. Only the camera display confirms the write. Transferring the installer as a game or uploading a full-chip dump is unsupported.
@@ -113,3 +117,8 @@ PY
 ```
 
 The bilingual public catalogue is packaged separately to keep the projects independent. Run `python3 recovery/permanent/catalogue.py /path/to/release/catalog.json /tmp/games.html` with the Site checkout and `node recovery/permanent/check_catalogue.cjs /tmp/games.html` for a mock transport test. The loader still reports JT5295 SDK Debug. Use Check camera to distinguish it from older applications. For a red sensor screen, disconnect only when idle, power off, then release POWER and hold SHUTTER for about one second immediately after switching on. Reconnect at WEBUSB UPDATE and READY.
+
+
+### Testing a direct return
+
+After building the sensor release and the matching RC1 fixture, run `python3 recovery/permanent/test_switch.py "$VPC" "$PREFIX" "$ROM" "$SCENE" /path/to/hunt.pd2`. The harness uses the matching ELF symbols, cold-boots the game, and substitutes USB receive and send at the SDK boundary in a disposable emulator build. It checks the full response, the updater’s UART identity, zero NOR write attempts and an idle print head. Negative cases exercise corrupted resident bytes, a mismatched game ID, and a failed send. The browser test in `check_catalogue.cjs` separately covers device reidentification and the challenge. Neither test emulates physical USB enumeration on macOS.

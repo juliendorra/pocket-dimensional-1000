@@ -13,6 +13,7 @@ const ctx=vm.createContext({document:{documentElement:{},getElementById(id){retu
 const run=s=>vm.runInContext(s,ctx);
 run(html.split('<script>')[1].split('</script>')[0]);
 run(`
+let capable=false,badToken=false;
 let active='a2f47d238f4efdaa', product='JT5295 SDK Debug',chunks=[],calls=[],corrupt=false;
 navigator.usb.requestDevice=async()=>({
  vendorId:0x1908,productId:0x3319,productName:product,open(){this.opened=true},close(){},claimInterface(){},
@@ -21,8 +22,11 @@ navigator.usb.requestDevice=async()=>({
  transferIn(){
  const p=this.packet, data=p.slice(24),cmd=word(p,12);
  let out;
- if(p[5]===0)out=new TextEncoder().encode(JSON.stringify({protocol:1,max_payload:4096,board:'vision-211646-jt5295',build_id:active}));
- else {
+ if(p[5]===0)out=new TextEncoder().encode(JSON.stringify({protocol:1,max_payload:4096,board:'vision-211646-jt5295',build_id:active,return_to_updater:capable?catalog.updater:undefined}));
+ else if(cmd===5){
+ assert.equal(data.length,20);assert.equal(str(data.slice(4)),active);
+ out=join(new TextEncoder().encode('PD1000-USB-RAM1\\0'),words(211646,1,word(data,0)^(badToken?1:0),0,0xffffffff,5));
+ } else {
  if(cmd===1)chunks=[];
  if(cmd===3){assert.equal(word(data,4),chunks.length);chunks.push(...data.slice(8))}
  out=join(new TextEncoder().encode('PD1000-USB-NOR2\\0'),words(211646,2,word(data,0),chunks.length,cmd===4?(crc(chunks)^(corrupt?1:0)):0,cmd));
@@ -46,6 +50,22 @@ navigator.usb.requestDevice=async()=>({
  assert(!fields.send.disabled);
  await run("active='6426507d7f1e20f1';$('send').onclick()");
  assert.equal(run('phase'),'running');assert(!run('calls.includes(16)'));
+ assert(fields.change.hidden);
+ await run("calls=[];capable=true;active=catalog.apps[0].id;probe()");
+ assert(!fields.change.hidden);assert(fields.send.disabled);assert.equal(run('calls.join()'),'0');
+ assert.match(fields.change.textContent,/Change game/);
+ await run("active=catalog.apps[1].id;changeGame()");
+ assert.equal(run('lastProbe.kind'),'retry');assert.equal(run('calls.join()'),'0,0');
+ await run("probe()");await run("badToken=true;changeGame()");
+ assert.equal(run('lastProbe.kind'),'retry');assert(fields.send.disabled);
+ await run("badToken=false;probe()");await run("capable=false;calls=[];changeGame()");
+ assert.equal(run('lastProbe.kind'),'retry');assert.equal(run('calls.join()'),'0');
+ await run("capable=true;calls=[];probe()");await run("$('change').onclick()");
+ assert.equal(run('lastProbe.kind'),'handoff');assert.equal(run('calls.join()'),'0,0,16');
+ assert(fields.change.hidden);assert(fields.send.disabled);assert.match(fields.probe.textContent,/Reconnect/);
+ run("$('lang').onclick()");assert.match(fields.probe.textContent,/Reconnecter/);
+ run("$('lang').onclick();capable=false");await run("changeGame()");
+ assert.equal(run('calls.join()'),'0,0,16');assert.equal(run('chunks.length'),0);
  for(let i=0;i<3;i++){
    await run("active=catalog.updater;probe()");
    fields.app.selectedIndex=i;await run('choose()');
@@ -69,5 +89,5 @@ navigator.usb.requestDevice=async()=>({
  assert.equal(run('phase'),'error');assert(fields.progress.value<100);
  fields.app.selectedIndex=3;fields.extra.files=[{size:70,arrayBuffer:()=>new ArrayBuffer(70)}];
  await run('choose()');assert.equal(run('phase'),'rejected');assert(fields.send.disabled);
- console.log('PASS legacy game, named game, mismatch, re-check, FR/EN, three exact transfers, bad ACK, invalid local file');
+ console.log('PASS direct handoff, stale device, missing capability, stale token, legacy game, named game, mismatch, re-check, FR/EN, three exact transfers, bad ACK, invalid local file');
 })().catch(e=>{console.error(e);process.exitCode=1});

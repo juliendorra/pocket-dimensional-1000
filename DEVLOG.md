@@ -481,3 +481,9 @@ In the 856015 emulator, build `56266ed9e7eb15e7` displayed its title at 3.31 s a
 ## Viewfinder palette at startup
 
 Kept the leaflet illustration and carton lettering. The 320 × 240 title now uses the viewfinder inks and draws its reticle over the tree. Verified the title, normal startup and early SHUTTER route in the emulator.
+
+## Return directly to the installed updater
+
+Public WebUSB version 9 ships Hunt f3bc714e5d082f2e. The old USB TEST page discarded every byte after calculating a checksum. The useful operation is to leave the game and start the independent updater that RC1 has already loaded. Added the fixed command and the bilingual Change game path, retaining the early SHUTTER route for older or broken games. See [the startup notes](camera/vision211646/recovery/permanent/README.md#startup-and-webusb).
+
+The SDK endpoint model reached RC1 READY without changing any flash byte. It refused a wrong game ID and a damaged RAM copy. A failed reply left Hunt running. A second bench run requested the switch during a capture and received a refusal, then completed the discovery. A full warm handoff followed by a confirmed replacement produced COMMIT VERIFIED. Compared the installed bytes with the replacement package and checked the recovery and settings ranges. The cold capture, discovery bank rollover and repeated DID tests passed. Browser framing was tested with mock WebUSB. Real USB detach and re-enumeration still need a camera trial.
