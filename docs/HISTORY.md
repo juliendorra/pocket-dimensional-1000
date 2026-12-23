@@ -6,7 +6,7 @@ GitHub has one published branch, `main`. This page tracks where the work from th
 | --- | --- | --- |
 | `silhouette-names` | [Shape-based names](https://github.com/juliendorra/pocket-dimensional-1000/commit/97fc2dd) and [character nicknames](https://github.com/juliendorra/pocket-dimensional-1000/commit/c3c688c) | Retired after checking that the tip was already an ancestor of public main. Stable species IDs survived the changes. |
 | `field-names` | The naming work reached main. A later, separate investigation of factory settings and startup was preserved in the engineering history. | Retired after confirming the remaining work had another copy in Git. |
-| `private-recovery` | Startup experiments, physical observations, firmware tests and the engineering log | Active engineering work. The original history includes unit-specific audit work and stays separate from the public history. |
+| `private-recovery` | Startup experiments, physical observations, firmware tests and the engineering log | The [reusable source and tests](../camera/vision211646/recovery/permanent/README.md) were integrated into main as a clean snapshot. The original audit history remains offline. |
 | Local `main` | Two offline comparison and menu-decoding commits were preserved in the engineering history. | Realigned with GitHub main after preserving both commits. |
 
 ## Paths we stopped pursuing

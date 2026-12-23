@@ -3,7 +3,7 @@ import hashlib, json, shutil, sys, tempfile, subprocess
 from pathlib import Path
 src,output=map(Path,sys.argv[1:3])
 mode=sys.argv[3] if len(sys.argv)>3 else 'landscape'
-assert mode in ('landscape','collection','probe','diagnose')
+assert mode in ('landscape','collection','probe','diagnose','rehearsal','standalone')
 build=Path(__file__).resolve().parents[1]/'out'/mode/'printer5/build'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 with tempfile.TemporaryDirectory() as tmp:
@@ -37,7 +37,50 @@ The receipt expires after 60 seconds. Printouts are landscape. Rotate to read.
 
 """+s[s.index('On macOS'):]
     s=s.replace('Only try PRINT','Only confirm printing').replace('from\nrust-sdk/pd1000/build.', 'built with\nhttps://github.com/juliendorra/pocket-dimensional-1000/tree/main/camera/vision211646/landscape.')
-    if mode=='diagnose':
+    if mode=='standalone':
+        tool=Path(sys.argv[4])
+        assert conf['build_id'] in tool.read_text() and '"standalone": true' in tool.read_text()
+        shutil.copyfile(tool,target/'PD1000-USB.html')
+        cmd=target/'Launch.command'
+        cmd.write_text(cmd.read_text().replace('This experimental build can operate the thermal printer. No automatic print.',
+            'Standalone USB rehearsal in RAM. No game, printer or installation.'))
+        s=s[:s.index('Build ')]+f"""Build {conf['build_id']} · Standalone receiver · RAM only.
+No game, printer, sensor, card driver or installation. Experimental.
+Use a spare backed-up FAT32 card for the stock USB launch. Never remove
+the card while powered or interrupt a transfer.
+
+"""+s[s.index('On macOS'):s.index('5. Look for VERIFIED')]+"""5. Wait for VERIFIED and USB RECOVERY / READY. No shutter press needed.
+6. In Chrome or Edge open PD1000-USB.html from THIS folder. Click Test
+   with camera, select JT5295 SDK Debug, and wait for USB transfer
+   verified and CRC OK. The data is discarded. Offline simulation
+   alone does not check the camera. Record the result.
+7. Hold POWER for three seconds when idle. Next boot is stock.
+
+"""+s[s.index('Source and licensing'):]
+        s=s.replace('camera/vision211646/landscape.', 'camera/vision211646/recovery.')
+    elif mode=='rehearsal':
+        s=s.replace('Printouts are landscape. Rotate to read.', '''Printouts are landscape. Rotate to read.
+The 736-line receipt prints in a single continuous pass with one
+final 80-line feed. Emulator only. Test once from cold with enough paper.
+The deadline is 22 ms per printed line (16.192 s for 736). The feed
+has up to 3 s within the overall 18 s limit. If it stops early, let it
+cool and report the screen and print. Never repeat a stalled print.
+This is the game. The standalone receiver uses a different package.''')
+        tool=Path(sys.argv[4])
+        assert conf['build_id'] in tool.read_text()
+        shutil.copyfile(tool,target/'PD1000-USB.html')
+        s=s.replace('On macOS','''WebUSB rehearsal only. Run Launch.command as described below, then
+open PD1000-USB.html in Chrome or Edge on this Mac. To test USB-only mode,
+hold SHUTTER as the RAM image starts after transfer until USB TEST shows,
+then release. Otherwise wait for the viewfinder. Test while idle.
+Choose Test with camera and select JT5295 SDK
+Debug. Wait for verification. The game checks the incoming bytes and
+discards them. No permanent installation. The page also has an offline
+simulation. Stock needs the card for initial USB entry on each power-up.
+Never remove a card while powered on.
+
+On macOS''')
+    elif mode=='diagnose':
         cmd=target/'Launch.command'
         cmd.write_text(cmd.read_text().replace('This experimental build can operate the thermal printer. No automatic print.',
             'READ ONLY V3. No flash writes, settings changes, sensor or printer jobs.'))

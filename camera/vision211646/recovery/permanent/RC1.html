@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Dimensional 1000 · Permanent firmware RC1</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#132842;--accent:#005ca8;--line:#cbd6db;--pale:#eaf4fb;--warn:#982e1c;--paper:#fffefa}
+body{margin:0;background:#dce4e8;color:var(--ink);font:15px/1.41 Arial,sans-serif}
+article{background:var(--paper);max-width:820px;margin:20px auto;padding:40px 48px;display:flex;flex-direction:column}
+header,footer{display:flex;justify-content:space-between;align-items:center;font:bold 11px/1.4 monospace;text-transform:uppercase;letter-spacing:1px;gap:12px}
+header{border-top:5px solid var(--ink);padding:10px 0 20px;color:var(--accent)}
+header b{font:900 15px Arial,sans-serif;color:var(--ink);letter-spacing:-.25px}
+footer{padding-top:10px;border-top:1px solid var(--ink);margin-top:auto;color:#38526a}
+main{padding-bottom:18px}
+h1,h2,p,figure,dl,dd{margin:0}
+h1{font-size:35px;line-height:1.04;letter-spacing:-1.3px;margin:0 0 12px}
+h2{font-size:19px;letter-spacing:-.4px;margin:19px 0 6px;line-height:1.18}
+p+p{margin-top:7px}
+.lead{font-size:17px;line-height:1.35;margin-bottom:16px}
+code,.mono{font: .92em 'Liberation Mono',monospace;overflow-wrap:anywhere}
+aside{background:var(--pale);border-left:4px solid var(--accent);padding:10px 13px;margin-top:14px}
+.alert{background:#ffede4;border-color:#c44524;color:#762715}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:9px 0}
+th,td{text-align:left;padding:6px 6px 6px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--accent)}
+td:first-child{font-weight:bold}
+.map td:first-child,.ids td:not(:first-child){font:13px/1.43 monospace;white-space:nowrap;letter-spacing:-.3px}
+.bar{display:flex;height:34px;background:#d3dfe4;margin:10px 0 7px;font:700 13px/34px monospace;color:white}
+.bar span{text-align:center;background:var(--ink);overflow:hidden;white-space:nowrap}
+.bar .blue{background:var(--accent)}
+.small,figcaption{font-size:12.5px;line-height:1.39;color:#42596b}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0}
+.duo{display:grid;grid-template-columns:1.28fr 1fr;gap:22px;margin-top:15px;align-items:center}
+img{display:block;width:100%;height:auto;image-rendering:pixelated}
+figcaption{margin-top:6px}
+ol{margin:6px 0 10px;padding-left:23px}
+li{padding-left:3px;margin-bottom:6px}
+li::marker{font-weight:bold;color:var(--accent)}
+a{color:inherit}
+@media screen and (max-width:650px){
+article{margin:0 0 14px;padding:24px 16px}
+header,footer{font-size:10px;letter-spacing:0}
+header b{font-size:13px}
+h1{font-size:29px}
+.row,.duo{grid-template-columns:1fr}
+figure{max-width:320px;margin:auto}
+table{font-size:13px}
+.map td:first-child{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+.ids td,.ids td:not(:first-child){display:block;font-size:13px;border:0;padding:2px 0}
+.ids tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}
+.ids th{display:none}
+.ids td:nth-child(2)::before{content:'Build   ';white-space:pre}
+.ids td:nth-child(3)::before{content:'SHA-256 '}
+.bar{font-size:10px}
+}
+@media print{
+body{font-size:14.25px;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+article{margin:0;width:210mm;height:296.8mm;padding:12mm 14mm 11mm;break-after:page}
+article:last-of-type{break-after:auto}
+body{line-height:1.35}
+header{padding-bottom:15px}
+h2{margin-top:15px}
+article:nth-of-type(n+3){font-size:13.6px;line-height:1.31}
+article:nth-of-type(n+3) .lead{font-size:16px;margin-bottom:10px}
+article:nth-of-type(n+3) aside{margin-top:10px;padding:8px 11px}
+.duo{grid-template-columns:1fr 232px;margin-top:12px}
+.row{margin:8px auto;width:88%}
+li{margin-bottom:4px}
+main{padding-bottom:10px}
+td,th{padding-top:5px;padding-bottom:5px}
+}
+</style>
+<body>
+<article>
+<header><b>Pocket Dimensional 1000</b> RC1 &nbsp; / &nbsp; Factory firmware</header>
+<main>
+<h1>Where the 2 MiB goes</h1>
+<p class="lead">The factory camera copies 497 KiB into RAM at startup. It keeps most of its images, sounds and configuration in flash, then reads them as needed.</p>
+<div class="bar" aria-label="Factory flash in proportion"><i style="width:.415%"></i><span style="width:24.27%">497 KiB</span><i style="width:.27%"></i><span class="blue" style="width:73.45%">77 resource records</span></div>
+<p class="small">Vision Print Camera 211646 · JT5295 · 2,097,152 bytes of SPI NOR · 4 MiB RAM<br>All ranges use hexadecimal byte offsets and exclude the upper end. 1 KiB = 1,024 bytes.</p>
+<h2>Why precisely 497 KiB?</h2>
+<p>The header requests 994 blocks of 512 bytes. The last nonzero byte is at <code>0x7E5D7</code>, leaving just 40 zero bytes before the next region. That fits a build rounded up to a block boundary. This image tells us how much the factory chose to copy. The loader’s maximum remains unknown.</p>
+<table class="map"><tr><th>Flash interval</th><th>Bytes</th><th>Factory contents</th></tr>
+<tr><td>000000–002200</td><td>8,704</td><td>512-byte header and 8 KiB bootstrap</td></tr>
+<tr><td>002200–07E600</td><td>508,928</td><td>Application copied to RAM at <code>0x02000000</code></td></tr>
+<tr><td>07E600–07FA00</td><td>5,120</td><td>Includes panel and sensor configuration</td></tr>
+<tr><td>07FA00–07FC68</td><td>616</td><td>Directory of 77 offset and length pairs</td></tr>
+<tr><td>07FC68–1F7D60</td><td>1,540,344</td><td>Contiguous factory resource records</td></tr>
+<tr><td>1F7D60–1F8000</td><td>672</td><td>Padding</td></tr>
+<tr><td>1F8000–200000</td><td>32,768</td><td>Settings, photo area and final sector</td></tr></table>
+<p>There are 28 JPEG records (547,474 bytes), 22 BMPs (411,710), eight PCM WAVE records with padding (140,852) and 19 other records (440,308). Some tables remain unidentified. The supplied JPEGs belong to the factory image. The photo header reports zero usable photo slots.</p>
+<h2>Two reads that explain the design</h2>
+<p>In four seconds, the emulator logged 39 SPI read commands starting beyond the initial copy. The application reads an eight-byte directory entry, then adds its little-endian offset to <code>0x7FA00</code> to locate the resource. Indices start at zero.</p>
+<table class="map"><tr><th>Time</th><th>Entry</th><th>Directory read</th><th>Next read</th></tr>
+<tr><td>0.5326 s</td><td>68</td><td>0x7FC20</td><td>JPEG at 0x1C1374</td></tr>
+<tr><td>0.5498 s</td><td>48</td><td>0x7FB80</td><td>WAVE at 0x1905B7</td></tr></table>
+<aside><b>Why a blank sector can contain a picture.</b> Twelve 4 KiB sectors below settings contain only <code>FF</code>. All twelve fall inside record 42, a 320 × 240 RGB bitmap. Those bytes describe white pixels. Treating them as spare space would damage the picture.</aside>
+</main><footer><span>Experimental firmware reference</span><span>01 / 04</span></footer>
+</article>
+<article>
+<header><b>Pocket Dimensional 1000</b> RC1 &nbsp; / &nbsp; Boot architecture</header>
+<main>
+<h1>From 348 to 1,860 KiB</h1>
+<p class="lead">The first prototype looked only at the bytes already in RAM. The new selector reads the rest of the chip over SPI. The factory header and bootstrap stay byte-for-byte identical.</p>
+<p>The prototype used 147.5 KiB before the game and lost 1.5 KiB rounding the end down to a whole erase sector. That left <b>497 − 147.5 − 1.5 = 348 KiB</b>. Version 2 removes that restriction by giving the selector its own flash reader. Legacy version 1 keeps the old bounds.</p>
+<div class="bar" aria-label="RC1 flash allocation in proportion"><span style="width:7.617%"> </span><span class="blue" style="width:90.82%">1,860 KiB · one application and its assets</span></div>
+<table class="map"><tr><th>Flash interval</th><th>KiB</th><th>RC1 allocation</th></tr>
+<tr><td>000000–026000</td><td>152</td><td>Startup, selector, WebUSB updater and gaps</td></tr>
+<tr><td>026000–027000</td><td>4</td><td>Descriptor sector, with a 56-byte v2 record</td></tr>
+<tr><td>027000–1F8000</td><td>1,860</td><td>Single replaceable payload, up to 1,904,640 bytes</td></tr>
+<tr><td>1F8000–200000</td><td>32</td><td>Preserved factory settings and photo region</td></tr></table>
+<h2>Who runs before the game?</h2>
+<ol>
+<li><b>On-chip BootROM and stock bootstrap.</b> Startup still copies 497 KiB and enters RAM at <code>0x02000418</code>. The instruction at flash offset <code>0x2618</code> directs execution to stage three.</li>
+<li><b>Selector.</b> The 20,224-byte program at <code>0x12618</code> checks the buttons before reading the game. A SHUTTER tap requests WebUSB. BACK requests the ROM loader. A missing or invalid game also selects WebUSB.</li>
+<li><b>Independent updater.</b> The selector checks the 57,548-byte updater at <code>0x17800</code> against its embedded digest before running it. If that check fails, the selector requests the ROM loader. The two programs share an erase sector. Routine updates leave both intact.</li>
+</ol>
+<h2>What fits in an application?</h2>
+<p>For a normal boot, the selector checks the descriptor and reads the payload in chunks of up to 4,096 bytes. It checks the CRC and receiver marker before handing control to the game. The package stores the following sections consecutively, without padding.</p>
+<table><tr><th>Section</th><th>RAM destination</th><th>Limit or access method</th></tr>
+<tr><td>Code</td><td>0x02180000</td><td>128 KiB</td></tr>
+<tr><td>Data</td><td>0x02220000</td><td>768 KiB</td></tr>
+<tr><td>Optional media</td><td>0x022E0000</td><td>1,152 KiB</td></tr>
+<tr><td>Optional resources</td><td>Stay in flash</td><td>Checked at boot, read via <code>pd_read_resource</code></td></tr></table>
+<aside><b>The four sections share the 1,860 KiB budget.</b> Pocket Dimensional uses 210,584 payload bytes and ends at <code>0x5A698</code>. Larger releases can replace the original camera’s resource directory and media. Keep the owner’s complete backup for any return to stock.</aside>
+</main><footer><span>Experimental firmware reference</span><span>02 / 04</span></footer>
+</article>
+<article>
+<header><b>Pocket Dimensional 1000</b> RC1 &nbsp; / &nbsp; First installation</header>
+<main>
+<h1>Where to stop on the camera</h1>
+<p class="lead">RC1 is an experimental installer for a 211646 with flash ID <b>856015</b>. The reference unit uses 5E4015. Matching the camera model alone is insufficient.</p>
+<aside class="alert"><b>Recommended physical test ends at STOCK OK &nbsp;NO WRITES.</b> Press BACK, wait for CANCELLED and follow the power-off prompt. A first installation can permanently disable the camera. Independent restoration after startup damage remains unproven.</aside>
+<h2>Read-only check with the Mac kit</h2>
+<ol>
+<li>Keep two matching flash reads and the BootROM dump offline. Charge the camera. Keep the Mac awake, with Python 3.9+ and libusb installed. Run <code>Check-Files.command</code> offline.</li>
+<li>With the camera off, insert a compatible backed-up FAT32 card. Connect only this camera. Run <code>Check-USB.command</code> and check for stock storage <code>0219:3280</code>. Unmount its volumes in Disk Utility, leaving the USB device connected.</li>
+<li>Run <code>First-Install.command</code> to load the installer into RAM. The terminal checks the running build. Read the camera screen for the actual result. Leave the buttons released.</li>
+</ol>
+<div class="duo">
+<div><p><b>What the check establishes</b></p>
+<p>The installer checks the flash ID and status, compares two reads of every sector and checks each stock CRC below <code>0x1F8000</code>. On BLOCKED, stop and record the screen.</p>
+<p>PRINT arms installation. A separate SHUTTER press and release authorizes writes. BACK cancels before confirmation. Each prompt times out after 90 seconds.</p></div>
+<figure><img src="figures/stock-check.png" alt="STOCK OK NO WRITES. PRINT TO ARM. BACK EXIT."><figcaption>Emulator · Press BACK to end the check.</figcaption></figure></div>
+<h2>What committing the first install would change</h2>
+<p>The installer keeps 20 factory sectors in RAM, replaces them in <code>0x12000–0x26000</code> and checks the result before changing the entry. A detected error before activation triggers a restore attempt while power lasts. Power loss during these writes can already break the stock USB route.</p>
+<p>The final four-byte program at <code>0x2618</code> clears 20 bits without erasing the sector shared with the bootstrap. This operation may be interrupted. Programming a previously written page still needs qualification on this part. Verify erase, programming and independent restoration on matching hardware before relying on this procedure.</p>
+<div class="duo">
+<div><p><b>ENTRY ERROR or RESTORE ERROR</b></p>
+<p>Keep power connected. Do not restart. Only if the screen offers BACK 3S TO USB ROM, holding BACK for three seconds requests a live ROM session. This requires an idle controller and surviving RAM. Flash still needs repair.</p></div>
+<figure><img src="figures/partial.png" alt="ENTRY ERROR. BACK 3S TO USB ROM. KEEP POWER CONNECTED."><figcaption>Emulator · Interrupted entry write.</figcaption></figure></div>
+</main><footer><span>Experimental firmware reference</span><span>03 / 04</span></footer>
+</article>
+<article>
+<header><b>Pocket Dimensional 1000</b> RC1 &nbsp; / &nbsp; Application updates</header>
+<main>
+<h1>Changing games with WebUSB</h1>
+<p class="lead">The installed updater runs without an SD card or Mac launcher in emulation.</p>
+<p><b>INSTALLED</b> means recovery is present. The first game still needs to be loaded. Hold POWER for three seconds when prompted. After shutdown, disconnect and remove the card. Restart. Expect READY with updater ID <code>51BD03ACC6AEC954</code>.</p>
+<h2>One application at a time</h2>
+<ol>
+<li>For later changes, power on, release POWER and tap SHUTTER within the selector’s two-second window. Both buttons share one input. Use this route if a valid game hangs.</li>
+<li>Open <code>PD1000-Update.html</code> locally in desktop Chrome or Edge. Connect the camera in READY, select a trusted application and choose <b>JT5295 SDK Debug</b>. Reaching 100% in the browser completes the transfer to RAM.</li>
+<li>Check both values on the camera against your trusted copy. Press and release SHUTTER to replace the game. Keep power connected. Wait for <b>VERIFIED &nbsp;RESTART</b>, then power off and restart.</li>
+</ol>
+<div class="row">
+<figure><img src="figures/return-to-updater.png" alt="WebUSB update READY"><figcaption>01 · Ready for a transfer</figcaption></figure>
+<figure><img src="figures/cancel.png" alt="Replace game with the displayed build and SHA prefix"><figcaption>02 · Verify before approval</figcaption></figure>
+<figure><img src="figures/install.png" alt="VERIFIED RESTART"><figcaption>03 · Camera verified the write</figcaption></figure>
+</div>
+<table class="ids"><tr><th>Bundled application</th><th>Build ID</th><th>SHA-256 first 16 digits</th></tr>
+<tr><td>Pocket Dimensional</td><td>6426507D7F1E20F1</td><td>EA2B30E87A4D6FCA</td></tr>
+<tr><td>Audio test</td><td>792CCA214D05A8A5</td><td>39ED840D164D50B0</td></tr></table>
+<p class="small">Emulator screens. Packages are unsigned. Only run trusted code with hardware access. Keep the printer clear and audio tests away from ears and pets.</p>
+<h2>After an interrupted update</h2>
+<p>The updater invalidates the descriptor, verifies each page and rereads the payload before committing the new descriptor. On restart, an invalid record sends you back to recovery. Resend a trusted package. There is no backup game.</p>
+<aside><b>Evidence by environment</b><br>
+<b>Physical camera, earlier RAM builds</b> · Missing-game and shutter recovery, WebUSB transfer and application execution. Card-free stock startup exposed webcam <code>1908:3282</code>.<br>
+<b>RC1 emulator</b> · Six installer cases including restore and live ROM fallback. Both games and a full-slot fixture booted. Tests covered interrupted updates and readback faults. Chromium used mock USB.<br>
+<b>Still open</b> · Physical NOR writes, cold boot, real RC1 USB enumeration and recovery after power loss during the first installation.</aside>
+<p class="small" style="margin-top:12px">Source revisions · f73035b / d6248b1 / 10c4fe6 &nbsp;·&nbsp; <a href="https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8">Jonathan Perret’s vpcemu-rs, 9dde170</a><br>PD1000-Permanent-RC1-Mac.zip · SHA-256<br><code>4bb8aa96f2afa72e09bbe30821b57f028fe8816142456a767449413e3a9fefde</code></p>
+</main><footer><span>Experimental firmware reference</span><span>04 / 04</span></footer>
+</article>
+</body></html>

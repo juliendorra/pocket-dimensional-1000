@@ -14,6 +14,12 @@ Le dépliant décrit le produit fictif. Le jeu demande une confirmation avant l�
 
 Les [observations sur la 211646](camera/vision211646/BOOT.md) décrivent les deux références de mémoire, le démarrage et le mode webcam sans carte.
 
+## Mise à jour USB expérimentale
+
+[Tester l’accès USB et charger un jeu](https://pd1000-update.juliendorra.chatgpt.site) · [Code et essais RC1](camera/vision211646/recovery/permanent/README.md) · [Notice technique](camera/vision211646/recovery/permanent/RC1.pdf)
+
+La page utilise un fichier local .pd2. Le premier lancement depuis le logiciel d’origine nécessite encore le lanceur Mac. L’installation permanente reste expérimentale et peut rendre la caméra inutilisable. Les tests de démarrage permanent ont été réalisés sur émulateur.
+
 ## Mémoire interne expérimentale
 
 Les essais d’écriture sont suspendus. Une seconde caméra 211646 embarque une mémoire 856015. Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.

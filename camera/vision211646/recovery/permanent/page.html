@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Pocket Dimensional 1000 · WebUSB</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112c50;--blue:#124bcd;--line:#c9d4df;--ice:#e7f2ff;--rust:#972c12}
+body{margin:0 auto;padding:24px 18px;max-width:820px;color:var(--ink);background:#f1f5f8;font:1rem/1.48 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 0 16px;font-weight:800;letter-spacing:-.04em}header i{font-size:clamp(1rem,4vw,1.3rem)}
+button,select,input::file-selector-button{cursor:pointer;background:white;color:var(--ink);padding:11px 14px;border:1px solid #8194aa;border-radius:6px;font:inherit;font-weight:650}
+button:enabled:hover,input::file-selector-button:hover{box-shadow:0 0 0 2px #78acff}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+#lang{padding:6px 12px;font-size:.9rem}
+main{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+section{padding:clamp(16px,4vw,30px)}
+h1,h2{letter-spacing:-.035em;margin:4px 0 10px;line-height:1.13}
+h1{font-size:clamp(1.75rem,5vw,2.4rem)}h2{font-size:1.3rem}
+.hero{background:var(--ink);color:white;display:grid;grid-template-columns:1fr 30%;gap:16px;align-items:center}
+.hero svg{width:100%;height:auto}.hero p{color:#d8e6ff;margin-bottom:0}
+p{margin:8px 0}small,label,footer,code,output{font:.875rem/1.45 ui-monospace,monospace}
+.hero small{color:#8edbff;letter-spacing:.06em}
+select,#send,progress{width:100%}select{margin:5px 0 12px;appearance:none;padding-right:35px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%23112c50' stroke-width='2'/%3E%3C/svg%3E") right 12px center no-repeat}
+#send{background:var(--blue);color:white;border:0;margin:14px 0 10px}
+#probe{min-width:170px;color:var(--blue);border-color:var(--blue)}
+#probeStatus,#status{overflow-wrap:anywhere;white-space:pre-line}
+#probeStatus:empty{display:none}
+#probeStatus,#status[data-mode=sent]{padding:14px;background:var(--ice);border-radius:5px}
+[data-mode=error]{color:var(--rust)}
+progress{height:12px;accent-color:var(--blue)}.progress{gap:16px}
+#extra{width:100%;margin-bottom:14px;font-size:1rem}
+#proof{border-block:1px dashed var(--line);padding:10px 0}
+#proof .row{padding:2px 0;flex-wrap:wrap}
+code{font-weight:bold;overflow-wrap:anywhere}footer{margin-top:16px;flex-wrap:wrap}
+.setup{border-bottom:1px solid var(--line)}.setup h2{margin:0}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--blue)}
+#stockGuide{border-left:3px solid #ec683b;padding-left:12px}
+#stockGuide p:last-child{color:var(--rust)}
+#instructions{margin-top:10px;color:#425875}
+#receiver{display:block;color:var(--blue);margin:7px 0}
+[hidden]{display:none!important}
+@media(max-width:540px){.hero{grid-template-columns:1fr}.hero svg{display:none}.setup>.row{display:block}#probe{width:100%;margin-top:14px}body{padding:14px 10px}.row{gap:6px}}
+</style>
+<header><i>Pocket Dimensional 1000</i><button id="lang">FR</button></header>
+<main><section class="hero"><div><small>WEBUSB · 211646 / 856015 · RC1</small><h1 id="title"></h1><p id="intro"></p></div>
+<svg viewBox="0 0 222 168" fill="none" stroke="#bae7ff" stroke-width="2" aria-hidden="true">
+<rect x="7" y="12" width="191" height="149" rx="33"/><path d="M142 12l3-6h23l3 6M198 72h10v22h-10m10-11h14M21 57v64q0 26 20 40m141-110v72q0 22-18 38" stroke-width="1"/>
+<circle cx="37" cy="39" r="20"/><circle cx="37" cy="39" r="16"/><circle cx="37" cy="39" r="5"/>
+<rect x="149" y="28" width="34" height="14" rx="7"/><circle cx="174" cy="35" r="3" fill="#64eece" stroke="none"/>
+<rect x="51" y="50" width="104" height="84" rx="12"/><rect x="57" y="56" width="92" height="72" rx="7" fill="#134dbe"/>
+<path stroke="#fff" stroke-width="3" d="M103 112V74m-7 6 7-8 7 8M103 102l-15-12v-6m15 12 14-13v-6"/><circle cx="103" cy="112" r="4" fill="white"/><circle cx="88" cy="84" r="3" fill="white"/><path fill="white" d="M114 74h6v6h-6z"/>
+<g stroke-width="1.5"><circle cx="35" cy="70" r="9"/><circle cx="35" cy="94" r="9"/><circle cx="35" cy="118" r="9"/>
+<circle cx="171" cy="70" r="9"/><circle cx="171" cy="94" r="9"/><circle cx="171" cy="118" r="9"/>
+<path d="M31 72l4-5 4 5m-8 20 4 5 4-5m-4 20v6m-3-3a4 4 0 1 0 6 0M168 69h5q5 4-2 5m0-8-3 3 3 3m-4 26v-8l4 5 4-5v8m-7 20v-4h6v4m-8 3v-4h10v4h-10"/></g></svg></section>
+<section class="setup"><div class="row"><h2 id="checkTitle"></h2><button id="probe"></button></div>
+<p id="explain"></p><p id="probeStatus" role="status"></p>
+<details id="first"><summary id="stockTitle"></summary><div id="stockGuide"><p id="step1"></p><p id="step2"></p><p id="risk"></p></div></details></section>
+<section><h2 id="updateTitle"></h2><code id="receiver"></code><p id="start"></p>
+<label for="app" id="choice"></label><select id="app"></select><label id="fileLabel" for="extra"></label><input id="extra" type="file" accept=".pd2" hidden>
+<div id="proof"><div class="row"><small>BUILD</small><code id="bid">—</code></div>
+<div class="row"><small>SHA-256 / 16</small><code id="hash">—</code></div>
+<div class="row"><small id="size"></small><code id="used">—</code></div></div>
+<button id="send" disabled></button><div class="row progress"><progress id="progress" value="0" max="100"></progress><output id="pct">0%</output></div><p role="status" id="status"></p>
+<div id="instructions"></div></section></main>
+<footer><span id="privacy"></span><span>USB · 1908 / 3319</span></footer>
+<script>
+/* TRANSPORT */
+const catalog=/* DATA */;
+const $=s=>document.getElementById(s);
+let fr=navigator.language.startsWith('fr'),item,epoch=0;
+const t=(a,b)=>fr?a:b;
+async function review(data,pin){
+ check(data.length>56&&data.length<=1904696,'Size');
+ const h=Array.from({length:14},(_,i)=>word(data,i*4));
+ const [magic,board,version,state,a,b,sum]=h,c=h[11],r=h[12];
+ check(magic===0x31434450&&board===211646&&version===2&&state===3,'PD1000 v2 / 211646');
+ check(a>0&&a<=131072&&b>0&&b<=786432&&c<=1179648&&a+b+c+r+56===data.length,'RAM / NOR');
+ check(crc(data.subarray(0,52))===h[13]&&crc(data.subarray(56))===sum,'CRC32');
+ const id=str(data.subarray(28,44)),code=str(data.subarray(56,56+a));
+ check(/^[0-9a-f]{16}$/.test(id)&&code.includes(id)&&code.includes('PD1000-USB-RAM1\0'),'USB / ID');
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+ check(!pin||sha===pin,'SHA-256');
+ return {id,data,sha};
+}
+async function transmit(d,exchange,progress){
+ const token=crypto.getRandomValues(new Uint32Array(1))[0]||1;
+ const sum=crc(d);
+ async function send(cmd,p,n){
+  const ack=await exchange(cmd,join(words(token),p));
+  check(ack.length===40&&str(ack.slice(0,16))==='PD1000-USB-NOR2\0'&&word(ack,16)===211646&&word(ack,20)===2&&word(ack,24)===token&&word(ack,28)===n&&word(ack,36)===cmd,'USB / ACK');
+  if(cmd===4)check(word(ack,32)===sum,'USB / CRC');
+ }
+ await send(1,words(),0);await send(2,words(211646,d.length,sum),0);
+ for(let i=0;i<d.length;i+=4088){
+  const part=d.subarray(i,i+4088);
+  await send(3,join(words(i),part),i+part.length);progress((i+part.length)*100/d.length);
+ }
+ await send(4,words(),d.length);
+}
+let busy=false,phase='idle',fileError='',lastProbe=null,problem='',lastProgress=0;
+const usbOK=()=>isSecureContext&&navigator.usb&&
+ (!document.featurePolicy||document.featurePolicy.allowsFeature('usb'));
+const unavailable=()=>t('Ouvrez cette page dans un onglet Chrome ou Edge sur ordinateur, en HTTPS ou depuis le fichier téléchargé.','Open this page in its own desktop Chrome or Edge tab over HTTPS or from the downloaded file.');
+function setProgress(n){
+ lastProgress=n;$('progress').value=n;$('pct').textContent=Math.floor(n)+'%';
+}
+function controls(){
+ for(const id of ['app','extra','probe','send'])$(id).disabled=busy;
+ $('probe').disabled=busy||!usbOK();
+ $('send').disabled=busy||!usbOK()||!item||phase==='sent';
+}
+function status(){
+ const external=$('app').selectedIndex===catalog.apps.length;
+ const labels={
+ idle:external?t('Choisissez un fichier .pd2 de confiance.','Choose a trusted .pd2 package.'):'',
+ loading:t('Vérification du paquet…','Checking package…'),
+ ready:external?t('Fichier non signé. Vérifiez sa provenance.','Unsigned file. Verify its source.'):t('Paquet intégré vérifié.','Bundled package verified.'),
+ chooser:t('Choisissez JT5295 SDK Debug.','Select JT5295 SDK Debug.'),
+ sending:t('Transfert en mémoire vive…','Sending to camera RAM…'),
+ sent:t('Transfert terminé en RAM. Rien n’est encore installé. Vérifiez BUILD et SHA sur la caméra. Si les deux correspondent, appuyez puis relâchez le déclencheur. Gardez le câble branché. Attendez VERIFIED  RESTART avant de redémarrer.','Transfer to RAM complete. Installation is pending. Compare BUILD and SHA on the camera. If both match, press and release SHUTTER. Keep power connected. Wait for VERIFIED  RESTART before restarting.'),
+ rejected:t('Fichier refusé · ','Rejected · ')+fileError,
+ cancelled:t('Sélection annulée. Aucun transfert.','Selection cancelled. No transfer.'),
+ error:t('Transfert non confirmé. Consultez l’écran avant de réessayer. ','Transfer unconfirmed. Check the camera screen before retrying. ')+problem
+ };
+ $('status').dataset.mode=['error','rejected'].includes(phase)?'error':phase;
+ $('status').textContent=!usbOK()&&!['rejected','sent'].includes(phase)?unavailable():labels[phase];
+ $('send').textContent=phase==='sent'?t('Confirmez sur la caméra','Confirm on camera'):t('Envoyer en mémoire vive','Send to camera RAM');
+ $('extra').hidden=$('fileLabel').hidden=!external;
+ controls();
+}
+async function choose(){
+ const rev=++epoch;
+ item=null;phase='loading';setProgress(0);status();
+ for(const id of ['bid','hash','used'])$(id).textContent='—';
+ const pick=catalog.apps[$('app').selectedIndex],local=$('extra').files[0];
+ try{
+  if(!pick&&!local){phase='idle';status();return}
+  if(!pick)check(local.size<=1904696,'Size');
+  const bytes=pick?Uint8Array.from(atob(pick.base64),c=>c.charCodeAt(0)):new Uint8Array(await local.arrayBuffer());
+  const file=await review(bytes,pick?.sha);
+  if(rev!==epoch)return;
+  item=file;phase='ready';
+  $('bid').textContent=file.id.toUpperCase();$('hash').textContent=file.sha.slice(0,16).toUpperCase();
+  $('used').textContent=Math.ceil((bytes.length-56)/1024)+' / 1 860 KiB';
+ }catch(e){if(rev!==epoch)return;phase='rejected';fileError=e.message}
+ status();
+}
+const hex=(n,width=4)=>n.toString(16).padStart(width,'0').toUpperCase();
+function describeProbe(){
+ const p=lastProbe;
+ if(!p)return;
+ const msg={
+ selecting:t('Sélectionnez la caméra.','Select your camera.'),
+ absent:t('Aucun appareil sélectionné. Le navigateur peut masquer les interfaces protégées.','No camera selected. The browser may hide protected interfaces.'),
+ webcam:t('Mode webcam. Pour le premier lancement, éteignez la caméra et insérez une carte FAT32 compatible sauvegardée.','Webcam mode. For first setup, turn the camera off and insert a compatible backed-up FAT32 card.'),
+ blocked:t('Accès au stockage refusé par le navigateur. Utilisez le lanceur Mac.','Browser denied mass-storage access. Use the Mac launcher.'),
+ claimed:t('Interface accessible. Aucun ordre envoyé. L’accès au chargeur suivant reste à vérifier.','Interface claimed and released. No command sent. Access to the next loader remains untested.'),
+ vendor:t('Interface constructeur détectée. Vérifiez READY et le numéro ci-dessous. Le transfert vérifiera la version.','Vendor interface detected. Check READY and the updater ID below. The transfer will verify the build.'),
+ other:t('Mode USB non reconnu. Aucun ordre envoyé.','Unrecognized USB mode. No command sent.'),
+ failed:t('Accès indisponible. Fermez les autres applications USB et vérifiez le mode.','Access unavailable. Close other USB apps and check the mode.')
+ };
+ $('probeStatus').textContent=[p.description,msg[p.kind],p.error].filter(Boolean).join('\n');
+}
+async function probe(){
+ if(busy||!usbOK())return;
+ busy=true;controls();lastProbe={kind:'selecting'};describeProbe();
+ let dev,iface,claimed=false;
+ try{
+  dev=await navigator.usb.requestDevice({filters:[{vendorId:0x0219,productId:0x3280},{vendorId:0x1908,productId:0x3282},{vendorId:0x1908,productId:0x3319}]});
+  const id=hex(dev.vendorId)+':'+hex(dev.productId);
+  const config=dev.configuration||dev.configurations?.[0];
+  const interfaces=config?.interfaces||[];
+  const alt=interfaces[0]?.alternate||interfaces[0]?.alternates?.[0];
+  lastProbe={description:id+(alt?' · IF '+interfaces[0].interfaceNumber+' · CLASS '+hex(alt.interfaceClass,2):''),kind:'other'};
+  if(id==='1908:3282'){lastProbe.kind='webcam';return}
+  if(interfaces.length!==1||!alt)return;
+  if(id==='1908:3319'&&alt.interfaceClass===255){lastProbe.kind='vendor';return}
+  if(!['0219:3280','1908:3319'].includes(id)||alt.interfaceClass!==8||
+     alt.interfaceSubclass!==6||alt.interfaceProtocol!==80)return;
+  iface=interfaces[0].interfaceNumber;
+  if(iface!==(id==='0219:3280'?4:0))return;
+  // Test only browser access. Never detach a driver, change configurations or send a command.
+  await dev.open();
+  if(!dev.configuration||dev.configuration.configurationValue!==config.configurationValue){
+   lastProbe.kind='failed';return
+  }
+  await dev.claimInterface(iface);claimed=true;lastProbe.kind='claimed';
+ }catch(e){
+  lastProbe.kind=!dev&&e.name==='NotFoundError'?'absent':dev&&e.name==='SecurityError'?'blocked':'failed';
+  if(dev)lastProbe.error=e.name;
+ }finally{
+  if(claimed)try{await dev.releaseInterface(iface)}catch(e){lastProbe.kind='failed';lastProbe.error=e.name}
+  if(dev?.opened)try{await dev.close()}catch(e){lastProbe.kind='failed';lastProbe.error=e.name}
+  if(['blocked','webcam','failed'].includes(lastProbe.kind))$('first').open=true;
+  busy=false;controls();describeProbe();
+ }
+}
+function display(){
+ document.documentElement.lang=fr?'fr':'en';
+ $('lang').textContent=t('EN','FR');
+ $('title').textContent=t('Mise à jour USB','Camera updater');
+ $('intro').textContent=t('Vérifiez la connexion et changez de jeu. Version expérimentale pour la caméra 211646 avec mémoire 856015.','Check your connection and switch games. Experimental release for camera 211646 with 856015 flash.');
+ $('checkTitle').textContent=t('Mode de la caméra','Camera mode');
+ $('probe').textContent=t('Tester la connexion','Check USB access');
+ $('explain').textContent=t('Test facultatif, sans transfert. Avec le firmware d’origine, démontez les volumes de la carte sans éjecter la caméra. Attendez la fin de toute opération.','Optional test with no data transfer. On stock firmware, unmount the card volumes without ejecting the device. Wait until the camera is idle.');
+ $('stockTitle').textContent=t('Première installation sur Mac','First installation on Mac');
+ $('step1').textContent=t('Le firmware d’origine et le chargeur ROM utilisent une interface de stockage protégée. WebUSB peut la masquer ou en refuser l’accès. Utilisez le kit Mac RC1 une seule fois.','Stock firmware and the ROM loader use protected USB storage. WebUSB may hide or reject them. Use the RC1 Mac kit once.');
+ $('step2').textContent=t('Batterie chargée, deux sauvegardes identiques et carte FAT32 sauvegardée. Lancez Check-Files.command, puis Check-USB.command. Vérifiez 0219:3280. Démontez les volumes puis lancez First-Install.command. Pour tester sans écrire, appuyez sur BACK à STOCK OK  NO WRITES.','Charge the battery. Keep two matching backups and use a backed-up FAT32 card. Run Check-Files.command and Check-USB.command. Check for 0219:3280. Unmount volumes, then run First-Install.command. For a read-only test press BACK at STOCK OK  NO WRITES.');
+ $('risk').textContent=t('PRINT puis le déclencheur remplace le logiciel d’origine. Risque de panne définitive. Consultez la notice avant de confirmer. En cas de message ENTRY ERROR ou RESTORE ERROR, gardez la caméra alimentée et ne redémarrez pas.','PRINT followed by SHUTTER replaces the stock application and can permanently disable the camera. Read the guide before committing. For ENTRY ERROR or RESTORE ERROR keep power connected and do not restart.');
+ $('updateTitle').textContent=t('Changer de jeu','Switch games');
+ $('receiver').textContent='UPDATER '+catalog.updater.toUpperCase();
+ $('start').textContent=t('Après installation, sans carte SD. Relâchez POWER, puis appuyez sur le déclencheur dans les deux secondes. Attendez READY et choisissez JT5295 SDK Debug.','After first installation, no SD card is needed. Release POWER, tap SHUTTER within two seconds, then wait for READY and select JT5295 SDK Debug.');
+ $('choice').textContent='APPLICATION';
+ const i=$('app').selectedIndex;
+ const names=['Pocket Dimensional 1000',t('Liaison acoustique','Acoustic link')];
+ $('app').replaceChildren(...catalog.apps.map((_,n)=>new Option(names[n])),new Option(t('Fichier local .pd2','Local .pd2 file')));
+ $('app').selectedIndex=Math.max(i,0);
+ $('fileLabel').textContent=t('Paquet de jeu','Game package');
+ $('size').textContent=t('ESPACE','SPACE');
+ $('progress').setAttribute('aria-label',t('Transfert USB','USB transfer'));
+ $('privacy').textContent=t('Traitement local · Aucune donnée envoyée en ligne','Local processing · No data uploaded');
+ $('instructions').textContent=t('La confirmation sur la caméra efface le jeu précédent. Gardez une alimentation stable. N’utilisez que des paquets de confiance.','Confirming on the camera erases the previous game. Keep power connected. Only use packages you trust.');
+ status();describeProbe();
+}
+$('probe').onclick=probe;
+$('lang').onclick=()=>{fr=!fr;display()};$('app').onchange=$('extra').onchange=choose;
+$('send').onclick=async()=>{
+ if(!item||busy||phase==='sent'||!usbOK())return;
+ const file=item;let dev;
+ busy=true;phase='chooser';setProgress(0);status();
+ try{
+  dev=await navigator.usb.requestDevice({filters:[{vendorId:0x1908,productId:0x3319,classCode:255}]});
+  const x=await connectDevice(dev,{build:catalog.updater});
+  phase='sending';status();
+  await transmit(file.data,x,n=>setProgress(Math.min(99,n)));
+  phase='sent';setProgress(100);
+ }catch(e){
+  phase=e.name==='NotFoundError'?'cancelled':'error';
+  problem=e.message==='Unexpected updater ID'?t('Mauvaise version du récepteur.','Unexpected updater ID'):e.message;
+ }finally{if(dev?.opened)try{await dev.close()}catch{}busy=false;status()}
+};
+display();choose();
+</script></html>

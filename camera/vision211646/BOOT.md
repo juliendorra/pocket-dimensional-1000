@@ -33,3 +33,31 @@ With no card, powering on before and after connecting the cable both produced th
 Card-free replacement of a broken application remains a design goal. A working stock USB path, an emulator test and a guaranteed way to restore a camera after interrupted installation are separate milestones. Independent restoration on this board still requires hardware validation. Do not interrupt a transfer, remove a card while powered or use another unit's firmware as a restore image.
 
 See the [factory flash map and startup choices](FLASH.md) for the resource directory, the initial copy boundary and the trade-offs of a shorter or longer copy.
+
+## How much of the second camera is new?
+
+The two 2 MiB reads from the second camera matched each other. The 64 KiB BootROM dump matched the [published reference](https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8/dumps) byte for byte, including the zero-filled beginning. The readable dumps cannot reveal code hidden in that range.
+
+The two flash images agree in 2,097,146 of 2,097,152 bytes. All six differences are outside the executable and media.
+
+| Changed bytes | Interpretation |
+| --- | --- |
+| Three | Language, print density and print mode |
+| One | The resulting settings checksum changed in its low byte |
+| Two | Part of an allocator pointer in padding copied from RAM when the factory formatter rounded 4,016 bytes up to 4,096 |
+
+The meaningful photo header agrees and reports zero photo slots. No user photographs were identified. The flash part reports its JEDEC ID in response to a separate hardware query. Neither image encodes the difference in chip brand through those six bytes.
+
+Use the published reference for emulator fixtures. Preserve each unit's own full backup offline for any restoration. The owner-specific reads, checksums, preferences and raw USB logs are unnecessary to reproduce the experiment.
+
+## Can WebUSB start the first installer?
+
+[Check WebUSB access](https://pd1000-update.juliendorra.chatgpt.site) in a top-level desktop Chrome or Edge tab with an idle camera. Unmount any camera card volumes first. The optional check requests permission and reads the selected device's interface descriptors. On the expected active mass-storage configuration it asks to claim the interface, then releases and closes it. It sends no SCSI command, changes no USB configuration and transfers no application data.
+
+| Mode | Interface | Consequence |
+| --- | --- | --- |
+| Factory storage | 4, class 08, subclass 06, protocol 50 hex | A normal web page cannot claim the protected storage interface. |
+| ROM loader | 0, same storage class and protocol | A second protected interface would be required even after a successful reboot. |
+| RC1 updater | Vendor class FF | WebUSB can request the interface. The updater ID is verified separately before sending an application. |
+
+WebUSB can hide a device altogether. A cancelled chooser or an unavailable interface does not demonstrate a missing camera. A successful claim alone does not establish a working RAM transfer. See the [WebUSB protected interface classes](https://wicg.github.io/webusb/#protected-interface-classes) and [upstream USB descriptors](https://github.com/jonathanperret/vision-print-cam/blob/9dde1701fa7e144fde5254ec4388d080da4fa6c8/tools/camusb.py). Use the native Mac launcher for the stock-to-RAM step. Do not disable browser protection or detach drivers to try to enable WebUSB.

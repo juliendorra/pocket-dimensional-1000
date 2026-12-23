@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pocket Dimensional 1000 · WebUSB</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#10171e;color:#f5f6ef;font:16px/1.45 system-ui,sans-serif;max-width:925px;padding:24px clamp(15px,4vw,36px)}
+header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-top:3px solid;padding-top:10px;color:#c3fd70}header,code,small,summary,footer,.tag,output{font:600 14px/1.4 ui-monospace,monospace}
+h1{font-size:clamp(34px,6.6vw,57px);letter-spacing:-.05em;line-height:1.04;margin:32px 0 15px}
+p{margin:6px 0;color:#cbd6de}#intro{max-width:72ch}.tag{color:#ffdc95}
+button,a{color:inherit;touch-action:manipulation}button{background:#243441;border:1px solid #60707c;font:600 15px system-ui;border-radius:6px;padding:10px 15px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.55;cursor:default}#lang{padding:4px 12px;min-height:36px}
+#list{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:26px 0 18px}
+.pick{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:9px;background:#1a2530;color:#f4f3e7;border:2px solid #354553;border-radius:10px;gap:6px}
+.pick[aria-pressed=true]{border-color:#c3fd70;background:#23322e}
+.pick[aria-pressed=true] small{color:#c3fd70}
+canvas{width:100%;border-radius:4px;aspect-ratio:2.4;image-rendering:pixelated}
+strong{font-size:18px;line-height:1.12;letter-spacing:-.02em}small{color:#bbc6cf;font-size:12px}strong,small{padding:3px}
+#panel{background:#1b2935;padding:16px;border-radius:9px}
+#info{font-size:15px;margin-bottom:12px}#send{background:#c3fd70;color:#0e1720;border-color:#c3fd70}
+.actions{display:flex;flex-wrap:wrap;gap:8px}#send{flex:1}
+progress{width:100%;height:8px;display:block;margin:16px 0 12px;accent-color:#c3fd70}
+output{color:#9fe0ff;overflow-wrap:anywhere;display:block}
+#compat{color:#ffdc95;font-size:14px}#compat:empty{margin:0}
+details{margin-top:14px;padding:16px 0;border-top:1px solid #49545d}summary{cursor:pointer;color:#c3fd70}li{margin:8px 0}code{overflow-wrap:anywhere;color:#b8d5e8}
+footer{border-top:1px solid #49545d;padding:16px 0;color:#bcc9d0;font-size:13px}
+@media(max-width:680px){#list{grid-template-columns:1fr;gap:8px}.pick{display:grid;grid-template-columns:29% 1fr;align-items:center;gap:2px 9px}canvas{grid-row:span 2;aspect-ratio:1.6;object-fit:cover}strong{font-size:16px}#send{flex-basis:100%}.actions button{flex:auto}#panel{padding:12px}header{font-size:12px}}
+</style></head>
+<body><header>POCKET DIMENSIONAL 1000　/　USB<button id="lang">FR</button></header>
+<h1 id="title"></h1><div class="tag" id="tag"></div><p id="intro"></p>
+<div id="list"></div>
+<section id="panel">
+<div class="line"><b id="chosen"></b><code id="build"></code></div>
+<p id="info"></p>
+<div class="actions"><button id="send" disabled></button><button id="test"></button><button id="check" disabled></button></div>
+<progress id="progress" max="100" value="0" aria-label="USB"></progress>
+<output id="result" aria-live="polite"></output><p id="compat"></p>
+</section>
+<details open><summary id="setup"></summary><ol id="steps"></ol></details>
+<details><summary id="identity"></summary><p>SHA-256</p><code id="sha"></code><p id="privacy"></p></details>
+<footer><a href="../" id="play"></a><a href="licenses.txt">Licences</a></footer>
+<script src="transport.js"></script><script src="catalog.js"></script><script src="ui.js"></script></body></html>

@@ -363,3 +363,11 @@ Mapped the [2 MiB factory image and compared three initial copy lengths](camera/
 ## 54 · Consolidating the development branches
 
 Checked the ancestry of both naming branches and retired their local names after preserving their commits. The [branch history](docs/HISTORY.md) explains what reached main, why we changed approaches and which work remains separate. GitHub had only one branch. No remote branch was deleted.
+
+## 55 · Recovery and WebUSB on main
+
+Integrated the reusable third stage, WebUSB updater, Mac tooling, audio test target and emulator suites from the engineering branch. The [RC1 review](camera/vision211646/recovery/PERMANENT.md) separates earlier RAM trials on hardware from permanent-install simulations. Kept the original 497 KiB startup transfer. The [load-size tests](camera/vision211646/recovery/cold/EXTENDED.md) explain why reducing the transfer by one block from 144 KiB hid the descriptor and caused a healthy game to enter recovery.
+
+Rebuilt the application and independent updater from the integrated source. Both application packages and the recovery fixture matched the previous build. All six commissioning cases passed, including live fallback after a partial entry. The update suite exercised game replacement, fault injection, a full slot and restart. Chromium tests with mock USB covered both languages, protected-interface failures, cancellation, local files, wrong firmware, a truncated package and a bad final acknowledgement.
+
+The [hosted page](https://pd1000-update.juliendorra.chatgpt.site) accepts local game files. The offline build includes the game and acoustic test. The browser check stops after requesting access to the stock interface. The [comparison of two 211646 units](camera/vision211646/BOOT.md#how-much-of-the-second-camera-is-new) explains why one public set of factory dumps is sufficient. Original backups, audit reports and raw logs stay offline.

@@ -17,3 +17,12 @@ Start with the [development log](../DEVLOG.md) for the history of the project. B
 - [Leaflet editor](../web/manual/README.md), [A4 leaflet](../web/kit/manual.pdf), [carton](../web/kit/carton-A3.pdf) and [advertisements](../web/kit/ads.pdf)
 
 See [branch history and retired approaches](HISTORY.md) for the decisions behind earlier versions.
+
+## Recovery and software updates · experimental
+
+- [First installation, build instructions and tests](../camera/vision211646/recovery/permanent/README.md) · [illustrated four-page PDF](../camera/vision211646/recovery/permanent/RC1.pdf)
+- [Engineering review](../camera/vision211646/recovery/PERMANENT.md) · [load-size experiments](../camera/vision211646/recovery/cold/EXTENDED.md) · [resource directory](../camera/vision211646/recovery/permanent/STOCK.md)
+- [WebUSB application updater](https://pd1000-update.juliendorra.chatgpt.site) · [USB mode check](../camera/vision211646/BOOT.md#can-webusb-start-the-first-installer)
+- [Earlier RAM trials](../camera/vision211646/recovery/README.md) · [RAM launcher](../camera/vision211646/recovery/dock/README.md) · [audio test application](../camera/vision211646/audio48/README.md)
+
+Permanent installation remains unverified on hardware. Interrupted installation can disable the device. Read the hardware limitations before considering a write.
