@@ -61,7 +61,7 @@ the card while powered or interrupt a transfer.
     elif mode=='rehearsal':
         s=s.replace('Printouts are landscape. Rotate to read.', '''Printouts are landscape. Rotate to read.
 The 736-line receipt prints in a single continuous pass with one
-final 80-line feed. Emulator only. Test once from cold with enough paper.
+final 120-line feed. Emulator only. Test once from cold with enough paper.
 The deadline is 22 ms per printed line (16.192 s for 736). The feed
 has up to 3 s within the overall 18 s limit. If it stops early, let it
 cool and report the screen and print. Never repeat a stalled print.

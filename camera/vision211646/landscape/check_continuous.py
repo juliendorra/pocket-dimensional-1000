@@ -14,6 +14,11 @@ assert all(e[3:5]==['1','0'] for e in pulses)
 assert not any(e[0]=='M' and e[2]=='0' and float(pulses[0][1]) < float(e[1]) < float(pulses[-1][1]) for e in events)
 times=[float(e[1]) for e in pulses]
 assert times[-1]-times[0]<lines*0.022
+# Count actual motor phase changes after the last strobe. The last M 0
+# releases the coils and does not advance the roller.
+tail=[e for e in events if e[0]=='M' and times[-1]<float(e[1])<=off and e[2]!='0']
+assert len(tail)==120*4, f'expected 480 final half-steps, got {len(tail)}'
+assert off-times[-1]<3
 gaps=[times[i]-times[i-1] for i in range(64,len(times),64)]
 if gaps: assert max(gaps)<max(0.002,2*sorted(gaps)[len(gaps)//2])
 if len(sys.argv)>2 and sys.argv[2]!='-':
