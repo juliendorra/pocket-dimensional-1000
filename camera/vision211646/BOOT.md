@@ -31,3 +31,5 @@ With no card, powering on before and after connecting the cable both produced th
 ## Status
 
 Card-free replacement of a broken application remains a design goal. A working stock USB path, an emulator test and a guaranteed way to restore a camera after interrupted installation are separate milestones. Independent restoration on this board still requires hardware validation. Do not interrupt a transfer, remove a card while powered or use another unit's firmware as a restore image.
+
+See the [factory flash map and startup choices](FLASH.md) for the resource directory, the initial copy boundary and the trade-offs of a shorter or longer copy.

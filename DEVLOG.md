@@ -355,3 +355,7 @@ The receipt studio supports multiple selection, group alignment and layout expor
 The browser acoustic experiment sends species numbers. Its synthetic tests exercise all 237 IDs in three bands. These tests do not establish acoustic range. The illustrated A4 leaflet, its offline editor, A3 carton and bilingual ads are in web/manual and web/kit. See [the camera observations](camera/vision211646/BOOT.md) for the two flash variants and the no-card webcam result.
 
 The public C game built as `db86bb1e1d46a3d4`. In a 29-second simulated run a synthetic target locked, the shutter produced an analysis and PRINT completed 736 lines plus 80 feed lines. The head log counted one supply cycle of 13.428 s and 47,104 pulses. The emulator reported zero SPI flash transfers. Physical operation of this exact build remains unverified.
+
+## 53 · The factory startup copy and the rest of flash
+
+Mapped the [2 MiB factory image and compared three initial copy lengths](camera/vision211646/FLASH.md). The factory build leaves only 40 zero bytes before the end of its 497 KiB copy. The emulator shows selective SPI reads from the resource directory afterwards. All twelve apparently empty sectors before settings are white pixels inside a bitmap. We retained the original copy length as the baseline. The [documentation index](docs/README.md) links the project notes and printable material.

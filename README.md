@@ -1,6 +1,6 @@
 # Pocket Dimensional 1000
 
-[Journal de développement depuis le premier prototype](DEVLOG.md)
+[Journal de développement depuis le premier prototype](DEVLOG.md) · [Documentation et notes techniques](docs/README.md)
 
 Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonctionne sans dépendance distante. Les plis de l’image suivent les contours du cliché.
 
