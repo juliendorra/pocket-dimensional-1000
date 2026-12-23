@@ -9,6 +9,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  await page.setContent(fs.readFileSync(__dirname+'/index.html','utf8'));
  assert.equal(await page.locator('section').count(),16);
  assert.equal(await page.evaluate(()=>measure()),true);
+ for(const [lang,badge,term] of [['en','NEW','Dimensional ID'],['fr','NOUVELLE','identifiant dimensionnel']]){
+  const sheet=page.locator('#'+lang+'Sheet');
+  assert.ok((await sheet.textContent()).includes(term));
+  for(const label of ['DID 1',badge])assert.equal(await sheet.locator('svg text').evaluateAll((els,s)=>els.filter(e=>e.textContent===s).length,label),1);
+ }
  const field='#enSheet h1 [data-key=title]';
  await page.locator(field).fill('Test 1000');
  await page.click('#fr');

@@ -10,7 +10,7 @@ assert.deepEqual(p.photo,{x:56,y:0,w:560,h:384,fit:false,pan:50});
 for(let y=0;y<480;y++)for(let x=0;x<640;x++)source[y*640+x]=(x+3*y)%256;
 const profiles=[new Uint16Array(100),new Uint16Array(52)];
 profiles[0][70]=240;profiles[1][12]=48;
-const v={profiles,speciesId:'ID 195',species:'ÉVADÉ',tetherValue:'83,8 %',driftValue:'+0,4 S',pulseValue:'162,0 HZ',ubiquityValue:'44'};
+const v={profiles,speciesId:'DID 195',species:'ÉVADÉ',tetherValue:'83,8 %',driftValue:'+0,4 S',pulseValue:'162,0 HZ',ubiquityValue:'44'};
 const {dots}=slip.render(p,source,'fr',v);
 const en=slip.render(p,source,'en',v).dots;
 assert.notDeepEqual(dots,en);
@@ -33,8 +33,8 @@ for(let i=0;i<dots.length;i++){
  assert.ok(x>=badge.x&&x<badge.x+badge.w&&y>=badge.y&&y<badge.y+badge.h);
 }
 for(const id of [1,9,10,99,100,237]){
- const result=slip.render(p,source,'en',{...v,speciesId:'ID '+id});
- assert.ok(result.words.includes('ID '+id));
+ const result=slip.render(p,source,'en',{...v,speciesId:'DID '+id});
+ assert.ok(result.words.includes('DID '+id));
  assert.notDeepEqual(result.dots,en);
 }
 const old=structuredClone(p);old.format='PD1000-receipt-v1';old.fields.splice(-2);
@@ -62,8 +62,30 @@ for(const width of [512,672,720,736,1024]){
 for(const bad of [{width:0},{fields:[]},{photo:{...p.photo,w:999}}])assert.throws(()=>validate({...p,...bad},p));
 const engine=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(web+'atlas/proof.wasm'))).exports;
 const art=vm.runInThisContext(fs.readFileSync(web+'atlas/render.js','utf8')+';illustrator')(engine);
+// A three-digit DID, the longest translated name and 100% share a single LCD row.
+const screen=vm.runInNewContext(fs.readFileSync(web+'resonance.js','utf8')+`
+ const detector=new Resonance(),lcd=new Uint16Array(320*240),draw=lcdText;
+ detector.strength=100;
+ const spans=[];
+ lcdText=(buffer,x,y,text,ink,step=12)=>{
+  if(y===8)spans.push([text,x,x+(text.length-1)*step+10]);
+  draw(buffer,x,y,text,ink,step);
+ };
+ (id,name,fr)=>{
+  spans.length=0;
+  drawAnalysis(lcd,detector,fr?'NOUVELLE':'NEW',[],name,id,true,fr?'IMPRIMER':'PRINT');
+  return spans;
+ }`);
 const sample=fs.readFileSync(web+'atlas/3.bin');
 for(let id=1;id<=237;id++){
+ for(const fr of [false,true]){
+  const name=art.name(id,fr).slice(5);
+  const [did,animal,percent]=screen(id,name,fr);
+  assert.equal(did[0],'DID '+id);
+  assert.equal(animal[0],name);
+  assert.equal(percent[0],'100%');
+  assert.ok(did[1]>=0 && did[2]+4<=animal[1] && animal[2]+4<=percent[1] && percent[2]<=320,name);
+ }
  const versions=new Set();
  let relief,anchors;
  for(let i=0;i<5;i++){

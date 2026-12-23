@@ -15,12 +15,12 @@ input{width:19px;height:19px;accent-color:#c5ff57}#credit{overflow-wrap:anywhere
 </style>
 <header>POCKET DIMENSIONAL 1000<button id="lang">FR</button></header>
 <h1 id="heading">195 · Escapee sighted</h1>
-<a class="slip" id="full" href="paper-en.png"><img alt="ID 195" id="paper" src="paper-en.png" width="816" height="384"></a>
+<a class="slip" id="full" href="paper-en.png"><img alt="DID 195" id="paper" src="paper-en.png" width="816" height="384"></a>
 <div class="line"><img id="lcd" alt="LCD" src="en.png" width="320" height="240"><div><strong id="proof">Emulator · 736 × 384</strong><p id="caption">Tap the receipt to zoom. The RAM build leaves the discovery badge blank.</p></div></div>
 <hr>
 <h2 id="title">Preview all 237 species</h2>
 <p id="info">Studio proofs with sample readings. Choose a species and a photograph.</p>
-<nav><button id="prev" aria-label="−1">←</button><select id="id" aria-label="ID"></select><button id="next" aria-label="+1">→</button></nav>
+<nav><button id="prev" aria-label="−1">←</button><select id="id" aria-label="DID"></select><button id="next" aria-label="+1">→</button></nav>
 <div class="line"><select id="scene" aria-label="Photo"></select><label><input id="badge" type="checkbox" checked><b id="new">NEW</b></label></div>
 <div class="slip"><canvas width="736" height="384" id="result"></canvas></div>
 <small id="credit"></small>
@@ -61,7 +61,7 @@ async function draw(){
  const profiles=[false,true].map(v=>{const a=new DetailAxis(v);a.measure(luma);return a.bins});
  const fresh=$('badge').checked;
  Slip.paint($('result'),Slip.initial,art.draw(raw,id,'game'),t('fr','en'),{
-  profiles,speciesId:'ID '+id,species:art.name(id,fr).slice(5),fresh,status:fresh?$('new').textContent:'',
+  profiles,speciesId:'DID '+id,species:art.name(id,fr).slice(5),fresh,status:fresh?$('new').textContent:'',
   tetherValue:t('76,3 %','76.3 %'),driftValue:t('+2,8 S','+2.8 S'),pulseValue:t('92,6 HZ','92.6 HZ'),ubiquityValue:'14'
  });
  const c=credits[n-1],link=(url,txt)=>{const a=document.createElement('a');a.href=url;a.textContent=txt;return a};

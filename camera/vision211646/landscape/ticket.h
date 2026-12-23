@@ -70,7 +70,7 @@ static void write_line(int paper,int x,int y,const char *s,int color){
         for(int i=0;i<5;i++)for(int j=0;j<7;j++)if(g[i]&(1<<j))ink(paper,x+2*i,y+2*j,2,2,color);
     }
 }
-static void species_id(char *s){snprintf(s,16,"ID %d",species());}
+static void species_id(char *s){snprintf(s,16,"DID %d",species());}
 /* Reuse the last profiles measured before developing the exposure. Each
  * row uses its own live gain and marks the target's samples in green. */
 static void analysis_axis(int v,int y){
@@ -84,12 +84,14 @@ static void analysis_axis(int v,int y){
 }
 static void analysis(void){
     box(rgb,0,0,320,240,0x44);
-    char s[16];snprintf(s,sizeof s,"ID%d",species());
-    label(rgb,8,8,s,0x5fff);
+    char s[16];species_id(s);
+    /* DID 237, a 16-letter name and 100% must fit on one 320-dot row. */
+    label_step(rgb,4,8,s,0x5fff,11);
     const char *name=family_name();
-    label(rgb,166-6*(int)strlen(name),8,name,0xbfe9);
+    int n=(int)strlen(name),pitch=n>14?11:12;
+    label_step(rgb,174-n*pitch/2,8,name,0xbfe9,pitch);
     snprintf(s,sizeof s,"%u%%",strength);
-    label(rgb,314-12*(int)strlen(s),8,s,0xbfe9);
+    label(rgb,317-12*(int)strlen(s),8,s,0xbfe9);
     box(rgb,10,26,300,2,0x126b);
     int end[4]={44*tether/1000,44*(drift+120)/240,44*pulse/2550,44*planes/32};
     for(int i=0;i<4;i++){

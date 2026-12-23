@@ -509,7 +509,7 @@ function showAnalysis(){
  renderPanel(reviewLCD,display.data);
  view.putImageData(display,0,0);
  $('state').textContent=title;
- $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+(review.id?'ID '+review.id+' ':'')+familyName(review);
+ $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+(review.id?'DID '+review.id+' ':'')+familyName(review);
  $('action').textContent=t('Imprimer le reçu','Print receipt');
  $('action').classList.remove('shutter');
  $('action').disabled=false;
@@ -566,7 +566,7 @@ function printReceipt(){
  </div></div></div><p id="timer">${t('Impression en cours…','Printing…')}</p>`,true);
  const {anchor,shift,pulse,planes}=signature(m);
  Slip.paint($('photo'),Slip.initial,yPlane,lang,{
-  species:name,speciesId:review.id?'ID '+review.id:'',status:review.id?statusText(review):'',
+  species:name,speciesId:review.id?'DID '+review.id:'',status:review.id?statusText(review):'',
   fresh:review.discovery==='new',profiles:[detector.cols.bins,detector.rows.bins],
   tetherValue:decimal(anchor)+' %',driftValue:(shift>0?'+':'')+decimal(shift)+' S',
   pulseValue:decimal(pulse)+' HZ',ubiquityValue:String(planes)

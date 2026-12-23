@@ -43,7 +43,7 @@ function issues(plan){
   if(a.id==='rule')continue;
   const w=a.turn%2?a.h:a.w,h=a.turn%2?a.w:a.h;
   if(a.id==='frequencies'){if(w<5||h<180)bad.push([a.id]);continue}
-  const len=a.fr?Math.max(a.fr.length,a.en.length):a.id==='species'?(h>=22*a.scale?14:16):a.id==='status'?10:a.id==='speciesId'?6:8;
+  const len=a.fr?Math.max(a.fr.length,a.en.length):a.id==='species'?(h>=22*a.scale?14:16):a.id==='status'?10:a.id==='speciesId'?7:8;
   if(w<6*len||h<11)bad.push([a.id]);
  }
  return bad;

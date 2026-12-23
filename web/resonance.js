@@ -110,22 +110,23 @@ const glyphs={
   [63,64,64,64,63],[31,32,64,32,31],[127,32,24,32,127],[99,20,8,20,99],[3,4,120,4,3],[97,81,73,69,67]
  ][i];
 });
-function lcdText(lcd,x,y,value,ink){
+function lcdText(lcd,x,y,value,ink,step=12){
  for(const letter of value){
   if(letter==='É'){rect(lcd,x+4,y-2,4,1,ink);rect(lcd,x+6,y-3,4,1,ink)}
   const glyph=glyphs[letter==='É'?'E':letter];
   for(let i=0;i<5;i++)for(let j=0;j<7;j++)
    if(glyph[i]&(1<<j))rect(lcd,x+2*i,y+2*j,2,2,ink);
-  x+=12;
+  x+=step;
  }
 }
 function drawAnalysis(lcd,detector,title,values,echo,id,fresh,action){
  const green=0xbfe9,cyan=0x5fff;
  lcd.fill(0x0044);
- if(id)lcdText(lcd,8,8,'ID'+id,cyan);
- lcdText(lcd,166-6*echo.length,8,echo,green);
+ if(id)lcdText(lcd,4,8,'DID '+id,cyan,11);
+ const pitch=echo.length>14?11:12;
+ lcdText(lcd,174-Math.floor(echo.length*pitch/2),8,echo,green,pitch);
  const percent=detector.strength+'%';
- lcdText(lcd,314-12*percent.length,8,percent,green);
+ lcdText(lcd,317-12*percent.length,8,percent,green);
  rect(lcd,10,26,300,2,0x126b);
  values.forEach(([label,value,fraction],i)=>{
   const y=35+31*i;

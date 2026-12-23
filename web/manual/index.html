@@ -135,8 +135,9 @@ function art(id,fr){
    let being=seq(9,i=>line('M38 61Q'+(74-i*3)+' '+(65-i*4)+' 77 41Q'+(85+3*i)+' '+(70-i*4)+' 111 57M77 41Q'+(85+i*2)+' 25 111 26',.86,K));
    return svg(290,137,rect(1,1,288,135,0,W,1.4)+g(24,12,1.15,landscape()+being)+line('M20 5V132M210 6V131',.7)+
    '<g transform="translate(13 127) rotate(-90)">'+txt(0,0,'POCKET DIMENSIONAL 1000',8,K,700,'start')+'</g>'+
-   stripe(28,116,76)+txt(246,18,'ID 01',13)+txt(246,33,t('THRESHOLD','GARDE-'),8.7)+txt(246,43,t('GUARD','SEUIL'),8.7)+line('M219 47H277')+
-   ['83.8 %','+0.4 s','162 Hz','44'].map((v,i)=>txt(245,58+21*i,fr?v.replace('.',','):v,12)).join(''));
+   stripe(28,116,76)+txt(249,16,'DID 1',13)+txt(249,28,t('THRESHOLD','GARDE-'),8.7)+txt(249,38,t('GUARD','SEUIL'),8.7)+
+   rect(218,42,62,14,1,K,0)+txt(249,53,t('NEW','NOUVELLE'),10,W)+line('M218 61H280')+
+   ['83.8 %','+0.4 s','162 Hz','44'].map((v,i)=>txt(249,76+17*i,fr?v.replace('.',','):v,12)).join(''));
  }
  if(id==='route')return svg(240,118,line('M7 111V9H116M145 9H233V111M9 25H65V60H9M9 53H64M156 13V68H232M156 59H232M174 21H212V50H174Z',1.5)+line('M116 9V37M145 9Q143 36 116 37',1)+
  seq(12,i=>line('M'+(15+i*4)+' 28v21',.65))+seq(6,i=>line('M'+(161+i*13)+' 112l-7 -26',.8))+
@@ -171,8 +172,8 @@ function content(fr){
  [t('Tether','Ancrage'),t('How firmly the being holds to the edges of this room.','Force du lien entre l’être et les contours de la pièce.')],
  [t('Drift','Dérive'),t('Seconds ahead of or behind the moment of capture.','Avance ou retard en secondes sur l’instant du relevé.')],
  [t('Pulse','Pouls'),t('Rate at which the outline returns.','Fréquence de retour du contour.')],
- [t('Ubiquity','Ubiquité'),t('Number of simultaneous attachments.','Nombre d’attaches simultanées.')]],key:t('ID 01–237','ID 01–237'),note:t('The number identifies the species. Two individuals can share a number.','Le numéro désigne l’espèce. Deux individus peuvent porter le même numéro.')},
- {title:t('Survey a room','Explorer une pièce'),type:'route',h:30,body:[t('Start at A. Take a reading at the edge of a familiar object. Note the place and time on the back of the receipt.','Au point A, visez le bord d’un objet familier. Notez le lieu et l’heure au dos du reçu.'),t('Take one step to B. Aim at the same edge. Compare the ID numbers and trace the points where each outline touches the room.','Faites un pas vers B. Visez le même bord. Comparez les numéros et repérez les points de contact des silhouettes avec la pièce.')],key:t('FIELD NOTE 07','NOTE DE TERRAIN 07'),note:t('If the same being appears in two rooms, check whether the rooms share a wall.','Si le même être occupe deux pièces, vérifiez si elles ont un mur commun.')},
+ [t('Ubiquity','Ubiquité'),t('Number of simultaneous attachments.','Nombre d’attaches simultanées.')]],key:'DID 1–237',note:t('The Dimensional ID identifies the species. NEW marks its first recorded capture.','Le DID (identifiant dimensionnel) désigne l’espèce. NOUVELLE signale sa première capture enregistrée.')},
+ {title:t('Survey a room','Explorer une pièce'),type:'route',h:30,body:[t('Start at A. Take a reading at the edge of a familiar object. Note the place and time on the back of the receipt.','Au point A, visez le bord d’un objet familier. Notez le lieu et l’heure au dos du reçu.'),t('Take one step to B. Aim at the same edge. Compare the DIDs and trace the points where each outline touches the room.','Faites un pas vers B. Visez le même bord. Comparez les DID et repérez les points de contact des silhouettes avec la pièce.')],key:t('FIELD NOTE 07','NOTE DE TERRAIN 07'),note:t('If the same being appears in two rooms, check whether the rooms share a wall.','Si le même être occupe deux pièces, vérifiez si elles ont un mur commun.')},
  {title:t('Important information','Informations importantes'),type:'care',h:16,body:[
  t('Thermal impressions naturally fade over time. This is a normal characteristic of the recording medium.','Les impressions thermiques s’effacent naturellement avec le temps. Il s’agit d’une caractéristique normale du support d’enregistrement.'),
  t('The Pocket Dimensional 1000 does not attract, repel or otherwise influence interdimensional beings.','Le Pocket Dimensional 1000 n’attire pas les êtres interdimensionnels, ne les repousse pas et n’exerce sur eux aucune autre influence.'),

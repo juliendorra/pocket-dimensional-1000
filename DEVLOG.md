@@ -441,3 +441,11 @@ The games already showed how long to hold POWER. Their updater runs independentl
 [READY during a hold](camera/vision211646/recovery/permanent/figures/power-ready.png) · [After verification at three seconds](camera/vision211646/recovery/permanent/figures/power-verified.png)
 
 The three `test.py --power` cases ran in Jonathan Perret’s emulator with the 856015 model. Releasing early restored the original READY and REPLACE GAME frames byte for byte. An unfinished transfer timed out to RETRY with POWER still held and left flash unchanged. After a cancelled hold on the confirmation screen, a separate SHUTTER gesture installed the test package once. The emulator recorded power-off after verification and release. This is emulator evidence only. The installed RC1 pair and its public game catalogue are unchanged. Updating a game cannot install this feature on RC1.
+
+## DID and the discovery badge
+
+DID means Dimensional ID. The number still identifies one of 237 species. The analysis header, paper output, browser simulator, receipt editor and both sides of the leaflet now use DID. Existing browser discovery keys and species assignments stay unchanged. Long names use a tighter pitch on the analysis screen.
+
+The standard Hunt target has no discovery writer. Commit 4f7365b hid the UNSAVED placeholder for builds without PD_SAVE. The collection experiment checks the original factory prefix and two retention markers before saving. An installed RC1 camera has a different prefix. The browser continues to show NEW or KNOWN for records it can store. The illustrated leaflet shows the first recorded capture. This change enables no new camera storage writes.
+
+Build dd43f8046aefa793 passed the emulated RC1 update, normal boot and SHUTTER recovery checks. Both languages printed 736 rows and fed 80 rows. The LCD test fits all 237 names in both languages alongside the DID and 100%. The editor tests passed for all 16 panels. The PDF is two A4 sides. The downloadable WebUSB catalogue is separate from the public site.

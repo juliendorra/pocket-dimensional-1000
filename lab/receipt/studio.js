@@ -49,7 +49,7 @@ function frame(box){
 }
 function species(id){return art.name(id,fr).slice(5)}
 function fieldName(id){
- const labels={speciesId:t('Identifiant','Species ID'),frequencies:t('Fréquences X et Y','X and Y frequencies'),photo:t('Photographie','Photograph'),brand:t('Marque','Brand'),title:t('Titre du reçu','Receipt title'),species:t('Nom de l’être','Species name'),status:t('Badge de découverte','Discovery badge'),rule:t('Séparateur','Divider')};
+ const labels={speciesId:t('DID · Identifiant dimensionnel','DID · Dimensional ID'),frequencies:t('Fréquences X et Y','X and Y frequencies'),photo:t('Photographie','Photograph'),brand:t('Marque','Brand'),title:t('Titre du reçu','Receipt title'),species:t('Nom de l’être','Species name'),status:t('Badge de découverte','Discovery badge'),rule:t('Séparateur','Divider')};
  if(labels[id])return labels[id];
  return plan.fields.find(f=>f.id===id.replace('Value',''))[fr?'fr':'en']+(id.endsWith('Value')?t(' · valeur',' · value'):'');
 }
@@ -110,7 +110,7 @@ function samples(){
 }
 function draw(){
  const p=plan.photo,box=current(),normal=[512,672,720,736].includes(plan.width);
- Slip.paint($('canvas'),plan,images[variant],fr?'fr':'en',{species:species(animal),tetherValue:t('76,3 %','76.3 %'),driftValue:t('+2,8 S','+2.8 S'),pulseValue:t('92,6 HZ','92.6 HZ'),ubiquityValue:'14',speciesId:'ID '+animal,
+ Slip.paint($('canvas'),plan,images[variant],fr?'fr':'en',{species:species(animal),tetherValue:t('76,3 %','76.3 %'),driftValue:t('+2,8 S','+2.8 S'),pulseValue:t('92,6 HZ','92.6 HZ'),ubiquityValue:'14',speciesId:'DID '+animal,
   profiles:axes.map(a=>a.bins),fresh:true,status:t('NOUVELLE','NEW')});
  const mark=$('selection');
  mark.hidden=!guides||box.show===false;
