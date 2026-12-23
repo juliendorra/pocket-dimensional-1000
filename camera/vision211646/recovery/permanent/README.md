@@ -33,7 +33,23 @@ The audio test can play high-frequency tones. Avoid headphones and keep away fro
 
 The local picker also accepts future .pd2 files. This is an owner-controlled build. It checks structure, board, CRC, a receiver marker and build ID. The fingerprint identifies the file. It is not a publisher signature. Only run trusted code. Privileged games can still damage recovery, and a marker alone cannot prove a game works. Do not offer this version as a public unattended flashing service.
 
+## POWER gauge in the development updater
+
+On READY, REPLACE GAME, VERIFIED RESTART, RETRY or STOP, hold POWER. The bottom of the display counts down from three seconds. Let go early to cancel or wait for the full bar and RELEASE POWER to shut down. Cancelling leaves the game selection unchanged. Installing still requires a separate press and release of SHUTTER.
+
+During RECEIVING, CHECKING and WRITING, keep power connected. Shutdown is disabled for these operations. If POWER was already held, release it and press again after the camera finishes.
+
+This is a change to the permanent updater. RC1 cameras continue to show their static prompt after a game update. The WebUSB game slot cannot replace the selector or its paired updater. Keep the existing RC1 package and public catalogue paired with the installed updater. Do not rerun the factory installer on an already converted camera.
+
+To reproduce the gauge in the emulator, use the first four build commands below in a fresh checkout of the development revision, then run the following command. The screenshots and traces appear under `out/update-bench/`.
+
+```sh
+python3 recovery/permanent/test.py "$VPC" "$PREFIX" "$ROM" "$SCENE" --power
+```
+
 ## Reproducing RC1
+
+Use the pre-gauge revision `30f6627` for the previous updater source. The RC1 packaging script checks the exact build identities.
 
 From camera/vision211646 with the original SDK dependencies, a working AppoTech toolchain, pyelftools, rustc and the pinned source trees described in [the camera build notes](../../landscape/README.md), use the commands below. The legacy selector builds separately. The new selector pins its own updater's digest and never trusts addresses over USB.
 

@@ -29,7 +29,11 @@ def prepare(app,s):
     mk.write_text(edit(mk.read_text(),'SDK_C   := adc.c','SDK_C   := spi.c adc.c').replace(
         '$(APP_SRCS) font.inc printer5.ld Makefile;', '$(APP_SRCS) $(SDK)/src/resources.h $(SDK)/src/fingerprint.h font.inc printer5.ld Makefile;'))
     main=app/'main.c'
-    main.write_text(main.read_text().split('/* RAM rehearsal')[0]+(here/'main.c').read_text())
+    panel=main.read_text().split('/* RAM rehearsal')[0]
+    panel=edit(panel,'static void screen_show(void) {',
+               'static void power_bar(unsigned);\nstatic void screen_show(unsigned gauge) {')
+    panel=edit(panel,'(void)display_send(text_frame);','power_bar(gauge);\n    (void)display_send(text_frame);')
+    main.write_text(panel+(here/'main.c').read_text())
     return s
 
 def first(app,s):

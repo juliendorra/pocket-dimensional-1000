@@ -50,15 +50,22 @@ def packets(blob):
     frames.append((4,w(token)))
     return b''.join(b'APXD\x01\x10\0\x01'+w(seq,cmd,len(p),0)+p for seq,(cmd,p) in enumerate(frames,1))
 
-def run(name,start,blob=None,keys=(),seconds=7,fail=False):
+def run(name,start,blob=None,keys=(),seconds=7,fail=False,*,shots=(),partial=False):
     with tempfile.TemporaryDirectory(dir=work) as td:
         d=Path(td)
         (d/'source.bin').write_bytes(start)
-        if blob:(d/'packets').write_bytes(packets(blob))
+        if blob:
+            frames=packets(blob)
+            # Omit the final 24-byte header and four-byte token to stay in RECEIVING.
+            (d/'packets').write_bytes(frames[:-28] if partial else frames)
         cmd=[str(work/'bench'),'stock','--root',str(work),'--flash','source.bin',
              '--bootrom',str(rom),'--trace','--sensors','--dvp','--timer3','--scene',str(scene),
              '--te-ms','16.7','--adc1','812','--paper-sensor','present','--head-log','head',
-             '--seconds',str(seconds),'--shot',str(seconds-.2)+':'+str(work/(name+'.png'))]
+             '--seconds',str(seconds)]
+        for t,label in shots or [(seconds-.2,name)]:
+            path=work/(label+'.png')
+            path.unlink(missing_ok=True)
+            cmd+=['--shot',str(t)+':'+str(path)]
         for k in keys:cmd+=['--key',k]
         env=dict(os.environ)
         if fail:env['BAD_NOR']='1'
@@ -91,6 +98,34 @@ hunt=(WORK/'hunt.pd2').read_bytes()
 audio=(WORK/'audio.pd2').read_bytes()
 tap='0.8:SHUTTER:0.25'
 confirm='5:SHUTTER:0.25'
+def shutdown_tests():
+    off='main power domain released'
+    def frame(name):return (work/(name+'.png')).read_bytes()
+    log,res=run('power-ready',base,keys=['5:POWER:1.55','8:POWER:3.85'],seconds=13,
+                shots=[(4,'ready'),(6.4,'holding'),(7.3,'cancelled'),(11.45,'release')])
+    require(res==base and log.count(off)==1 and frame('ready')==frame('cancelled')
+            and len({frame(n) for n in ('ready','holding','release')})==3,'cancel and restart hold')
+    # Dispatch injection skips the USB packet timestamp. The five-second
+    # receive timeout therefore runs from SDK startup. Keep holding into RETRY.
+    log,res=run('power-receive',base,hunt,['3.8:POWER:5.1'],9.6,partial=True,
+                shots=[(3.65,'receiving'),(7.1,'busy'),(8.6,'retry-held'),(9.4,'retry-idle')])
+    require(res==base and off not in log and 'CONFIRM ' not in log and
+            frame('receiving')==frame('busy')!=frame('retry-held')==frame('retry-idle'),
+            'no shutdown during transfer or carried POWER hold into retry')
+    log,res=run('power-install',base,hunt,['4.4:POWER:1.5','7:SHUTTER:0.25','9:POWER:3.85'],14,
+                shots=[(4.2,'review'),(5.6,'review-hold'),(6.6,'review-back'),
+                       (7.7,'writing'),(8.8,'verified'),(10.6,'verified-hold'),(12.5,'verified-release')])
+    require(res==installed(base,hunt) and log.count('COMMIT VERIFIED')==1 and
+            log.count(off)==1 and log.index(off)>log.index('COMMIT VERIFIED') and
+            frame('review')==frame('review-back')!=frame('review-hold') and
+            len({frame(n) for n in ('verified','verified-hold','verified-release')})==3,
+            'review cancellation, shutter approval and post-verify shutdown')
+    print('Updater POWER tests passed',flush=True)
+
+if '--power' in sys.argv:
+    shutdown_tests()
+    sys.exit(0)
+
 log,after=run('install',base,hunt,[confirm],9)
 require('COMMIT VERIFIED' in log and digest(hunt)[:16].upper() in log and after==installed(base,hunt),'install')
 

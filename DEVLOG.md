@@ -433,3 +433,11 @@ The final slow run completed the 736 + 80 rows. The trace measured 17.617 s of p
 **Why removing only the print deadline was insufficient.** For comparison we retained an 18-second PB6 cutoff with 30 ms reserved for shutdown in an unpublished build. The same 2 ms stress fixture printed all 736 rows but stopped at 19 of 80 feed rows after 17.987 seconds powered. The second timeout could therefore produce a genuine paper-clearance symptom. The clock estimates in the printer5 header are software choices, not a manufacturer's rating. We kept the row-count version. The watchdog and local thermal and electrical guards still apply. The test does not establish how long the physical printer can safely operate.
 
 The public WebUSB release is [05cb98e](https://pd1000-update.juliendorra.chatgpt.site/?v=05cb98e). The previous URL without a version initially returned a cached older package. Match build 5c4dc59b06f0afe5 before confirming on the camera.
+
+## Shutdown feedback in WebUSB recovery
+
+The games already showed how long to hold POWER. Their updater runs independently, so the game display code cannot draw on READY. Development updater `4c1b1f5febe0bc6c` draws a 30-segment bar in its existing display buffer. The build ID and the selected package fingerprint stay visible. During transfers, checks and writes the screen asks the owner to keep power on. A held key cannot start a countdown when the receiver changes to RETRY.
+
+[READY during a hold](camera/vision211646/recovery/permanent/figures/power-ready.png) · [After verification at three seconds](camera/vision211646/recovery/permanent/figures/power-verified.png)
+
+The three `test.py --power` cases ran in Jonathan Perret’s emulator with the 856015 model. Releasing early restored the original READY and REPLACE GAME frames byte for byte. An unfinished transfer timed out to RETRY with POWER still held and left flash unchanged. After a cancelled hold on the confirmation screen, a separate SHUTTER gesture installed the test package once. The emulator recorded power-off after verification and release. This is emulator evidence only. The installed RC1 pair and its public game catalogue are unchanged. Updating a game cannot install this feature on RC1.
