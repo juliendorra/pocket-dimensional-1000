@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PD1000 · Receipt Studio</title>
+<style>/*STYLE*/</style>
+<body>
+<header><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="translate(21 21)"><ellipse rx="19" ry="7"/><ellipse rx="19" ry="7" transform="rotate(45)"/><ellipse rx="19" ry="7" transform="rotate(90)"/><ellipse rx="19" ry="7" transform="rotate(135)"/><circle r="3" fill="currentColor"/></g></svg>
+<strong>Pocket Dimensional <i>1000</i></strong><div class="grow"></div>
+<button id="lang"></button><button id="import"></button><input id="upload" type="file" accept=".json" hidden><button class="accent" id="download"></button></header>
+<main><div id="top"><h1 id="heading"></h1><div class="grow"></div>
+<button id="undo">↶</button><button id="redo">↷</button><button id="reset"></button></div>
+<div class="desk">
+<section>
+<div class="bar"><div class="tabs"><button id="compact">512</button><button id="long">672</button><button id="wide">720</button><button id="survey">736</button></div><label><input id="length" type="number" min="512" max="1024" step="1" value="512"> × 384 <span id="dots"></span></label><div class="grow"></div><button id="multi" aria-pressed="false"></button><button id="guides"></button><button id="png">↓ PNG</button></div>
+<div id="grid"><div id="bed"><div id="proof"><canvas id="canvas" tabindex="0"></canvas><div id="members"></div><div id="selection"><i></i><i></i><i></i><i></i></div></div><div id="scale"></div></div></div>
+<div class="bar under"><b id="mode"></b><span id="size"></span></div>
+</section>
+<aside>
+<div class="twins"><h2 id="inspector"></h2><button id="single" hidden></button></div>
+<div class="tabs" id="groups"><button id="titles"></button><button id="readings"></button><button id="column"></button></div>
+<select id="field"></select>
+<div id="coords"></div>
+<div id="groupTools" hidden><div id="chips"></div><p id="groupHelp"></p>
+<div class="tabs"><button id="left"></button><button id="centre"></button><button id="right"></button></div>
+<button id="spread"></button></div>
+<div id="photoTools">
+<div class="tabs"><button id="fill"></button><button id="fit"></button></div>
+<label id="panLabel" for="pan"></label><input type="range" min="0" max="100" id="pan">
+<p id="info"></p>
+</div>
+<div id="typeTools" hidden>
+<label><input type="checkbox" id="show"> <span id="visible"></span></label>
+<div id="labels"><label>FR<input id="fr" maxlength="48"></label><label>EN<input id="en" maxlength="48"></label></div>
+<div class="twins"><label><span id="orientation"></span><select id="turn"><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></label>
+<label><span id="font"></span><select id="fontSize"><option>1×</option><option>2×</option><option>3×</option><option>4×</option></select></label></div>
+<label id="alignTitle"></label><div class="tabs" id="alignment"><button></button><button></button><button></button></div>
+</div>
+<div id="error" role="alert"></div>
+<div class="bottom"><button class="primary" id="copy"></button><p id="return"></p></div>
+</aside>
+</div>
+<section id="test"><div class="bar"><h2 id="preview"></h2><div class="grow"></div><label id="sceneLabel" for="scene"></label><select id="scene"></select><select id="species"></select></div>
+<div id="variants"></div>
+<div class="bar note"><span id="credits"></span><div class="grow"></div><span id="data"></span></div></section>
+</main><dialog id="manual"><p id="help"></p><textarea id="json" readonly></textarea><form method="dialog"><button>OK</button></form></dialog><div role="status" id="toast" hidden></div>
+<script>/*LOGIC*/</script></body></html>

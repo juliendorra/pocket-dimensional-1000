@@ -1,6 +1,5 @@
 /* One stock-size job. Print lines advance along the long axis. */
 _Static_assert(PHOTO_PRINT_W==512 && PST_DOTS==384,"211646 paper");
-enum { PW=408, PH=306, PY=39 };
 static int tether,drift,pulse,planes;
 static unsigned root64(uint64_t n){
     uint32_t v=0;
@@ -71,48 +70,48 @@ static void write_line(int paper,int x,int y,const char *s,int color){
         for(int i=0;i<5;i++)for(int j=0;j<7;j++)if(g[i]&(1<<j))ink(paper,x+2*i,y+2*j,2,2,color);
     }
 }
+static void species_id(char *s){snprintf(s,16,"ID %d",species());}
+/* Reuse the last profiles measured before developing the exposure. Each
+ * row uses its own live gain and marks the target's samples in green. */
+static void analysis_axis(int v,int y){
+    const unsigned *bins=v?rows:cols;
+    int n=v?52:100;
+    label(rgb,12,y-7,v?"Y":"X",0xffff);
+    for(int i=0;i<n;i++){
+        int x=i*280/n,w=(i+1)*280/n-x-1,h=1+10*bins[i]/top[v];
+        box(rgb,30+x,y-h,w,h*2,inside(v,i)?0xbfe9:0x5fff);
+    }
+}
 static void analysis(void){
-    box(rgb,0,0,320,240,0x44);graphs();
-    label(rgb,12,8,status_line(),0xbfe9);
-    char s[16];snprintf(s,sizeof s,"%u%%",strength);
-    label(rgb,308-12*(int)strlen(s),8,s,0xbfe9);
+    box(rgb,0,0,320,240,0x44);
+    char s[16];snprintf(s,sizeof s,"ID%d",species());
+    label(rgb,8,8,s,0x5fff);
+    const char *name=family_name();
+    label(rgb,166-6*(int)strlen(name),8,name,0xbfe9);
+    snprintf(s,sizeof s,"%u%%",strength);
+    label(rgb,314-12*(int)strlen(s),8,s,0xbfe9);
+    box(rgb,10,26,300,2,0x126b);
     int end[4]={44*tether/1000,44*(drift+120)/240,44*pulse/2550,44*planes/32};
     for(int i=0;i<4;i++){
-        int y=42+36*i,start=i==1?22:0;
+        int y=35+31*i,start=i==1?22:0;
         label(rgb,12,y,property(i),0xffff);reading(i,s);
-        write_line(0,278-12*(int)strlen(s),y,s,0x5fff);
-        for(int j=0;j<44;j++)box(rgb,12+j*6,y+20,4,4,((j>=start)!=(j>=end[i]))?0x5fff:0x126b);
-        if(i==1)box(rgb,143,y+18,2,8,0xffff);
+        write_line(0,310-12*(int)strlen(s),y,s,0x5fff);
+        for(int j=0;j<44;j++)box(rgb,8+j*7,y+18,5,4,((j>=start)!=(j>=end[i]))?0x5fff:0x126b);
+        if(i==1)box(rgb,160,y+16,2,8,0xffff);
     }
-    center(219,family_name(),0xbfe9);present();display_idle();
+    analysis_axis(0,167);analysis_axis(1,194);
+    const char *status=status_line();
+    int fresh=discovery==FIRST;
+    if(fresh)box(rgb,8,211,12*strlen(status)+10,24,0xbfe9);
+    label(rgb,14,216,status,fresh?0x44:0x5fff);
+    /* PRINT is the bottom button immediately to the right of the LCD. */
+    const char *action=LANG("IMPRIMER","PRINT");
+    label(rgb,278-12*(int)strlen(action),216,action,0xbfe9);
+    box(rgb,284,221,26,5,0xbfe9);
+    for(int i=0;i<10;i++)box(rgb,299+i,213+i,6,21-2*i,0xbfe9);
+    present();display_idle();
 }
-static void ticket(void){
-    memset(print_buffer,255,sizeof print_buffer);
-    // Bilinear sampling at pixel centres, keeping the complete 4:3 image.
-    for(unsigned y=0;y<PH;y++){
-        unsigned sy=(2*y+1)*480*128/PH-128,fy=sy&255;
-        const uint8_t *r=photo_frame+(sy>>8)*640;
-        for(unsigned x=0;x<PW;x++){
-            unsigned sx=(2*x+1)*640*128/PW-128,fx=sx&255,i=sx>>8;
-            unsigned a=r[i]*(256-fx)+r[i+1]*fx,b=r[i+640]*(256-fx)+r[i+641]*fx;
-            unsigned l=(a*(256-fy)+b*fy+32768)>>16;
-            print_buffer[(PY+y)*512+x]=10+((l*200)>>8);
-        }
-        if(!(y&7))pd_service();
-    }
-    char s[16];
-    write_line(1,4,12,"POCKET DIMENSIONAL 1000",0);
-    write_line(1,508-12*(int)strlen(status_line()),12,status_line(),0);
-    for(int i=0;i<4;i++){
-        int y=55+i*77;reading(i,s);
-        write_line(1,PW+5,y,property(i),0);
-        write_line(1,461-6*(int)strlen(s),y+25,s,0);
-    }
-    for(int x=4;x<509;x+=10)ink(1,x,352,5,1,0);
-    write_line(1,4,362,LANG("RE[U DIMENSIONNEL","DIMENSIONAL RECEIPT"),0);
-    const char *name=family_name();
-    write_line(1,508-12*(int)strlen(name),362,name,0);
-}
+#include "slip_layout.h"
 static uint32_t checksum(const uint8_t *p,unsigned n){
     uint32_t v=2166136261u;
     while(n--)v=(v^*p++)*16777619u;
@@ -157,18 +156,25 @@ static void print_game(int ok){
     if(!ok){notice(LANG("IMPRIMANTE INDISPONIBLE","PRINTER NOT READY"));wait_ms(1500);return;}
     notice(LANG("IMPRESSION...","PRINTING..."));
     ticket();
-    pst_buffer_figures(print_buffer,PHOTO_PRINT_W,&photo_info);
+    // The full raster already has the stride the print loop expects.
+    _Static_assert(SLIP_WIDTH<=PST_PRINT_LINES_MAX && !(SLIP_WIDTH%2),"unsupported receipt");
+    pst_buffer_figures(print_buffer,SLIP_WIDTH,&photo_info);
+    if(!photo_info.ok){notice(LANG("IMPRESSION REFUS@E","PRINT REFUSED"));wait_ms(1500);return;}
     if(sound_ready)apx_audio_stop();
     display_idle();capture_stop();flush_uart();
     struct apx_uart_info uart;apx_uart_get_info(&uart);
-    if(!photo_info.ok||uart.tx_queued||apx_display_status()!=APX_DISPLAY_READY||pst_supply_high()||pst_strobe_reads_high()||pst_phases_now()){
+    if(uart.tx_queued||apx_display_status()!=APX_DISPLAY_READY||pst_supply_high()||pst_strobe_reads_high()||pst_phases_now()){
         pst_strobe_low();notice(LANG("IMPRESSION REFUS@E","PRINT REFUSED"));wait_ms(1500);return;
     }
-    pst_job(&last,print_buffer,PHOTO_PRINT_W,PST_POST_FEED_LINES);
-    printf("PD1000 print %s lines %u feed %u strobes %u heat %u%%\n",pst_outcome_name[last.outcome],last.lines_printed,last.lines_fed,last.strobes,photo_info.heated_percent);
+    pst_job(&last,print_buffer,SLIP_WIDTH,PST_POST_FEED_LINES);
     if(pst_supply_high()||pst_strobe_reads_high()||pst_phases_now()){
         pst_strobe_low();state=ABORTED;notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));return;
     }
+    printf("PD1000 print %s lines %u feed %u strobes %u heat %u%%\n",pst_outcome_name[last.outcome],
+        last.lines_printed,last.lines_fed,last.strobes,photo_info.heated_percent);
+    printf("PD1000 continuous ticks %lu supply %lu therm %u paper %u cap_ms %u\n",
+        (unsigned long)(last.t_print_end-last.t_print_start),(unsigned long)(last.t_off-last.t_on),
+        last.therm_line_reads,last.paper_halflines_checked,PST_PRINT_CAP_MS(SLIP_WIDTH));
     notice(last.outcome==PST_DONE?LANG("TIRAGE TERMIN@","PRINT COMPLETE"):
            last.outcome==PST_REFUSED_NO_PAPER||last.outcome==PST_PAPER_OUT?LANG("PAS DE PAPIER","NO PAPER"):
            last.outcome==PST_REFUSED_HOT||last.outcome==PST_STOPPED_HOT?LANG("TROP CHAUD","TOO HOT"):

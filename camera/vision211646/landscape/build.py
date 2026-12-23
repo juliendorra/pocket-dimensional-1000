@@ -20,11 +20,14 @@ def stage(root,mode):
     export(sdk,SDK,OUT/'appotech-sdk','boards','src','include','tools','third_party/fatfs')
     export(sdk/'third_party/tinyusb',USB,OUT/'appotech-sdk/third_party/tinyusb','src')
     app=OUT/'printer5'
+    # Apply only to the clean export. Never edit the user's upstream checkout.
+    subprocess.run(['patch','-p1','-F0','-f','-i',str(HERE/'continuous.patch')],cwd=app,check=True)
     for f in [*(PROJECT/'core').glob('*.h'),PROJECT/'core/hunt.c',*HERE.glob('*.h')]:
         shutil.copyfile(f,app/f.name)
     # Retain the sensor startup, frame scheduling, capture and guarded boot
     # directly from printer5. Cut the demo menu and its photograph preview.
     s=(app/'main.c').read_text()
+    s=s.replace('PST_PRINT_CAP_MS,', 'PST_PRINT_CAP_MS(PST_PRINT_LINES_MAX),')
     boot=s[s.index('int main(void)'):s.index('    pst_snapshot(&ready);')]
     s=s[:s.index('    const uint32_t t0 = apx_ticks();\n    photo_make_print_buffer')]
     s+='    photo_ok = 1; state = FROZEN;\n}\n'
@@ -37,8 +40,8 @@ def stage(root,mode):
     s=s.replace('static void poll(void) {', '#include "lamp.h"\nstatic void poll(void) {\n    lamp_check();')
     # Preserve the SDK and printer budgets. Place image data in the same
     # reserved codec bank that the Rust port uses.
-    s=s.replace('print_buffer[PST_DOTS * PHOTO_PRINT_W] __attribute__((section(".screen_buffer")','print_buffer[PST_DOTS * PHOTO_PRINT_W] __attribute__((section(".jpeg_buffer")')
-    boot=boot.replace('PRINTER5: main','PD1000: main')
+    s=s.replace('print_buffer[PST_DOTS * PHOTO_PRINT_W] __attribute__((section(".screen_buffer")','print_buffer[PST_DOTS * PST_PRINT_LINES_MAX] __attribute__((section(".jpeg_buffer")')
+    boot=boot.replace('PRINTER5: main','PD1000: main').replace('print_buffer, PHOTO_PRINT_W, PHOTO_PRINT_H','print_buffer, (unsigned)SLIP_WIDTH, PHOTO_PRINT_H')
     boot=boot.replace('        sensor_start(0);','        game_init();\n        sensor_start(0);')
     (app/'main.c').write_text(s+'\n#include "game.h"\n'+boot+'    game_loop(!bad && !aborted);\n}\n')
     if mode in ('probe','diagnose'):

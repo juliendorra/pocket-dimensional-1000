@@ -6,13 +6,21 @@ Chasse photographique pour mobile et moteur C pour caméra JT5295. Le site fonct
 
 [Caméra mobile](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/) · [Atlas interactif des 237 espèces](https://phasme-chasse-spectrale.juliendorra.chatgpt.site/atlas/) · [Douze planches PDF](art/catalogue/Atlas-237.pdf) · [Silhouettes](art/catalogue/Silhouettes-237.pdf)
 
+[Dépliant bilingue A4](web/kit/manual.pdf) · [Éditeur du dépliant](web/manual/README.md) · [Publicités](web/kit/ads.pdf) · [Boîte A3](web/kit/carton-A3.pdf) · [Atelier du reçu](lab/receipt/README.md)
+
+Le dépliant décrit le produit fictif. Le jeu demande une confirmation avant l’impression.
+
+## Démarrage et variantes matérielles
+
+Les [observations sur la 211646](camera/vision211646/BOOT.md) décrivent les deux références de mémoire, le démarrage et le mode webcam sans carte.
+
 ## Mémoire interne expérimentale
 
 Les essais d’écriture sont suspendus. Une seconde caméra 211646 embarque une mémoire 856015. Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.
 
 ## Version paysage pour la 211646
 
-Le [nouveau programme en C](camera/vision211646/landscape/README.md) utilise le même moteur sans index que le simulateur public. Les couleurs de la photo influencent la famille et les proportions de l’être. Les contours de luminance déterminent son point d’attache. Le cliché occupe 408 × 306 points sur les 512 × 384 du tirage. Les quatre mesures se lisent à droite. Le choix de langue se fait avec M. Le lancement sur Mac reste temporaire, en RAM. Essais sur émulateur uniquement.
+Le [nouveau programme en C](camera/vision211646/landscape/README.md) utilise le même moteur sans index que le simulateur public. Les couleurs de la photo influencent la famille et les proportions de l’être. Les contours de luminance déterminent son point d’attache. Le reçu de 736 × 384 points comporte une photo recadrée de 560 × 384 points, les deux profils de fréquence et le numéro de l’espèce. Les titres sont tournés de 90° à gauche. Les quatre mesures se lisent à droite. Le choix de langue se fait avec M. Le lancement sur Mac reste temporaire, en RAM. Essais sur émulateur uniquement.
 
 ## Jouer
 
@@ -40,7 +48,7 @@ Le nom de code apparaît à l’analyse. Chacune des 237 espèces possède son p
 
 Le calcul en C utilise des entiers et traite la photo par bandes de huit lignes. Les deux masques et les courbes demandent environ 16 Kio statiques supplémentaires, avec une seule exposition à la fois. Vérifier la mémoire et le temps de calcul sur la carte avant tout déploiement.
 
-Le navigateur simule une tête de 384 points. Il tourne la photo, applique une diffusion serpentine à trois lignes de type Jarvis–Judice–Ninke, puis simule le recouvrement des points et la texture du papier. Le reçu conserve le cadre 4:3 complet. Le profil de référence s’inspire du SDK Silvergear, avec une légère accentuation des contours et des paramètres optiques estimés à partir de tirages photographiés. Les niveaux de densité ne règlent pas la puissance du matériel. Le modèle utilisé par cette carte reste à confirmer.
+Le navigateur simule une tête de 384 points. Il tourne la photo, applique une diffusion serpentine à trois lignes de type Jarvis–Judice–Ninke, puis simule le recouvrement des points et la texture du papier. Le cadrage par défaut remplit la hauteur du reçu. L’atelier propose aussi le cadre 4:3 complet. Le profil de référence s’inspire du SDK Silvergear, avec une légère accentuation des contours et des paramètres optiques estimés à partir de tirages photographiés. Les niveaux de densité ne règlent pas la puissance du matériel. Le modèle utilisé par cette carte reste à confirmer.
 
 Le ticket interprète les mesures sous la forme de quatre propriétés fictives. Elles sont reproductibles pour une même image et un même cadrage.
 

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Dimensional 1000 · 237</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:16px 14px 36px;background:#0b1425;color:#f1f5ff;max-width:780px;font:16px/1.45 system-ui,sans-serif}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font:bold 14px monospace;letter-spacing:.4px;color:#c5ff57}
+a{color:#8aeafa}h1{font-size:clamp(21px,5.6vw,32px);line-height:1.2;margin:.6em 0 .45em}
+h2{font-size:21px;margin:0}hr{border:none;border-top:1px solid #394557;margin:24px 0}
+button,select{font:inherit;background:#18273e;border:1px solid #40526b;color:white;min-height:44px;padding:6px 12px;border-radius:8px;max-width:100%;min-width:0}
+select{flex:1;width:100%}button{font-weight:bold;cursor:pointer}button:active{color:#c5ff57}
+img,canvas{display:block;width:100%;height:auto}.slip{background:white;padding:6px;margin:12px 0;display:block}
+#lcd{width:36%;max-width:240px;image-rendering:pixelated}.line>div{flex:1}p{margin:8px 0 12px;font-size:14px;color:#b1c1d9}
+small{font-size:12px;color:#b1c1d9}nav{margin:10px 0}label{display:flex;gap:6px;align-items:center;min-height:44px}
+input{width:19px;height:19px;accent-color:#c5ff57}#credit{overflow-wrap:anywhere}footer{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+</style>
+<header>POCKET DIMENSIONAL 1000<button id="lang">FR</button></header>
+<h1 id="heading">195 · Escapee sighted</h1>
+<a class="slip" id="full" href="paper-en.png"><img alt="ID 195" id="paper" src="paper-en.png" width="816" height="384"></a>
+<div class="line"><img id="lcd" alt="LCD" src="en.png" width="320" height="240"><div><strong id="proof">Emulator · 736 × 384</strong><p id="caption">Tap the receipt to zoom. The RAM build leaves the discovery badge blank.</p></div></div>
+<hr>
+<h2 id="title">Preview all 237 species</h2>
+<p id="info">Studio proofs with sample readings. Choose a species and a photograph.</p>
+<nav><button id="prev" aria-label="−1">←</button><select id="id" aria-label="ID"></select><button id="next" aria-label="+1">→</button></nav>
+<div class="line"><select id="scene" aria-label="Photo"></select><label><input id="badge" type="checkbox" checked><b id="new">NEW</b></label></div>
+<div class="slip"><canvas width="736" height="384" id="result"></canvas></div>
+<small id="credit"></small>
+<hr><footer><a href="game.html" id="game">Camera</a><a href="studio.html" id="studio">Receipt studio</a><a href="Receipts.pdf">PDF</a></footer>
+<script src="resonance.js"></script><script src="slip.js"></script><script src="render.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let fr=navigator.language.startsWith('fr'),art,credits,serial=0;
+const t=(a,b)=>fr?a:b;
+function translate(){
+ const l=t('fr','en');
+ document.documentElement.lang=l;
+ $('lang').textContent=t('EN','FR');
+ $('heading').textContent=t('195 · Évadé signalé','195 · Escapee sighted');
+ $('paper').src=$('full').href='paper-'+l+'.png';$('lcd').src=l+'.png';
+ $('proof').textContent=t('Émulateur','Emulator')+' · 736 × 384';
+ $('caption').textContent=t('Touchez le reçu pour agrandir. La version RAM laisse le badge vide.','Tap the receipt to zoom. The RAM build leaves the discovery badge blank.');
+ $('title').textContent=t('Explorer les 237 espèces','Preview all 237 species');
+ $('info').textContent=t('Épreuves avec mesures fictives. Choisissez une espèce et une photo.','Studio proofs with sample readings. Choose a species and a photograph.');
+ $('new').textContent=t('NOUVELLE','NEW');
+ $('game').textContent=t('Appareil photo','Camera');$('studio').textContent=t('Atelier du reçu','Receipt studio');
+ if(!art)return;
+ const last=$('id').value||'159',photo=$('scene').value||'3';
+ $('id').replaceChildren(...Array.from({length:237},(_,i)=>new Option((i+1)+' · '+art.name(i+1,fr).slice(5),i+1)));
+ $('scene').replaceChildren(...t(['Rue','Beffroi','Montagne','Lac','Ville','Lille','Façade','Salon','Place','Balcon','Métro','La Havane'],['Street','Belfry','Mountain','Lake','City','Lille','Facade','Living room','Square','Balcony','Subway','Havana']).map((v,i)=>new Option(v,i+1)));
+ $('id').value=last;$('scene').value=photo;draw();
+}
+async function draw(){
+ if(!art)return;
+ const now=++serial,id=+$('id').value,n=+$('scene').value;
+ const raw=new Uint8Array(await (await fetch(n+'.bin')).arrayBuffer());
+ if(now!==serial)return;
+ const luma=new Uint8Array(320*240);
+ for(let y=0;y<240;y++)for(let x=0;x<320;x++){
+  const i=y*1280+x*2;
+  luma[y*320+x]=(raw[i]+raw[i+1]+raw[i+640]+raw[i+641]+2)>>2;
+ }
+ const profiles=[false,true].map(v=>{const a=new DetailAxis(v);a.measure(luma);return a.bins});
+ const fresh=$('badge').checked;
+ Slip.paint($('result'),Slip.initial,art.draw(raw,id,'game'),t('fr','en'),{
+  profiles,speciesId:'ID '+id,species:art.name(id,fr).slice(5),fresh,status:fresh?$('new').textContent:'',
+  tetherValue:t('76,3 %','76.3 %'),driftValue:t('+2,8 S','+2.8 S'),pulseValue:t('92,6 HZ','92.6 HZ'),ubiquityValue:'14'
+ });
+ const c=credits[n-1],link=(url,txt)=>{const a=document.createElement('a');a.href=url;a.textContent=txt;return a};
+ $('credit').replaceChildren(t('Photo adaptée · ','Adapted photo · '),link(c.source,c.author),' · ',link(c.terms,c.license));
+}
+$('lang').onclick=()=>{fr=!fr;translate()};
+$('prev').onclick=()=>{$('id').value=(+$('id').value+235)%237+1;draw()};
+$('next').onclick=()=>{$('id').value=+$('id').value%237+1;draw()};
+for(const key of ['id','scene','badge'])$(key).onchange=draw;
+translate();
+Promise.all([fetch('proof.wasm').then(r=>r.arrayBuffer()),fetch('sources.json').then(r=>r.json())]).then(([buf,c])=>{
+ credits=c;art=illustrator(new WebAssembly.Instance(new WebAssembly.Module(buf)).exports);translate();
+}).catch(()=>{$('info').textContent=t('Rechargez la page pour voir les épreuves.','Reload to view the proofs.')});
+</script></html>

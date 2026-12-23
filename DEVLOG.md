@@ -343,3 +343,15 @@ Read all 237 shapes against the same source frame, including the actual filament
 Some labels described what the field team saw without giving them a name for the being. We reviewed every silhouette and both languages. MOUSTACHE became MOUSTACHU / WHISKERS (035), JUMELLES became CURIEUX / WATCHER (159), and ISSUE BIS became ÉVADÉ / ESCAPEE (195). Where an object already sounded like a nickname, we kept it. Examples include DOUBLE MOLAIRE, SIX COUDES and MADAME FAX.
 
 183 IDs changed in one or both languages. All 237 IDs, discovery keys and renderers stayed fixed. Compared all 237 printed images and 237 silhouette masks with the previous version, byte for byte. Checked both language tables in the simulator and atlas and ran the camera and atlas tests. RAM build dbfdf56ad8811db5 showed ÉVADÉ on the analysis screen and the 512-line receipt in the emulator. The Mac launcher passed its dry run.
+
+## 51 · Field names, shapes and prints
+
+Updated the bilingual field register, game and atlas together. The catalogue retains 237 stable IDs. The new rendering builds the relief strokes from fine strands. Twelve filament species retain their original rendering. The fixed-scene checks cover 189 relief species, 12 filament species and 36 hybrids. All 237 have distinct prints and distinct names in each language.
+
+The receipt studio supports multiple selection, group alignment and layout export. The current 736 × 384 receipt has two rotated headings, a 560 × 384 crop, the two frequency traces, the species ID and the readings. The browser remembers discovery status locally. The standard camera game leaves that field blank. The printer deadline follows the line count while retaining the emergency power limit.
+
+## 52 · Field tools and documentation
+
+The browser acoustic experiment sends species numbers. Its synthetic tests exercise all 237 IDs in three bands. These tests do not establish acoustic range. The illustrated A4 leaflet, its offline editor, A3 carton and bilingual ads are in web/manual and web/kit. See [the camera observations](camera/vision211646/BOOT.md) for the two flash variants and the no-card webcam result.
+
+The public C game built as `db86bb1e1d46a3d4`. In a 29-second simulated run a synthetic target locked, the shutter produced an analysis and PRINT completed 736 lines plus 80 feed lines. The head log counted one supply cycle of 13.428 s and 47,104 pulses. The emulator reported zero SPI flash transfers. Physical operation of this exact build remains unverified.

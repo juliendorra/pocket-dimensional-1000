@@ -496,15 +496,17 @@ static unsigned render(uint8_t *p,int s,int x,int row,int band,int remember,cons
     last_species=base_id(form)+shape.variant+1;
     last_form=form;
     int style=material(last_species),silhouette=0;
+    int level=4;
 #ifdef PD_PROOF
     silhouette=filaments==2;
     if(filaments==1)style=1;
     if(filaments==3)style=0;
     if(filaments==4)style=2;
+    if(filaments>=5&&filaments<=9)level=filaments-5;
 #endif
     growth=shape.variant%5-2;
     if(style!=1){
-        unsigned links=relief(p,s,c,silhouette,style==2);
+        unsigned links=relief(p,s,c,silhouette,style==2,level);
         forget();
         return links;
     }

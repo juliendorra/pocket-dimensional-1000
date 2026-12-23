@@ -1,0 +1,192 @@
+{
+  "format": "PD1000-receipt-v2",
+  "width": 736,
+  "height": 384,
+  "photo": {
+    "x": 56,
+    "y": 0,
+    "w": 560,
+    "h": 384,
+    "fit": false,
+    "pan": 50
+  },
+  "fields": [
+    {
+      "id": "brand",
+      "x": 0,
+      "y": 0,
+      "w": 22,
+      "h": 384,
+      "turn": 3,
+      "scale": 2,
+      "align": 1,
+      "show": true,
+      "fr": "POCKET DIMENSIONAL 1000",
+      "en": "POCKET DIMENSIONAL 1000"
+    },
+    {
+      "id": "title",
+      "x": 31,
+      "y": 0,
+      "w": 23,
+      "h": 384,
+      "turn": 3,
+      "scale": 2,
+      "align": 1,
+      "show": true,
+      "fr": "REÇU DIMENSIONNEL",
+      "en": "DIMENSIONAL RECEIPT"
+    },
+    {
+      "id": "species",
+      "x": 643,
+      "y": 23,
+      "w": 93,
+      "h": 46,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "rule",
+      "x": 647,
+      "y": 98,
+      "w": 87,
+      "h": 3,
+      "turn": 0,
+      "scale": 1,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "tether",
+      "x": 647,
+      "y": 108,
+      "w": 89,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 0,
+      "show": true,
+      "fr": "ANCRAGE",
+      "en": "TETHER"
+    },
+    {
+      "id": "tetherValue",
+      "x": 643,
+      "y": 134,
+      "w": 93,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "drift",
+      "x": 647,
+      "y": 182,
+      "w": 89,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 0,
+      "show": true,
+      "fr": "DÉRIVE",
+      "en": "DRIFT"
+    },
+    {
+      "id": "driftValue",
+      "x": 643,
+      "y": 208,
+      "w": 93,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "pulse",
+      "x": 647,
+      "y": 256,
+      "w": 89,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 0,
+      "show": true,
+      "fr": "POULS",
+      "en": "PULSE"
+    },
+    {
+      "id": "pulseValue",
+      "x": 643,
+      "y": 282,
+      "w": 93,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "ubiquity",
+      "x": 647,
+      "y": 330,
+      "w": 89,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 0,
+      "show": true,
+      "fr": "UBIQUITÉ",
+      "en": "UBIQUITY"
+    },
+    {
+      "id": "ubiquityValue",
+      "x": 643,
+      "y": 356,
+      "w": 93,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "status",
+      "x": 643,
+      "y": 70,
+      "w": 93,
+      "h": 24,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "speciesId",
+      "x": 643,
+      "y": 0,
+      "w": 93,
+      "h": 22,
+      "turn": 0,
+      "scale": 2,
+      "align": 1,
+      "show": true
+    },
+    {
+      "id": "frequencies",
+      "x": 619,
+      "y": 0,
+      "w": 21,
+      "h": 384,
+      "turn": 0,
+      "scale": 1,
+      "align": 1,
+      "show": true
+    }
+  ]
+}

@@ -67,3 +67,23 @@ for(const name of ['zone','landmarks']){
  assert.equal(d.standing,false);
  console.log(name,'profiles, thresholds, timing, layout and luma preservation passed');
 }
+
+// Both translations and all IDs fit their 320 × 240 analysis header.
+{
+ const vm=require('node:vm');
+ const analysis=vm.runInNewContext(fs.readFileSync(__dirname+'/../web/resonance.js','utf8')+';drawAnalysis');
+ const d=new Resonance(),lcd=new Uint16Array(320*240);
+ d.cols.top=d.rows.top=96;d.strength=100;
+ const e=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(__dirname+'/../web/zone.wasm'))).exports;
+ for(const fr of [0,1])for(let id=1;id<=237;id++){
+  const name=Buffer.from(e.memory.buffer,e.codename(id,fr),24).toString().split('\0')[0].replaceAll('@','É');
+  assert.ok(name.length&&name.length<=16);
+  analysis(lcd,d,fr?'NOUVELLE':'NEW',[],name,id,true,fr?'IMPRIMER':'PRINT');
+  assert.equal(lcd[211*320+8],0xbfe9);
+  assert.equal(lcd[223*320+313],0xbfe9);
+  assert.equal(lcd[167*320+30],0x5fff);
+  assert.equal(lcd[194*320+30],0x5fff);
+  for(let y=4;y<24;y++)for(const x of [68,264])assert.equal(lcd[y*320+x],0x44);
+ }
+ console.log('237 bilingual headers, discovery badge, two traces and print arrow passed');
+}

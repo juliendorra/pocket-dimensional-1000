@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PD1000 · Acoustic link</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 18px;max-width:510px;background:#0b1425;color:#f1f5ff;font:16px/1.45 system-ui,sans-serif}
+header,nav,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{color:#c5ff57;font:bold 14px monospace}
+h1{font-size:29px;letter-spacing:-.7px;margin:17px 0 8px}p{margin:5px 0 16px}
+small,p{color:#bac7db}small{display:block;font-size:14px}
+button,input,select{font:inherit;background:#18273e;border:1px solid #40526b;color:white;min-height:48px;padding:8px 13px;border-radius:10px;max-width:100%;min-width:0}
+label{display:block;font-size:14px;color:#a6eaf0}
+input,select{display:block;width:100%;margin-top:5px;font-size:16px}
+button{font-weight:bold;cursor:pointer}button:disabled,select:disabled,input:disabled{opacity:.5;cursor:default}
+#listen{background:#c5ff57;color:#0b1425}nav button{flex:1}
+.pair{margin:20px auto;align-items:end}.pair label:first-child{width:72%}.pair label:last-child{width:28%}
+#status{border-left:3px solid #7aeafa;background:#13203b;padding:12px 14px;color:#7aeafa;margin:18px 0;font:700 15px/1.5 monospace;min-height:72px}
+#test{width:100%;background:transparent;margin:16px auto}#lang{min-height:40px}
+</style>
+<header>POCKET DIMENSIONAL 1000<button id="lang">FR</button></header>
+<h1 id="title"></h1><p id="instructions"></p>
+<div class="pair"><label><span id="bandLabel"></span>
+<select id="band"><option>2.0 / 2.4 kHz</option><option>12.0 / 12.4 kHz</option><option>20.4 / 20.8 kHz</option></select></label>
+<label>ID<input id="id" type="number" inputmode="numeric" min="1" max="237" value="159"></label></div>
+<small id="warning"></small>
+<div id="status" role="status" aria-live="polite"></div>
+<nav><button id="listen"></button><button id="send"></button></nav>
+<button id="test"></button>
+<small id="note"></small>
+<script>
+const $=id=>document.getElementById(id);
+let fr=navigator.language.startsWith('fr'),busy=false,active=null;
+const t=(a,b)=>fr?a:b;
+function status(s){$('status').textContent=s}
+function ready(){
+ $('lang').textContent=t('EN','FR');document.documentElement.lang=t('fr','en');
+ $('title').textContent=t('Liaison acoustique','Acoustic link');
+ $('bandLabel').textContent=t('Fréquences','Tone pair');
+ $('instructions').textContent=t('Deux téléphones à 30 cm, même fréquence. Touchez Écouter sur le premier. Attendez l’écoute, puis touchez Envoyer sur le second. Commencez à 2 kHz.','Place two phones 30 cm apart on the same tone pair. Tap Listen on one, wait for the mic, then Send on the other. Start at 2 kHz.');
+ $('warning').textContent=t('Volume faible, sans casque. Gardez les appareils loin des oreilles et des animaux. Un signal inaudible peut rester puissant.','Use low volume, no headphones. Keep away from ears and pets. Inaudible signals can still be loud.');
+ $('note').textContent=t('Le micro s’arrête après 8 s. Aucun enregistrement ni envoi de son. La caméra accepte les deux premières bandes en théorie. Les ultrasons exigent un essai à 48 kHz.','The mic stops after 8 s. No recording or audio upload. Only the first two bands fit the camera SDK. Ultrasound is a 48 kHz experiment.');
+ $('listen').textContent=t('Écouter','Listen');$('send').textContent=t('Envoyer','Send');
+ $('test').textContent=t('Test silencieux · simulation','Silent test · simulation');
+ status(t('Prêt · ID de 1 à 237','Ready · ID 1 to 237'));
+}
+$('lang').onclick=()=>{fr=!fr;ready()};
+$('band').onchange=ready;
+const wasm=fetch('link.wasm').then(r=>r.arrayBuffer()).then(b=>new WebAssembly.Instance(new WebAssembly.Module(b)).exports).catch(()=>null);
+function lock(value){
+ busy=value;
+ for(const id of ['id','band','lang','send','listen','test'])$(id).disabled=value;
+}
+function stop(message,a=active){
+ if(!a||active!==a)return;
+ active=null;clearTimeout(a.timer);
+ if(a.proc){a.proc.onaudioprocess=null;a.proc.disconnect()}
+ if(a.node){if(a.node.stop)try{a.node.stop()}catch{} a.node.disconnect()}
+ if(a.stream)a.stream.getTracks().forEach(x=>x.stop());
+ if(a.ctx)a.ctx.close().catch(()=>{});
+ lock(false);ready();status(message)
+}
+async function start(kind){
+ if(busy){if(kind==='listen')stop(t('Arrêt','Stopped'));return}
+ const id=$('id').valueAsNumber, band=$('band').selectedIndex;
+ if(kind!=='listen'&&!$('id').reportValidity())return;
+ if(kind!=='listen'&&!Number.isInteger(id)){status(t('ID requis','Enter ID'));return}
+ const a=active={};lock(true);
+ try{
+  if(kind!=='test'){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   a.ctx=new Audio({sampleRate:48000});await a.ctx.resume()
+  }
+  const api=await wasm;if(!api)throw Error('load');
+  if(active!==a)return;
+  const pcm=new Int16Array(api.memory.buffer,api.samples(),24960);
+  const rate=a.ctx?.sampleRate||(band===2?48000:32000);
+  if(!api.listen(rate,band)){stop(t('Fréquence audio incompatible','Unsupported sample rate'));return}
+  if(kind!=='listen'){
+   const n=api.send_id(rate,band,id);if(!n)throw Error('id');
+   if(kind==='test'){
+    const result=api.process_pcm(n);
+    stop(result===id?t('Simulation réussie','Simulation passed')+' · '+rate/1000+' kHz · ID '+result:t('Échec','Failed'));return
+   }
+   const b=a.ctx.createBuffer(1,n,rate),out=b.getChannelData(0);
+   for(let i=0;i<n;i++)out[i]=pcm[i]/32768;
+   a.node=a.ctx.createBufferSource();a.node.buffer=b;a.node.connect(a.ctx.destination);
+   a.node.onended=()=>{a.timer=setTimeout(()=>stop(t('Émis · ID ','Sent · ID ')+id,a),160)};
+   status(t('Émission · 520 ms','Sending · 520 ms'));a.node.start();return;
+  }
+  status(t('Autorisez le microphone','Allow microphone access'));
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{autoGainControl:false,noiseSuppression:false,echoCancellation:false,channelCount:1,sampleRate:48000}});
+  if(active!==a){stream.getTracks().forEach(tr=>tr.stop());return}
+  a.stream=stream;
+  a.timer=setTimeout(()=>stop(t('Aucun ID valide','No valid ID'),a),8000);
+  a.node=a.ctx.createMediaStreamSource(stream);
+  // A short, foreground-only test. The output is always silent.
+  a.proc=a.ctx.createScriptProcessor(2048,1,1);
+  a.proc.onaudioprocess=e=>{
+   e.outputBuffer.getChannelData(0).fill(0);
+   if(active!==a)return;
+   const samples=e.inputBuffer.getChannelData(0);
+   for(let i=0;i<samples.length;i++)pcm[i]=Math.max(-32768,Math.min(32767,Math.round(samples[i]*32768)));
+   const got=api.process_pcm(samples.length);pcm.fill(0,0,samples.length);
+   if(got)stop(t('Reçu · ID ','Received · ID ')+got,a)
+  };
+  a.node.connect(a.proc);a.proc.connect(a.ctx.destination);
+  await a.ctx.resume();if(active!==a)return;
+  $('listen').disabled=false;$('listen').textContent=t('Arrêter','Stop');
+  status(t('Écoute · 8 s · envoyez maintenant','Listening · 8 s · send now'));
+ }catch(e){stop(t('Audio indisponible · ','Audio unavailable · ')+e.name,a)}
+}
+for(const k of ['listen','send','test'])$(k).onclick=()=>start(k);
+document.onvisibilitychange=()=>{if(document.hidden)stop(t('Arrêt','Stopped'))};
+window.onpagehide=()=>stop(t('Arrêt','Stopped'));
+ready()
+</script></html>

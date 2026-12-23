@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'">
+<title>PD1000 · Acoustic test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 18px 35px;max-width:780px;background:#111c23;color:#f1f3eb;font:16px/1.45 system-ui,sans-serif}
+header,section,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,output,td,.number{font:600 15px/1.4 ui-monospace,monospace}
+header,.number{color:#c3fd70}header{border-top:3px solid;padding-top:10px}
+h1{font-size:clamp(28px,5vw,41px);line-height:1.08;letter-spacing:-.04em;margin:19px 0 12px}
+h2{font-size:18px;margin:0}p{margin:4px 0 8px}small,.note,section p{font-size:14px;color:#bdcbd3}
+button{color:inherit;background:#253841;border:1px solid #53676d;min-height:44px;border-radius:6px;padding:8px 14px;font:600 15px system-ui;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}#lang{min-height:34px}
+section{padding:14px 0;border-top:1px solid #374850}section p{margin-bottom:0}
+section button{background:#c3fd70;color:#0c1a21;min-width:145px;border:none}
+.number{margin-right:12px}#safe{color:#ffdc95;font-size:15px;margin-bottom:16px}
+.line{background:#21343c;border-radius:6px;padding:9px 12px;margin:0 0 8px}
+output{color:#93e5ff}#stop:not(:disabled){background:#ec6c44;color:#101619}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:10px 0 4px}
+th,td{text-align:right;border-bottom:1px solid #374850;padding:8px 0}
+th{font-size:14px}th:first-child{text-align:left}td{color:#c3fd70}
+.compare{border-top:1px dashed #53676d;display:block}
+.compare div{display:flex;gap:12px;margin:12px 0}
+.compare button{min-width:0;flex:1}
+footer{margin-top:14px}#info{overflow-wrap:anywhere}
+@media(max-width:540px){section{display:block}section button{width:100%;margin-top:10px}th{font-size:12px}}
+</style>
+<header>POCKET DIMENSIONAL 1000　/　AUDIO<button id="lang">FR</button></header>
+<h1 id="title"></h1>
+<p id="setup"></p><p id="safe"></p>
+<section><div><h2><span class="number">01</span>Mac → Mac</h2><p id="a"></p></div><button id="loop" disabled></button></section>
+<section><div><h2><span class="number">02</span>Mac → PD1000</h2><p id="b"></p></div><button id="send" disabled></button></section>
+<section class="compare"><h2 id="compare"></h2>
+<p id="how"></p>
+<div><button id="first" disabled>A · 2 → 12 kHz</button><button id="second" disabled>B · 12 → 2 kHz</button></div>
+<p id="skip"></p></section>
+<section><div><h2><span class="number">03</span>PD1000 → Mac</h2><p id="c"></p></div><button id="listen" disabled></button></section>
+<div class="line"><output id="status" role="status">…</output><button id="stop" disabled></button></div>
+<table><thead><tr><th id="scores"></th><th>2.0 / 2.4</th><th>12 / 12.4</th><th>20.4 / 20.8</th></tr></thead>
+<tbody><tr><th>Mac → Mac</th><td id="loop0">—</td><td id="loop1">—</td><td id="loop2">—</td></tr>
+<tr><th>PD1000 → Mac</th><td id="listen0">—</td><td id="listen1">—</td><td id="listen2">—</td></tr></tbody></table>
+<p id="info" class="note"></p>
+<footer><small id="foot"></small></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let fr=navigator.language.startsWith('fr'),active=null,api;
+const t=(f,e)=>fr?f:e;
+function labels(){
+ document.documentElement.lang=fr?'fr':'en';
+ const names={lang:fr?'EN':'FR',title:t('Liaison acoustique','Acoustic link'),
+ setup:t('Choisissez les haut-parleurs et le micro intégrés du Mac. Placez la caméra à 20 cm. Dans le test RAM, appuyez sur le déclencheur pour mesurer les horloges, puis à nouveau pour ouvrir Liaison.','Select the Mac’s built-in speakers and microphone. Place the camera 20 cm away. In the RAM test, press SHUTTER to measure clocks, then again to open the link.'),
+ safe:t('Volume faible, sans casque. Gardez les appareils loin des oreilles et des animaux. Les impulsions vont jusqu’à 20,8 kHz. N’augmentez pas le volume en cas d’échec.','Use low volume, no headphones. Keep away from ears and pets. Bursts reach 20.8 kHz. Don’t raise the volume after a miss.'),
+ a:t('Le Mac émet et écoute ses propres messages. Autorisez le micro.','The Mac plays and listens for its own packets. Allow microphone access.'),
+ b:t('Appuyez sur BAS sur la caméra. Dès que « ÉCOUTE » apparaît, cliquez ici. Les trois bandes seront émises. Lisez le résultat sur la caméra.','Press DOWN on the camera. When it shows LISTENING, click here immediately. All three bands will play. Read the score on the camera.'),
+ c:t('Cliquez ici. Dès que « Écoute » apparaît, appuyez sur HAUT sur la caméra.','Click here. When you see “Listening”, immediately press UP on the camera.'),
+ loop:t('Tester le Mac','Test Mac'),send:t('Émettre','Send'),listen:t('Écouter','Listen'),stop:t('Arrêter','Stop'),
+ compare:t('Mac → PD1000 · Comparer A et B','Mac → PD1000 · Compare A and B'),
+ how:t('Sans déplacer les appareils, appuyez sur BAS puis cliquez sur A. Notez les deux premiers scores. Appuyez de nouveau sur BAS puis cliquez sur B.','Keep both devices still. Press DOWN, then click A. Note the top two scores. Press DOWN again, then click B.'),
+ skip:t('A et B envoient les mêmes six messages en inversant les bandes. Ignorez la ligne 20 kHz, cette bande est exclue.','A and B send the same six packets with the bands reversed. Ignore the 20 kHz row. Both tests skip that band.'),
+ scores:t('Reçus · kHz','Received · kHz'),
+ foot:t('Trois messages distincts par bande. Si la caméra indique DAC 32 KHZ ou 6 messages, elle saute la dernière bande. Ignorez alors le 0/3 du Mac à 20 kHz. Un échec peut venir des filtres audio du Mac. Aucun son enregistré sur disque ou envoyé sur Internet.','Three distinct packets per band. If the camera shows DAC 32 KHZ or 6 packets, it skips the last band. Ignore the Mac’s 0/3 at 20 kHz in that case. Mac audio filtering can cause misses. No audio is saved to disk or sent over the internet.')};
+ for(const [id,value] of Object.entries(names))$(id).textContent=value;
+}
+function status(s){$('status').textContent=s}
+function lock(on){
+ for(const id of ['loop','send','listen','lang','first','second'])$(id).disabled=on||!api;
+ $('stop').disabled=!on;
+}
+function end(a,msg){
+ if(!a||active!==a)return;
+ active=null;clearTimeout(a.timer);
+ if(a.proc){a.proc.onaudioprocess=null;a.proc.disconnect()}
+ if(a.source){a.source.onended=null;try{a.source.stop()}catch{} a.source.disconnect()}
+ if(a.mic)a.mic.disconnect();
+ if(a.stream)a.stream.getTracks().forEach(x=>x.stop());
+ if(a.ctx)a.ctx.close().catch(()=>{});
+ if(a.pcm)a.pcm.fill(0);
+ lock(false);status(msg);
+}
+function cancel(){end(active,t('Arrêt','Stopped'))}
+function display(a){
+ for(let i=0;i<3;i++)$(a.id+i).textContent=api.score(i)+' / 3';
+}
+function finish(a){
+ if(active!==a)return;
+ if(a.id==='send'){end(a,a.tag+t('Émis · voir la caméra','Sent · check the camera'));return}
+ if(a.count<48000){end(a,t('Micro sans données','No microphone data'));return}
+ display(a);
+ end(a,a.peak===0?t('Micro silencieux','Silent microphone'):t('Terminé · messages reçus ci-dessous','Complete · received packets below'));
+}
+function play(a){
+ const buf=a.ctx.createBuffer(1,a.bands.length*3*24960,48000),dst=buf.getChannelData(0);
+ for(let i=0;i<a.bands.length*3;i++){
+  const n=api.send(a.bands[Math.floor(i/3)],i%3);
+  if(n!==24960)throw Error('PCM');
+  for(let j=0;j<n;j++)dst[n*i+j]=a.pcm[j]/32768;
+ }
+ a.source=a.ctx.createBufferSource();a.source.buffer=buf;a.source.connect(a.ctx.destination);
+ if(a.id==='send')a.source.onended=()=>finish(a);
+ a.source.start(a.ctx.currentTime+(a.id==='loop'?.5:.05));
+}
+async function run(id,bands=[0,1,2],tag=""){
+ if(active||!api)return;
+ const a=active={id,bands,tag,count:0,peak:0};lock(true);
+ try{
+  a.ctx=new AudioContext({sampleRate:48000});
+  if(a.ctx.sampleRate!==48000)throw Error('48 kHz');
+  await a.ctx.resume();if(active!==a)return;
+  a.pcm=new Int16Array(api.memory.buffer,api.samples(),24960);
+  if(id!=='send'){
+   status(t('Autorisez le micro','Allow microphone access'));
+   const stream=await navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:48000}});
+   if(active!==a){stream.getTracks().forEach(x=>x.stop());return}
+   a.stream=stream;
+   const tr=stream.getAudioTracks()[0],s=tr.getSettings();
+   tr.onended=()=>end(a,t('Micro déconnecté','Microphone disconnected'));
+   $('info').textContent=[tr.label,'Web Audio 48 kHz',s.sampleRate?s.sampleRate+' Hz':'',s.echoCancellation?'AEC on':'',s.noiseSuppression?'NR on':'',s.autoGainControl?'AGC on':''].filter(Boolean).join(' · ');
+   if(s.sampleRate&&s.sampleRate<42000)throw Error('Mic < 42 kHz');
+   api.start();display(a);
+   a.mic=a.ctx.createMediaStreamSource(stream);a.proc=a.ctx.createScriptProcessor(2048,1,1);
+   a.proc.onaudioprocess=e=>{
+    e.outputBuffer.getChannelData(0).fill(0);
+    if(active!==a)return;
+    const input=e.inputBuffer.getChannelData(0);
+    for(let i=0;i<input.length;i++){
+     a.peak=Math.max(a.peak,Math.abs(input[i]));
+     a.pcm[i]=Math.round(Math.max(-1,Math.min(1,input[i]))*32767);
+    }
+    api.feed(input.length);a.pcm.fill(0,0,input.length);a.count+=input.length;display(a);
+   };
+   a.mic.connect(a.proc);a.proc.connect(a.ctx.destination);
+   await a.ctx.resume();if(active!==a)return;
+  }
+  if(id!=='listen')play(a);
+  status(id==='listen'?t('Écoute · appuyez sur HAUT maintenant','Listening · press UP now'):id==='loop'?t('Test du Mac en cours…','Testing Mac…'):tag+t('Émission','Sending')+' · '+bands.length*3+' '+t('messages','packets'));
+  a.timer=setTimeout(()=>id==='send'?end(a,t('Délai dépassé','Playback timeout')):finish(a),id==='loop'?6500:8000);
+ }catch(e){end(a,t('Audio indisponible · ','Audio unavailable · ')+(e.name==='Error'?e.message:e.name))}
+}
+for(const id of ['loop','send','listen'])$(id).onclick=()=>run(id);
+$('first').onclick=()=>run('send',[0,1],'A · ');
+$('second').onclick=()=>run('send',[1,0],'B · ');
+$('stop').onclick=cancel;
+$('lang').onclick=()=>{fr=!fr;labels();status(t('Prêt','Ready'))};
+window.onpagehide=cancel;document.onvisibilitychange=()=>{if(document.hidden)cancel()};
+labels();
+try{
+ const bytes=Uint8Array.from(atob('__WASM__'),x=>x.charCodeAt(0));
+ api=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+ lock(false);status(t('Prêt','Ready'));
+}catch(e){status(t('Erreur de chargement · ouvrez dans Chrome','Load error · open in Chrome'))}
+</script></html>

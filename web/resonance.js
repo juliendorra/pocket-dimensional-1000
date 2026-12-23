@@ -119,24 +119,36 @@ function lcdText(lcd,x,y,value,ink){
   x+=12;
  }
 }
-function drawAnalysis(lcd,detector,title,values,echo){
+function drawAnalysis(lcd,detector,title,values,echo,id,fresh,action){
  const green=0xbfe9,cyan=0x5fff;
  lcd.fill(0x0044);
- detector.draw(lcd);
- lcdText(lcd,12,8,title,green);
+ if(id)lcdText(lcd,8,8,'ID'+id,cyan);
+ lcdText(lcd,166-6*echo.length,8,echo,green);
  const percent=detector.strength+'%';
- lcdText(lcd,308-12*percent.length,8,percent,green);
+ lcdText(lcd,314-12*percent.length,8,percent,green);
+ rect(lcd,10,26,300,2,0x126b);
  values.forEach(([label,value,fraction],i)=>{
-  const y=42+36*i;
+  const y=35+31*i;
   lcdText(lcd,12,y,label,0xffff);
-  lcdText(lcd,278-12*value.length,y,value,cyan);
-  // Four physical scales, with temporal drift starting at the midpoint.
-  const baseline=i===1?22:0,end=Math.round(44*fraction);
+  lcdText(lcd,310-12*value.length,y,value,cyan);
+  const baseline=i===1?22:0,end=Math.floor(44*fraction);
   for(let k=0;k<44;k++){
    const lit=k>=Math.min(baseline,end)&&k<Math.max(baseline,end);
-   rect(lcd,12+6*k,y+20,4,4,lit?cyan:0x126b);
+   rect(lcd,8+7*k,y+18,5,4,lit?cyan:0x126b);
   }
-  if(i===1)rect(lcd,143,y+18,2,8,0xffff);
+  if(i===1)rect(lcd,160,y+16,2,8,0xffff);
  });
- lcdText(lcd,161-6*echo.length,219,echo,green);
+ for(const a of [detector.cols,detector.rows]){
+  const y=a.vertical?194:167,n=a.bins.length;
+  lcdText(lcd,12,y-7,a.vertical?'Y':'X',0xffff);
+  a.bins.forEach((v,i)=>{
+   const x=Math.floor(i*280/n),w=Math.floor((i+1)*280/n)-x-1,h=1+Math.floor(10*v/a.top);
+   rect(lcd,30+x,y-h,w,2*h,a.inside(a.position(i))?green:cyan);
+  });
+ }
+ if(fresh)rect(lcd,8,211,12*title.length+10,24,green);
+ lcdText(lcd,14,216,title,fresh?0x44:cyan);
+ lcdText(lcd,278-12*action.length,216,action,green);
+ rect(lcd,284,221,26,5,green);
+ for(let i=0;i<10;i++)rect(lcd,299+i,213+i,6,21-2*i,green);
 }

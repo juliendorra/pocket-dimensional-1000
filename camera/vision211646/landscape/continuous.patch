@@ -1,0 +1,100 @@
+--- a/printer_stock.h
++++ b/printer_stock.h
+@@ -14,4 +14,3 @@
+ #define PST_PASSES 32u                  /* stock: 32 passes per half-line (0x0204ae10), two half-lines per line (0x0204ae28) */
+-#define PST_PRINT_LINES_MAX 512u        /* the photo: stock size for a 4:3 picture (0x02049cfc..0x02049d30: width (3 * 128 * w / h) & ~31 = 512 for
+-                                         * 640 x 480, height 384); about 64 mm at the assumed 8 lines per mm */
++#define PST_PRINT_LINES_MAX 736u        /* Full PD1000 receipt. The head still has 384 dots. */
+ #define PST_POST_FEED_LINES 80u         /* stock: 40 x two calls of the four-half-step routine after a print (0x0204afb8..0x0204afe0) */
+@@ -50,13 +49,12 @@
+ /* ---- hard limits on time ----------------------------------------------------------------------------------------------------------
+- * printer4 measured on the camera 20.0 ms per printed line (48 lines, its thermistor read after every line included) and printer3 13.34 ms
+- * per fed line. A line's time is the shifting and motor (fixed) plus its 64 strobes, at most 64 x 200 us = 12.8 ms (printer4's densest line
+- * took 12.56 ms of strobe in its 20.0 ms), so no line can take much more than 20.3 ms: 512 lines about 10.4 s. The print cap leaves a third
+- * more (14 s), the feed cap is printer4's (80 lines take 1.07 s, the 160-line feed 2.13 s), and PB6 is on at most their sum plus 1 s for the
+- * stock waits and the thermistor reads before the print: 18 s. Stock has no such cap; it keeps PB6 on for as long as its 672 lines take. */
+-#define PST_LINES_MAX 200u              /* lines fed per press, whatever is asked */
+-#define PST_PRINT_CAP_MS 14000u         /* no half-line of the print starts after this */
+-#define PST_MOTION_CAP_MS 3000u         /* no line of a feed starts after this (feed only, measured from its start) */
+-#define PST_SUPPLY_CAP_MS 18000u        /* PB6 high at most: every wait and loop is bounded by it */
+-#define PST_LINE_TENTHS_MS_MAX 203u     /* the longest line expected on the camera, 20.3 ms: printer4's 20.0 ms with every strobe at the cap */
+-_Static_assert(PST_PRINT_LINES_MAX * PST_LINE_TENTHS_MS_MAX / 10u * 4u / 3u <= PST_PRINT_CAP_MS, "the print cap is a third over 512 lines at 20.3 ms");
++ * Measured print time ~20.0 ms per line, estimated 20.3 with every strobe capped.
++ * Allow 22 ms per printed line. This is a deadline, never a motor or pulse delay.
++ * The 18 s supply guard starts independently before PB6 rises and spans the feed.
++ * Reserve 20 ms per final feed line (measured 13.34 ms) plus 200 ms setup. */
++#define PST_LINES_MAX 200u
++#define PST_PRINT_LINE_MS 22u
++#define PST_PRINT_CAP_MS(lines) ((lines) * PST_PRINT_LINE_MS)
++#define PST_MOTION_CAP_MS 3000u
++#define PST_SUPPLY_CAP_MS 18000u
++_Static_assert(PST_PRINT_LINE_MS * 10u > 203u, "allow for 20.3 ms per line");
+ #define PST_MS_TICKS(ms) ((ms) * 32768u / 1000u)            /* reference ticks (32768 Hz, 0x9804) */
+@@ -65,3 +63,3 @@
+ _Static_assert(PST_FEED_LONG_LINES <= PST_LINES_MAX && PST_POST_FEED_LINES <= PST_LINES_MAX, "feeds within the per-press limit");
+-_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS + PST_MOTION_CAP_MS + 1000u, "the supply cap leaves room for a full print and feed");
++_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS(PST_PRINT_LINES_MAX) + PST_POST_FEED_LINES * 20u + 200u, "the supply cap leaves room for the expected 80-line feed");
+ _Static_assert(PST_SUPPLY_CAP_MS <= 18000u, "PB6 on at most 18 s per press");
+@@ -118,3 +116,3 @@
+ #define PST_LINE_LOG 200u
+-#define PST_THERM_TRACE 17u             /* thermistor after lines 0, 32, 64, ... 512 (the last one read), for the report */
++#define PST_THERM_TRACE (1u + (PST_PRINT_LINES_MAX + 31u) / 32u)
+ struct pst_job {
+--- a/printer_stock.c
++++ b/printer_stock.c
+@@ -321,8 +321,14 @@
+ void pst_buffer_figures(const uint8_t *buffer, unsigned lines, struct pst_buffer_info *out) {
+-    unsigned dark = 0, heated = 0;
+-    if (lines > PST_PRINT_LINES_MAX) lines = PST_PRINT_LINES_MAX;
+-    for (unsigned i = 0; i < PST_DOTS * lines; ++i) {
+-        const unsigned v = buffer[i];
+-        if (v <= 128u) ++dark;
+-        heated += passes_of(v);
++    unsigned dark = 0, heated = 0, first = 0;
++    if (lines > PST_PRINT_LINES_MAX) { memset(out, 0, sizeof *out); return; }
++    /* Row-major buffer. Preserve both preflight heat checks without
++     * moving pixels or interrupting the motor at the midpoint. */
++    for (unsigned dot = 0; dot < PST_DOTS; ++dot) {
++        const uint8_t *row = buffer + dot * lines;
++        for (unsigned line = 0; line < lines; ++line) {
++            unsigned v = row[line], passes = passes_of(v);
++            if (v <= 128u) ++dark;
++            heated += passes;
++            if (line < lines / 2u) first += passes;
++        }
+     }
+@@ -331,2 +337,8 @@
+     out->ok = lines > 0u && (uint64_t)heated * 100u <= (uint64_t)PST_HEAT_PERCENT_MAX * PST_DOTS * lines * PST_PASSES;
++    if (lines > 512u) {
++        unsigned half = lines / 2u;
++        uint64_t limit = (uint64_t)PST_HEAT_PERCENT_MAX * PST_DOTS * PST_PASSES;
++        if ((uint64_t)first * 100u > limit * half ||
++            (uint64_t)(heated - first) * 100u > limit * (lines - half)) out->ok = 0;
++    }
+ }
+@@ -382,3 +394,3 @@
+ static enum pst_outcome print_lines(struct pst_job *j, const uint8_t *buffer, unsigned width, uint32_t print_deadline, uint32_t supply_deadline) {
+-    /* 0x0204abd0: the band, read once at the start of the print, sets the count for every pass of every line */
++    /* 0x0204abd0: the starting temperature band sets the upper bound for this print */
+     j->therm_print_err = (int8_t)thermistor_read(&j->therm_print, supply_deadline);
+@@ -423,3 +435,10 @@
+         if (v > j->therm_line_max) j->therm_line_max = v;
+-        if (pst_temperature_band(v) == 8u) return PST_STOPPED_HOT;   /* the stock refusal band, checked after every line (stock: only at the start) */
++        unsigned band = pst_temperature_band(v);
++        if (band == 8u) return PST_STOPPED_HOT;   /* the stock refusal band, checked after every line (stock: only at the start) */
++        /* The two-job version sampled a new band at the restart. Use the
++         * existing per-line readings instead. Never lengthen a pulse budget. */
++        if (width > 512u) {
++            unsigned base = pst_base_count(band);
++            if (base < j->base_count) j->base_count = base;
++        }
+     }
+@@ -447,3 +466,2 @@
+     if (feed_lines > PST_LINES_MAX) feed_lines = PST_LINES_MAX;
+-    if (lines > PST_PRINT_LINES_MAX) lines = PST_PRINT_LINES_MAX;
+     j->print = print;
+@@ -495,3 +513,3 @@
+             if (print) {
+-                j->outcome = print_lines(j, buffer, lines, apx_ticks() + PST_MS_TICKS(PST_PRINT_CAP_MS), supply_deadline);   /* 0x0204afa8 */
++                j->outcome = print_lines(j, buffer, lines, apx_ticks() + PST_MS_TICKS(PST_PRINT_CAP_MS(lines)), supply_deadline);   /* 0x0204afa8 */
+                 j->t_print_end = apx_ticks();

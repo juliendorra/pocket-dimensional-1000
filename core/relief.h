@@ -19,8 +19,9 @@ static void swell(int w,int h,int x,int y,int r){
         }
     }
 }
-static void sweep(int w,int h,int u,int v,int r,int x,int y,int radius){
+static void sweep(int w,int h,int u,int v,int r,int x,int y,int radius,int level){
     int step=(r<radius?r:radius)/2;
+    if(level)step=step/3;
     if(!step)step=1;
     int n=1+(magnitude(x-u)+magnitude(y-v))/step;
     for(int i=1;i<=n;i++)
@@ -29,7 +30,7 @@ static void sweep(int w,int h,int u,int v,int r,int x,int y,int radius){
 /* Grow ribbons out of actual extremities. Select roots from the projected
  * skeleton, then find remote tips on the unmodified exposure. No free-floating
  * bundles on featureless backgrounds. */
-static void extend_fans(const uint8_t *p,int s,Pt roots[],int cx,int cy){
+static void extend_fans(const uint8_t *p,int s,Pt roots[],int cx,int cy,int fine){
     field.w=320*s;field.h=240*s;field.s=s;field.src=p;
     field.state=mix32(last_species*7331u);
     field.ax=field.by=256*s;field.ay=field.bx=0;
@@ -54,11 +55,17 @@ static void extend_fans(const uint8_t *p,int s,Pt roots[],int cx,int cy){
         Pt normal={-dy*bow*s*16/len,dx*bow*s*16/len};
         Pt b=plus(lerp(a,d,70),normal);
         Pt c=plus(lerp(a,d,186),lerp((Pt){0,0},normal,k&1?-174:218));
-        ribbon(a,b,c,d,8,19,k&1?-118:106);
+        if(fine){
+            thread(a,b,c,d,8,158);
+            thread(a,lerp(a,b,183),lerp(d,c,217),d,5,121);
+        }else ribbon(a,b,c,d,8,19,k&1?-118:106);
     }
 }
-static unsigned relief(uint8_t *p,int s,Edge centre,int silhouette,int hybrid){
+#include "fusion.h"
+static unsigned relief(uint8_t *p,int s,Edge centre,int silhouette,int hybrid,int level){
     int w=320*s,h=240*s,links=0;
+    int fibres=level==4;
+    if(fibres)level=1;
     for(int i=0;i<w*h;i++)depth[i]=0;
     int a=offsets[last_species-1],end=offsets[last_species];
     int u=0,v=0,r=0;
@@ -72,6 +79,7 @@ static unsigned relief(uint8_t *p,int s,Edge centre,int silhouette,int hybrid){
         int x=cx+s*(i*sx-k*turn)/100;
         int y=cy+s*(k*sy+i*turn+trait(2,7)*(i*i/100-42))/100;
         int rad=clamp((diam*s+1)/2,2,52);
+        if(level)project_body(&x,&y,&rad,i,k,s,level,cx,cy);
         int start=node[2]&64,tip=j+1==end||(nodes[j+1][2]&64);
         /* Fine contour-seeking tips and occasional internal joints.
          * Closed paths use the same search at both endpoints. */
@@ -82,22 +90,23 @@ static unsigned relief(uint8_t *p,int s,Edge centre,int silhouette,int hybrid){
                 x=edge.x;y=edge.y;links++;
             }
         }
-        if(hybrid){
+        if(hybrid||level==3){
             for(int k=0;k<4;k++){
                 int distance=(k&1?cx-x:x-cx)+(k&2?cy-y:y-cy);
                 if(distance>score[k]){score[k]=distance;roots[k]=(Pt){x,y};}
             }
         }
         if(start)swell(w,h,x,y,rad);
-        else sweep(w,h,u,v,r,x,y,rad);
+        else sweep(w,h,u,v,r,x,y,rad,level);
         u=x;v=y;r=rad;
         if(!((j-a)%8))pd_service();
     }
-    if(hybrid){
-        extend_fans(p,s,roots,cx,cy);
+    if(hybrid||level==3){
+        extend_fans(p,s,roots,cx,cy,!hybrid);
         if(field.n)develop(p,0,silhouette);
         links+=field.links;
     }
+    if(level&&!silhouette){immerse(p,s,level,fibres);return links+1;}
     uint8_t line[640];
     for(int y=0;y<h;y++){
         if(!(y%16))pd_service();

@@ -504,11 +504,12 @@ function showAnalysis(){
   [t('POULS','PULSE'),decimal(pulse)+' HZ',pulse/255],
   [t('UBIQUITÉ','UBIQUITY'),String(planes),Math.min(1,planes/32)]
  ];
- drawAnalysis(reviewLCD,detector,title,values,familyName(review));
+ drawAnalysis(reviewLCD,detector,review.id?title:'',values,familyName(review),review.id,
+              review.discovery==='new',t('IMPRIMER','PRINT'));
  renderPanel(reviewLCD,display.data);
  view.putImageData(display,0,0);
  $('state').textContent=title;
- $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+familyName(review);
+ $('band').textContent=values.map(([k,v])=>k+' '+v).join(', ')+'. '+(review.id?'ID '+review.id+' ':'')+familyName(review);
  $('action').textContent=t('Imprimer le reçu','Print receipt');
  $('action').classList.remove('shutter');
  $('action').disabled=false;
@@ -559,19 +560,21 @@ function printReceipt(){
  const {m}=review;
  shots++;
  const name=familyName(review);
- modal(`<div class="slot"></div><div class="feed"><div class="ticket"><div id="ink">
- <header><strong>POCKET DIMENSIONAL 1000</strong><span>${review.id?statusText(review):''}</span></header>
- <canvas width="1024" height="768" id="photo"></canvas>
- <div id="measurements"></div>
- <footer><span>${t('REÇU DIMENSIONNEL','DIMENSIONAL RECEIPT')}</span><b id="echo"></b></footer>
+ modal(`<div class="slot"></div><div class="feed"><div class="ticket" style="--slip:${Slip.initial.width}/384"><div id="ink">
+ <canvas width="${Slip.initial.width}" height="384" id="photo"></canvas>
+ <div hidden><div id="measurements"></div><b id="echo"></b></div>
  </div></div></div><p id="timer">${t('Impression en cours…','Printing…')}</p>`,true);
- const canvas=$('photo');
- canvas.setAttribute('aria-label',t('Photographie thermique du ','Thermal photograph from ')+review.time.toLocaleString(t('fr-FR','en-GB')));
- ThermalPaper.display(canvas,ThermalPaper.print(canvas.getContext('2d'),yPlane),canvas.clientWidth*(window.devicePixelRatio||1));
- clearReview(false);
- localize();
+ const {anchor,shift,pulse,planes}=signature(m);
+ Slip.paint($('photo'),Slip.initial,yPlane,lang,{
+  species:name,speciesId:review.id?'ID '+review.id:'',status:review.id?statusText(review):'',
+  fresh:review.discovery==='new',profiles:[detector.cols.bins,detector.rows.bins],
+  tetherValue:decimal(anchor)+' %',driftValue:(shift>0?'+':'')+decimal(shift)+' S',
+  pulseValue:decimal(pulse)+' HZ',ubiquityValue:String(planes)
+ });
  $('measurements').innerHTML=stats(m);
  $('echo').textContent=name;
+ clearReview(false);
+ localize();
  const start=startFeed();
  fadeTimer=setInterval(()=>{
   const left=Math.min(60,60-(Date.now()-start)/1000);

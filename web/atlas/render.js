@@ -11,7 +11,7 @@ function illustrator(engine){
   pixels.set(frame.subarray(0,pixels.length));
   vu.set(frame.subarray(pixels.length));
   if(style!=='source'){
-   engine.proof(id,style==='threads'?1:style==='shape'?2:style==='relief'?3:style==='hybrid'?4:0);
+   engine.proof(id,typeof style==='number'?5+style:style==='threads'?1:style==='shape'?2:style==='relief'?3:style==='hybrid'?4:0);
    const links=engine.encounter_color(base,2,colour);
    if(!links||engine.species()!==id)throw Error('Missing specimen '+id);
   }
