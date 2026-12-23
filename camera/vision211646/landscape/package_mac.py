@@ -62,9 +62,9 @@ the card while powered or interrupt a transfer.
         s=s.replace('Printouts are landscape. Rotate to read.', '''Printouts are landscape. Rotate to read.
 The 736-line receipt prints in a single continuous pass with one
 final 80-line feed. Emulator only. Test once from cold with enough paper.
-The deadline is 22 ms per printed line (16.192 s for 736). The feed
-has up to 3 s within the overall 18 s limit. If it stops early, let it
-cool and report the screen and print. Never repeat a stalled print.
+There is no overall print timer. The printer monitors paper and heat.
+If it stops early, let it cool and report the screen and print.
+Never repeat a stalled print.
 This is the game. The standalone receiver uses a different package.''')
         tool=Path(sys.argv[4])
         assert conf['build_id'] in tool.read_text()

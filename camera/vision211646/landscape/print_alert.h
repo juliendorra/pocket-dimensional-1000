@@ -38,8 +38,7 @@ static enum retry_action recovery_action(unsigned feed){
        last.paper_halflines_checked!=2u*n || last.therm_line_reads!=n)return CLOSE_ONLY;
     if(!n && !last.lines_fed && (last.outcome==PST_REFUSED_NO_PAPER ||
        last.outcome==PST_REFUSED_HOT))return TRY_FIRST;
-    if(last.outcome!=PST_STOPPED_HOT && last.outcome!=PST_CAPPED &&
-       last.outcome!=PST_PAPER_OUT)return CLOSE_ONLY;
+    if(last.outcome!=PST_STOPPED_HOT && last.outcome!=PST_PAPER_OUT)return CLOSE_ONLY;
     if(n==SLIP_WIDTH && last.lines_fed<feed && last.dot_strobes==photo_info.heated)
         return FINISH_FEED;
     return n && n<SLIP_WIDTH && !last.lines_fed?FINISH_ROWS:CLOSE_ONLY;
@@ -69,10 +68,6 @@ static void print_status(enum retry_action action,int ready){
     case PST_REFUSED_THERM:case PST_STOPPED_THERM:
         why=LANG("ERREUR DE SONDE","TEMPERATURE SENSOR");
         tip=LANG("SUSPENDEZ LES TIRAGES","STOP PRINTING");break;
-    case PST_CAPPED:
-        why=last.lines_printed<SLIP_WIDTH?LANG("D@LAI IMPRESSION","PRINT TIMEOUT"):
-                                          LANG("D@LAI AVANCE","FEED TIMEOUT");
-        tip=LANG("V@RIFIEZ LE TIRAGE","CHECK THE PRINT");break;
     case PST_STOPPED_BUDGET:case PST_STOPPED_STROBE:
         why=LANG("CHAUFFE INTERROMPUE","HEATING STOPPED");
         tip=LANG("SUSPENDEZ LES TIRAGES","STOP PRINTING");break;

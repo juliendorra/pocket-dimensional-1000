@@ -38,7 +38,6 @@ def stage(root,mode):
     # Retain the sensor startup, frame scheduling, capture and guarded boot
     # directly from printer5. Cut the demo menu and its photograph preview.
     s=(app/'main.c').read_text()
-    s=s.replace('PST_PRINT_CAP_MS,', 'PST_PRINT_CAP_MS(PST_PRINT_LINES_MAX),')
     boot=s[s.index('int main(void)'):s.index('    pst_snapshot(&ready);')]
     s=s[:s.index('    const uint32_t t0 = apx_ticks();\n    photo_make_print_buffer')]
     s+='    photo_ok = 1; state = FROZEN;\n}\n'

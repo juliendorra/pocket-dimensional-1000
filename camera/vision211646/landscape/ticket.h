@@ -184,9 +184,9 @@ static void print_game(int ok){
     }
     printf("PD1000 print %s lines %u feed %u strobes %u heat %u%%\n",pst_outcome_name[last.outcome],
         last.lines_printed,last.lines_fed,last.strobes,photo_info.heated_percent);
-    printf("PD1000 continuous ticks %lu supply %lu therm %u paper %u cap_ms %u\n",
+    printf("PD1000 continuous ticks %lu supply %lu therm %u paper %u\n",
         (unsigned long)(last.t_print_end-last.t_print_start),(unsigned long)(last.t_off-last.t_on),
-        last.therm_line_reads,last.paper_halflines_checked,PST_PRINT_CAP_MS(SLIP_WIDTH));
+        last.therm_line_reads,last.paper_halflines_checked);
     print_result(0,PST_POST_FEED_LINES,SLIP_WIDTH);
 }
 static void game_loop(int ok){

@@ -1,13 +1,18 @@
 --- a/printer_stock.h
 +++ b/printer_stock.h
+@@ -2,3 +2,3 @@
+  * strobe 0x02049a00, motor 0x0204a4e8), then the stock 80-line feed; and printer3's paper feed. printer4's file, with the buffer passed in
+- * (the photo, photo.c) instead of a built-in pattern, and the time caps raised for 512 lines.
++ * (the photo, photo.c) instead of a built-in pattern, with progress checked by the manual watchdog.
+  * See printer_stock.c for the stock address behind every register write and NOTES.md for the sequence and its deviations from stock. */
 @@ -14,4 +14,3 @@
  #define PST_PASSES 32u                  /* stock: 32 passes per half-line (0x0204ae10), two half-lines per line (0x0204ae28) */
 -#define PST_PRINT_LINES_MAX 512u        /* the photo: stock size for a 4:3 picture (0x02049cfc..0x02049d30: width (3 * 128 * w / h) & ~31 = 512 for
 -                                         * 640 x 480, height 384); about 64 mm at the assumed 8 lines per mm */
 +#define PST_PRINT_LINES_MAX 736u        /* Full PD1000 receipt. The head still has 384 dots. */
  #define PST_POST_FEED_LINES 80u         /* stock: 40 x two calls of the four-half-step routine after a print (0x0204afb8..0x0204afe0) */
-@@ -50,13 +49,12 @@
- /* ---- hard limits on time ----------------------------------------------------------------------------------------------------------
+@@ -50,14 +49,5 @@
+-/* ---- hard limits on time ----------------------------------------------------------------------------------------------------------
 - * printer4 measured on the camera 20.0 ms per printed line (48 lines, its thermistor read after every line included) and printer3 13.34 ms
 - * per fed line. A line's time is the shifting and motor (fixed) plus its 64 strobes, at most 64 x 200 us = 12.8 ms (printer4's densest line
 - * took 12.56 ms of strobe in its 20.0 ms), so no line can take much more than 20.3 ms: 512 lines about 10.4 s. The print cap leaves a third
@@ -19,30 +24,49 @@
 -#define PST_SUPPLY_CAP_MS 18000u        /* PB6 high at most: every wait and loop is bounded by it */
 -#define PST_LINE_TENTHS_MS_MAX 203u     /* the longest line expected on the camera, 20.3 ms: printer4's 20.0 ms with every strobe at the cap */
 -_Static_assert(PST_PRINT_LINES_MAX * PST_LINE_TENTHS_MS_MAX / 10u * 4u / 3u <= PST_PRINT_CAP_MS, "the print cap is a third over 512 lines at 20.3 ms");
-+ * Measured print time ~20.0 ms per line, estimated 20.3 with every strobe capped.
-+ * Allow 22 ms per printed line. This is a deadline, never a motor or pulse delay.
-+ * The 18 s supply guard starts independently before PB6 rises and spans the feed.
-+ * Reserve 20 ms per final feed line (measured 13.34 ms) plus 200 ms setup. */
+-#define PST_MS_TICKS(ms) ((ms) * 32768u / 1000u)            /* reference ticks (32768 Hz, 0x9804) */
++/* Bound the work by rows, passes and pulses. The manual watchdog is
++ * serviced after each half-row or four-step feed, never by an elapsed
++ * job timer. ADC waits have a separate timeout and iteration limit. */
 +#define PST_LINES_MAX 200u
-+#define PST_PRINT_LINE_MS 22u
-+#define PST_PRINT_CAP_MS(lines) ((lines) * PST_PRINT_LINE_MS)
-+#define PST_MOTION_CAP_MS 3000u
-+#define PST_SUPPLY_CAP_MS 18000u
-+_Static_assert(PST_PRINT_LINE_MS * 10u > 203u, "allow for 20.3 ms per line");
- #define PST_MS_TICKS(ms) ((ms) * 32768u / 1000u)            /* reference ticks (32768 Hz, 0x9804) */
-@@ -65,3 +63,3 @@
+ #define PST_WINDOW_WATCHDOG 4u          /* watchdog selector while PB6 is high, manual mode: ~0.46 s per the SDK's watchdog.h (another board) */
+@@ -65,4 +55,2 @@
  _Static_assert(PST_FEED_LONG_LINES <= PST_LINES_MAX && PST_POST_FEED_LINES <= PST_LINES_MAX, "feeds within the per-press limit");
 -_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS + PST_MOTION_CAP_MS + 1000u, "the supply cap leaves room for a full print and feed");
-+_Static_assert(PST_SUPPLY_CAP_MS >= PST_PRINT_CAP_MS(PST_PRINT_LINES_MAX) + PST_POST_FEED_LINES * 20u + 200u, "the supply cap leaves room for the expected 80-line feed");
- _Static_assert(PST_SUPPLY_CAP_MS <= 18000u, "PB6 on at most 18 s per press");
-@@ -118,3 +116,3 @@
+-_Static_assert(PST_SUPPLY_CAP_MS <= 18000u, "PB6 on at most 18 s per press");
+ /* Stock timing in delay500 units (0x02049984: 500 passes of the stock loop; 31.25 us nominal, about 41.7 us on the camera) */
+@@ -72,5 +60,2 @@
+ #define PST_PRINT_STEP_UNITS 20u        /* print: after each half-step of 0x0204a4e8 (0x0204a58c, 0x0204a5e4, 0x0204a6dc) */
+-_Static_assert(PST_FEED_LONG_LINES * (4u * PST_HALF_STEP_UNITS + PST_LINE_PAUSE_UNITS) * 42u / 1000u < PST_MOTION_CAP_MS,
+-               "the long feed fits in the motion cap at the measured loop speed");
+-
+ /* ---- what is read for the report ------------------------------------------------------------------------------------------------ */
+@@ -115,6 +100,6 @@
+ enum pst_outcome { PST_NOT_RUN, PST_REFUSED_PINS, PST_REFUSED_BUFFER, PST_REFUSED_NO_PAPER, PST_REFUSED_HOT, PST_REFUSED_THERM,
+-                   PST_DONE, PST_PAPER_OUT, PST_CAPPED, PST_STOPPED_HOT, PST_STOPPED_THERM, PST_STOPPED_BUDGET, PST_STOPPED_STROBE };
++                   PST_DONE, PST_PAPER_OUT, PST_RESERVED_8, PST_STOPPED_HOT, PST_STOPPED_THERM, PST_STOPPED_BUDGET, PST_STOPPED_STROBE };
+ extern const char *const pst_outcome_name[];
  #define PST_LINE_LOG 200u
 -#define PST_THERM_TRACE 17u             /* thermistor after lines 0, 32, 64, ... 512 (the last one read), for the report */
 +#define PST_THERM_TRACE (1u + (PST_PRINT_LINES_MAX + 31u) / 32u)
  struct pst_job {
 --- a/printer_stock.c
 +++ b/printer_stock.c
-@@ -321,8 +321,14 @@
+@@ -275,6 +275,5 @@
+-/* Stock 0x02049a68: adc_read(1). Through the SDK's ADC driver as printer1-3; every wait bounded by `deadline` and a pass count. */
++/* Stock 0x02049a68: adc_read(1). Through the SDK's ADC driver as printer1-3; every wait bounded by a local ADC timeout and a pass count. */
+ #define READ_PASSES 20000u
+-static int thermistor_read(uint16_t *value, uint32_t deadline) {
++static int thermistor_read(uint16_t *value) {
+     uint32_t end = apx_ticks() + 328u;                          /* 10 ms */
+-    if ((int32_t)(end - deadline) > 0) end = deadline;
+     unsigned passes = 0;
+@@ -300,3 +299,3 @@
+ static void thermistor_series(uint16_t *values, int8_t *errors, unsigned count) {
+-    for (unsigned i = 0; i < count; ++i) errors[i] = (int8_t)thermistor_read(&values[i], apx_ticks() + 328u);
++    for (unsigned i = 0; i < count; ++i) errors[i] = (int8_t)thermistor_read(&values[i]);
+ }
+@@ -321,8 +320,14 @@
  void pst_buffer_figures(const uint8_t *buffer, unsigned lines, struct pst_buffer_info *out) {
 -    unsigned dark = 0, heated = 0;
 -    if (lines > PST_PRINT_LINES_MAX) lines = PST_PRINT_LINES_MAX;
@@ -63,7 +87,7 @@
 +            if (line < lines / 2u) first += passes;
 +        }
      }
-@@ -331,2 +337,8 @@
+@@ -331,2 +336,8 @@
      out->ok = lines > 0u && (uint64_t)heated * 100u <= (uint64_t)PST_HEAT_PERCENT_MAX * PST_DOTS * lines * PST_PASSES;
 +    if (lines > 512u) {
 +        unsigned half = lines / 2u;
@@ -72,12 +96,30 @@
 +            (uint64_t)(heated - first) * 100u > limit * (lines - half)) out->ok = 0;
 +    }
  }
-@@ -382,3 +394,3 @@
- static enum pst_outcome print_lines(struct pst_job *j, const uint8_t *buffer, unsigned width, uint32_t print_deadline, uint32_t supply_deadline) {
+@@ -375,3 +386,3 @@
+ const char *const pst_outcome_name[] = {"not run", "refused (pins)", "refused: picture too dark (heat limit) or empty", "refused: no paper", "refused: too hot (band 8)",
+-                                        "refused: thermistor reading implausible", "done", "stopped: paper ran out", "stopped: time cap reached",
++                                        "refused: thermistor reading implausible", "done", "stopped: paper ran out", "reserved (legacy timeout)",
+                                         "stopped: head got hot", "stopped: thermistor reading implausible", "stopped: strobe budget",
+@@ -381,5 +392,5 @@
+  * Returns PST_DONE or the reason it stopped. Called with PB6 high, the phases low, the head pins set up. */
+-static enum pst_outcome print_lines(struct pst_job *j, const uint8_t *buffer, unsigned width, uint32_t print_deadline, uint32_t supply_deadline) {
 -    /* 0x0204abd0: the band, read once at the start of the print, sets the count for every pass of every line */
+-    j->therm_print_err = (int8_t)thermistor_read(&j->therm_print, supply_deadline);
++static enum pst_outcome print_lines(struct pst_job *j, const uint8_t *buffer, unsigned width) {
 +    /* 0x0204abd0: the starting temperature band sets the upper bound for this print */
-     j->therm_print_err = (int8_t)thermistor_read(&j->therm_print, supply_deadline);
-@@ -423,3 +435,10 @@
++    j->therm_print_err = (int8_t)thermistor_read(&j->therm_print);
+     if (!therm_plausible(j->therm_print_err, j->therm_print)) return PST_REFUSED_THERM;     /* our addition */
+@@ -395,3 +406,2 @@
+         for (unsigned half = 0; half < 2u; ++half) {                           /* 0x0204ace0 r20 = 0, 0x0204ae30 r20 = 1 */
+-            if (apx_deadline_expired(print_deadline) || apx_deadline_expired(supply_deadline)) return PST_CAPPED;     /* our addition */
+             for (unsigned pass = 0; pass < PST_PASSES; ++pass) {               /* 0x0204acf0 r18 = 0 .. 31 */
+@@ -416,3 +426,3 @@
+         /* our addition: the thermistor after every line (stock reads it once per print) */
+-        uint16_t v; const int err = thermistor_read(&v, supply_deadline);
++        uint16_t v; const int err = thermistor_read(&v);
+         ++j->therm_line_reads;
+@@ -423,3 +433,10 @@
          if (v > j->therm_line_max) j->therm_line_max = v;
 -        if (pst_temperature_band(v) == 8u) return PST_STOPPED_HOT;   /* the stock refusal band, checked after every line (stock: only at the start) */
 +        unsigned band = pst_temperature_band(v);
@@ -89,12 +131,46 @@
 +            if (base < j->base_count) j->base_count = base;
 +        }
      }
-@@ -447,3 +466,2 @@
+@@ -447,3 +464,2 @@
      if (feed_lines > PST_LINES_MAX) feed_lines = PST_LINES_MAX;
 -    if (lines > PST_PRINT_LINES_MAX) lines = PST_PRINT_LINES_MAX;
      j->print = print;
-@@ -495,3 +513,3 @@
+@@ -473,3 +489,3 @@
+         j->watchdog_feeds = 1;
+-        const uint32_t start = apx_ticks(), supply_deadline = start + PST_MS_TICKS(PST_SUPPLY_CAP_MS);
++        const uint32_t start = apx_ticks();
+ #define pb6_high() apx_spr_write(0x8004u, apx_spr_read(0x8004u) | PB6)
+@@ -486,3 +502,3 @@
+         else {
+-            j->therm_on_err = (int8_t)thermistor_read(&j->therm_on, supply_deadline);  /* 0x0204af68 -> 0x02049a48 */
++            j->therm_on_err = (int8_t)thermistor_read(&j->therm_on);  /* 0x0204af68 -> 0x02049a48 */
+             if (!therm_plausible(j->therm_on_err, j->therm_on)) j->outcome = PST_REFUSED_THERM;
+@@ -495,3 +511,3 @@
              if (print) {
 -                j->outcome = print_lines(j, buffer, lines, apx_ticks() + PST_MS_TICKS(PST_PRINT_CAP_MS), supply_deadline);   /* 0x0204afa8 */
-+                j->outcome = print_lines(j, buffer, lines, apx_ticks() + PST_MS_TICKS(PST_PRINT_CAP_MS(lines)), supply_deadline);   /* 0x0204afa8 */
++                j->outcome = print_lines(j, buffer, lines);   /* 0x0204afa8 */
                  j->t_print_end = apx_ticks();
+@@ -500,3 +516,2 @@
+             if (j->outcome == PST_DONE) {                       /* 0x0204afb8: the feed, only after a print that finished */
+-                const uint32_t motion_deadline = apx_ticks() + PST_MS_TICKS(PST_MOTION_CAP_MS);
+                 j->feed_index_first = feed_next_index;
+@@ -504,3 +519,3 @@
+                 for (unsigned line = 0; line < feed_lines && line < PST_LINES_MAX; ++line) {
+-                    if (apx_deadline_expired(motion_deadline) || apx_deadline_expired(supply_deadline)) { j->outcome = PST_CAPPED; break; }
++                    (void)apx_ticks(); /* Extend the 14-bit counter across the feed. No elapsed-time cutoff. */
+                     j->half_steps_feed += motor_four_half_steps();          /* 0x0204afbc / 0x0204afcc -> 0x0204a75c */
+--- a/main.c
++++ b/main.c
+@@ -301,3 +301,3 @@
+     switch (o) {
+-    case PST_DONE: return "DONE"; case PST_PAPER_OUT: return "PAPER RAN OUT"; case PST_CAPPED: return "TIME CAP";
++    case PST_DONE: return "DONE"; case PST_PAPER_OUT: return "PAPER RAN OUT"; case PST_RESERVED_8: return "RESERVED";
+     case PST_REFUSED_NO_PAPER: return "NO PAPER"; case PST_REFUSED_HOT: return "TOO HOT";
+@@ -316,5 +316,5 @@
+     say(0, "state: %s", state);
+-    say(0, "limits: pulse <= %u units (%lu us at 1.667 us/unit), <= %u units per line; print cap %u ms, feed cap %u ms, PB6 on <= %u ms; thermistor stop at band 8 (as stock refuses), "
++    say(0, "limits: pulse <= %u units (%lu us at 1.667 us/unit), <= %u units per line; thermistor stop at band 8 (as stock refuses), "
+         "a failed read, <= %u or >= %u; picture refused over %u%% of dot-passes heated; watchdog selector %u manual while PB6 is on",
+-        PST_STROBE_UNITS_MAX, units_us(PST_STROBE_UNITS_MAX), PST_LINE_UNITS_MAX, PST_PRINT_CAP_MS, PST_MOTION_CAP_MS, PST_SUPPLY_CAP_MS,
++        PST_STROBE_UNITS_MAX, units_us(PST_STROBE_UNITS_MAX), PST_LINE_UNITS_MAX,
+         PST_THERM_SHORT, PST_THERM_OPEN, PST_HEAT_PERCENT_MAX, PST_WINDOW_WATCHDOG);
