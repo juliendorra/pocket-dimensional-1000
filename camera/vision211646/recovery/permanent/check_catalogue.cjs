@@ -37,7 +37,7 @@ navigator.usb.requestDevice=async()=>({
 `);
 (async()=>{
  await run('choose()');
- assert.equal(fields.games.children.length,2);
+ assert.equal(fields.games.children.length,run("catalog.apps.filter(app=>app.en).length"));
  await run('probe()');assert.equal(run('lastProbe.kind'),'game');assert(fields.send.disabled);
  assert.match(fields.probeStatus.textContent,/A2F47D238F4EFDAA/);
  assert.match(fields.off.textContent,/Débranchez/);assert(fields.picker.hidden);
@@ -110,7 +110,8 @@ navigator.usb.requestDevice=async()=>({
  await run("makeDevice().then(d=>{visible=[d];checkReturn(watch);$('browse').onclick()})");await settle();
  assert.equal(run('watch'),null);assert(fields.send.disabled);assert.equal(run('calls.join()'),'0,0,16');
  run("resetConnection();delete navigator.usb.getDevices;navigator.usb.requestDevice=makeDevice");
- for(let i=0;i<3;i++){
+ const appCount=run('catalog.apps.length');
+ for(let i=0;i<appCount;i++){
    await run("active=catalog.updater;probe()");
    fields.app.selectedIndex=i;await run('choose()');
    assert(!fields.send.disabled);await run("$('send').onclick()");
@@ -131,7 +132,7 @@ navigator.usb.requestDevice=async()=>({
  }
  await run("probe()");fields.app.selectedIndex=0;await run("choose()");await run("corrupt=true;$('send').onclick()");
  assert.equal(run('phase'),'error');assert(fields.progress.value<100);
- fields.app.selectedIndex=3;fields.extra.files=[{size:70,arrayBuffer:()=>new ArrayBuffer(70)}];
+ fields.app.selectedIndex=appCount;fields.extra.files=[{size:70,arrayBuffer:()=>new ArrayBuffer(70)}];
  await run('choose()');assert.equal(run('phase'),'rejected');assert(fields.send.disabled);
- console.log('PASS auto-reconnect, manual fallback, multiple devices, cancellation, direct handoff, stale device, missing capability, stale token, legacy game, named game, mismatch, re-check, FR/EN, three exact transfers, bad ACK, invalid local file');
+ console.log('PASS auto-reconnect, manual fallback, multiple devices, cancellation, direct handoff, stale device, missing capability, stale token, legacy game, named game, mismatch, re-check, FR/EN, all exact transfers, bad ACK, invalid local file');
 })().catch(e=>{console.error(e);process.exitCode=1});
