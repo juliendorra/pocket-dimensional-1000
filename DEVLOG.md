@@ -501,3 +501,7 @@ The next experiment is to check already authorized devices after a confirmed han
 Added an eight-second watch for a newly authorized RC1 handle after a valid switch acknowledgement. The page uses USB connection events plus bounded polling, asks for INFO only and keeps the manual chooser available. Browsing or starting manual selection cancels a pending search. This release changes the browser page alone.
 
 The mock WebUSB suite covered a fresh updater handle, permission loss, ambiguous devices, wrong build, cancelled lookup and a race with manual selection. It also checked that no game bytes were sent on reconnect. Automatic permission retention across a physical detach remains unverified. A future hardware revision could expose the same stable per-camera USB serial in both modes. This would require changing the installed updater as well as the game.
+
+## WebUSB update boundaries
+
+Consolidated the four boot stages, complete NOR layout, update scope, interruption behavior and proposed recovery maintenance path in [the RC1 guide](camera/vision211646/recovery/permanent/README.md#what-webusb-replaces). Checked the ranges against the layout constants and the erase and program guards. Corrected earlier RAM-only descriptions to reflect the owner's successful installation. Stage 3 maintenance remains a proposal.

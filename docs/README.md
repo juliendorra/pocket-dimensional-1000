@@ -1,6 +1,6 @@
 # Pocket Dimensional 1000 · Documentation
 
-Start with the [development log](../DEVLOG.md) for the history of the project. Build IDs and test results there belong to particular versions. The current public camera port is a RAM application.
+Start with the [development log](../DEVLOG.md) for the history of the project. Build IDs and test results there belong to particular versions. The camera port supports temporary RAM launches and permanent RC1 installations. See [which firmware stage WebUSB updates](../camera/vision211646/recovery/permanent/README.md#what-webusb-replaces).
 
 ## Camera and firmware
 

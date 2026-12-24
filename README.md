@@ -18,11 +18,13 @@ Les [observations sur la 211646](camera/vision211646/BOOT.md) décrivent les deu
 
 [Tester l’accès USB et charger un jeu](https://pd1000-update.juliendorra.chatgpt.site) · [Code et essais RC1](camera/vision211646/recovery/permanent/README.md) · [Notice technique](camera/vision211646/recovery/permanent/RC1.pdf)
 
-La page utilise un fichier local .pd2. Le premier lancement depuis le logiciel d’origine nécessite encore le lanceur Mac. L’installation permanente reste expérimentale et peut rendre la caméra inutilisable. Les tests de démarrage permanent ont été réalisés sur émulateur.
+Sur une caméra équipée de RC1, **WebUSB remplace uniquement l’application (étape 4)**. Choisissez un jeu du catalogue ou un fichier local `.pd2` de confiance. La mise à jour conserve le démarrage, le programme de récupération et les découvertes. Voir le [plan de la mémoire et la procédure en cas de coupure](camera/vision211646/recovery/permanent/README.md#what-webusb-replaces).
+
+La première installation depuis le logiciel d’origine nécessite le lanceur Mac. Le propriétaire a confirmé son succès sur une 211646 équipée de la mémoire 856015. Cette opération reste expérimentale et peut rendre la caméra inutilisable.
 
 ## Mémoire interne expérimentale
 
-Les essais d’écriture sont suspendus. Une seconde caméra 211646 embarque une mémoire 856015. Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.
+Hunt enregistre les espèces découvertes dans [deux secteurs distincts](camera/vision211646/recovery/permanent/DISCOVERIES.md) sur la caméra convertie. Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.
 
 ## Version paysage pour la 211646
 
