@@ -18,15 +18,17 @@ Les [observations sur la 211646](camera/vision211646/BOOT.md) décrivent les deu
 
 [Tester l’accès USB et charger un jeu](https://pd1000-update.juliendorra.chatgpt.site) · [Code et essais RC1](camera/vision211646/recovery/permanent/README.md) · [Notice technique](camera/vision211646/recovery/permanent/RC1.pdf)
 
-La page utilise un fichier local .pd2. Le premier lancement depuis le logiciel d’origine nécessite encore le lanceur Mac. L’installation permanente reste expérimentale et peut rendre la caméra inutilisable. Les tests de démarrage permanent ont été réalisés sur émulateur.
+Sur une caméra équipée de RC1, **WebUSB remplace uniquement l’application (étape 4)**. Choisissez un jeu du catalogue ou un fichier local `.pd2` de confiance. La mise à jour conserve le démarrage, le programme de récupération et les découvertes. Voir le [plan de la mémoire et la procédure en cas de coupure](camera/vision211646/recovery/permanent/README.md#what-webusb-replaces).
+
+La première installation depuis le logiciel d’origine nécessite le lanceur Mac. Le propriétaire a confirmé [l’installation de RC1 et la mise à jour vers Hunt 2](camera/vision211646/recovery/PERMANENT.md#hardware-results-on-the-856015) sur une 211646 équipée de la mémoire `856015`. L’installateur refuse la variante `5E4015`. Cette opération reste expérimentale et peut rendre la caméra inutilisable.
 
 ## Mémoire interne expérimentale
 
-Les essais d’écriture sont suspendus. Une seconde caméra 211646 embarque une mémoire 856015. Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.
+Le [diagnostic V3](camera/vision211646/landscape/SETTINGS.md) a confirmé les empreintes du programme et la validité du bloc de réglages. L’[audit Mac en lecture seule](camera/vision211646/audit/) sauvegarde et compare les deux mégaoctets. Voir le [plan de récupération](camera/vision211646/landscape/RECOVERY.md) avant toute installation permanente.
 
 ## Version paysage pour la 211646
 
-Le [nouveau programme en C](camera/vision211646/landscape/README.md) utilise le même moteur sans index que le simulateur public. Les couleurs de la photo influencent la famille et les proportions de l’être. Les contours de luminance déterminent son point d’attache. Le reçu de 736 × 384 points comporte une photo recadrée de 560 × 384 points, les deux profils de fréquence et le numéro de l’espèce. Les titres sont tournés de 90° à gauche. Les quatre mesures se lisent à droite. Le choix de langue se fait avec M. Le lancement sur Mac reste temporaire, en RAM. Essais sur émulateur uniquement.
+Le [nouveau programme en C](camera/vision211646/landscape/README.md) utilise le même moteur sans index que le simulateur public. Les couleurs de la photo influencent la famille et les proportions de l’être. Les contours de luminance déterminent son point d’attache. Le reçu de 736 × 384 points comporte une photo recadrée de 560 × 384 points, les deux profils de fréquence et le numéro de l’espèce. Les titres sont tournés de 90° à gauche. Les quatre mesures se lisent à droite. Le choix de langue se fait avec M. Le lancement temporaire en RAM reste possible sur Mac.
 
 ## Jouer
 

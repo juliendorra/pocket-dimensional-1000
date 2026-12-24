@@ -1,6 +1,61 @@
 # PD1000 permanent firmware RC1
 
-**Experimental firmware for one 211646 with 856015 NOR.** The one-time Mac installer can permanently disable the camera. It has been tested in an emulator. Actual programming, power loss, USB re-enumeration and the Mac launcher on this camera have not been verified. No routine app update needs to change the factory bootstrap or recovery program.
+**Experimental firmware for one 211646 with 856015 NOR.** The one-time Mac installer can permanently disable the camera. The owner reports a [successful first install and Hunt 2 update](../PERMANENT.md#hardware-results-on-the-856015). The installer rejects the 5E4015 variant. Interrupted installation and restoration remain unverified. No routine app update needs to change the factory bootstrap or recovery program.
+
+## What WebUSB replaces
+
+**An ordinary RC1 WebUSB installation replaces stage 4 only.** A `.pd2` contains an application descriptor and payload. The [browser](page.html) stages the package in RAM. The [resident updater](update.h) enforces the flash boundaries on the camera. Publishing a new browser page or selecting **Change game** by itself leaves flash unchanged.
+
+### 1. The four boot stages
+
+| Stage | Role on the converted 211646 | Effect of a game update |
+| --- | --- | --- |
+| 1 · BootROM | On-chip startup code and ROM loader | Outside the SPI flash |
+| 2 · Factory bootstrap | Original 8 KiB that initializes the hardware | Preserved |
+| 3 · RC1 recovery | Selector, startup SHUTTER gesture, independent WebUSB receiver and READY screen | Preserved |
+| 4 · Application | Game code, its camera and printer drivers, in-game USB interface, graphics and resources | Replaced |
+
+### 2. How the 2 MiB flash is divided
+
+The [flash layout](../cold/resources.h) below uses inclusive byte offsets. The 497 KiB initial copy describes how much the factory startup loads into RAM. It does not reserve that entire range for stage 3.
+
+| SPI NOR range | Size | What RC1 does during an update |
+| --- | ---: | --- |
+| `0x000000–0x025FFF` | 152 KiB | Preserves the startup and recovery region |
+| `0x026000–0x026FFF` | 4 KiB | Erases the application descriptor sector first and writes the new 56-byte descriptor last |
+| `0x027000–0x1F7FFF` | 1,860 KiB | Replaces the sectors needed for the new application payload |
+| `0x1F8000–0x1FFFFF` | 32 KiB | Preserves settings, the photo header, and the remaining reserved space |
+
+The payload can occupy about 90.8% of the chip. Its maximum size is 1,904,640 bytes. The 56-byte descriptor brings the maximum package size to 1,904,696 bytes. Individual RAM segments also have [size limits](../cold/resources.h).
+
+### 3. What each update can change
+
+| Change | Where it belongs |
+| --- | --- |
+| Species, generation rules, live view, analysis, game splash and receipt layout | Stage 4 game package |
+| Camera and printer drivers, audio, in-game USB name and return command | Stage 4 game package for each affected game |
+| A different application | Stage 4, replacing the current application in the single slot |
+| Game catalogue, browser instructions and automatic reconnection attempts | Hosted page update, no camera write |
+| Startup SHUTTER timing, recovery menu, READY shutdown gauge and updater USB descriptors | Stage 3, outside the ordinary update path |
+
+For example, the game can change its own USB name. On **Change game**, control passes to RC1, which supplies its own name and serial descriptor. Updating the game alone cannot change what the browser sees in recovery mode.
+
+### 4. How installation and recovery work
+
+1. The browser sends the package to camera RAM. [RC1](update.h) checks the board, format, segment sizes, build ID, USB receiver marker and checksums.
+2. Compare the build ID and digest prefix with the camera display. A fresh [physical confirmation](main.c) authorizes installation. Before that, the installed game remains intact.
+3. RC1 erases the descriptor sector first. It writes the payload, verifies each page and rereads the complete payload to check its CRC.
+4. RC1 writes and verifies the 56-byte descriptor last. Wait for **VERIFIED RESTART** before switching off.
+
+**Recovery means reinstallation.** There is only one game slot. If an interruption leaves an invalid descriptor or payload, the selector should open the updater on restart. Reinstall a trusted package from READY. If a valid game crashes, use the [manual SHUTTER route](#what-the-camera-will-do). [Interruption tests](test.py) cover the emulator. Recovery from a power cut on hardware is unverified.
+
+These limits apply to the RC1 writer. A running application has hardware access. Hunt writes discoveries separately, and untrusted code could overwrite reserved sectors. Integrity checks do not authenticate a publisher. Install only trusted packages.
+
+### 5. Could we update stage 3?
+
+**Future design only.** RC1 has no command to replace itself. A separate maintenance program running from RAM could in principle update the selector and receiver. Possible uses include a stable USB serial shared by the game and updater, a redesigned READY screen, a shutdown gauge or a new update protocol.
+
+The selector checks the receiver’s digest, and the two share a 4 KiB erase sector. The current in-game return path also checks the exact RC1 image. A maintenance release would need to keep those checks consistent and provide a way to restore recovery if an interrupted write disables USB startup. That failure could remove the very route used to repair a broken game. See the [RC1 review and outstanding hardware risks](../PERMANENT.md#still-unverified). The one-time factory installer is a separate operation.
 
 ## What the camera will do
 

@@ -1,6 +1,6 @@
 # Vision Print Camera 211646 · boot and USB observations
 
-These notes distinguish what we saw on the camera, what the factory image describes and what we tested in simulation. The game in this repository is a temporary RAM build. No permanent installation has been verified.
+These notes distinguish what we saw on the camera, what the factory image describes and what we tested in simulation. The repository includes temporary RAM builds and the [permanent RC1 layout](recovery/permanent/README.md#what-webusb-replaces). The owner reports a [successful installation and game update](recovery/PERMANENT.md#cold-start-and-hunt-2) on one 856015 unit.
 
 ## Two units with the same model number
 
@@ -30,7 +30,7 @@ With no card, powering on before and after connecting the cable both produced th
 
 ## Status
 
-Card-free replacement of a broken application remains a design goal. A working stock USB path, an emulator test and a guaranteed way to restore a camera after interrupted installation are separate milestones. Independent restoration on this board still requires hardware validation. Do not interrupt a transfer, remove a card while powered or use another unit's firmware as a restore image.
+Once RC1 is installed, the independent updater can replace stage 4 without a card. It runs before the game and has its own USB interface. A working stock USB path, an emulator test and a guaranteed way to restore a camera after interrupted installation are separate milestones. Independent restoration on this board still requires hardware validation. Do not interrupt a transfer, remove a card while powered or use another unit's firmware as a restore image.
 
 See the [factory flash map and startup choices](FLASH.md) for the resource directory, the initial copy boundary and the trade-offs of a shorter or longer copy.
 
