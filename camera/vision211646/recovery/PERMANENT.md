@@ -29,6 +29,23 @@ The [installer](permanent/first.c) programs these four bytes without erasing tha
 
 We have no independent post-install hardware dump. The byte comparison is reproducible with the reference images. One successful boot cannot establish how the part behaves during a power cut or whether the same operation works on a different NOR.
 
+## Follow-up from Jonathan Perret
+
+Sources are the [reply on issue #1](https://github.com/juliendorra/pocket-dimensional-1000/issues/1#issuecomment-8038672273) and [flash-replacement notes at aed8eb8](https://github.com/jonathanperret/vision-print-cam/blob/aed8eb8/re/flash-replacement.md). At the time of the reply Jonathan’s team had studied dumps and tested in the emulator. They had made no writes to the physical `5E4015` camera.
+
+### What changes for RC1
+
+* **First installation.** Jonathan’s team cites Puya P25Q16H (`856015`) V1.7 §10.24, which recommends programming a page only once. Our activation at `0x2618` programs an already written page. Keep the successful result scoped to this unit. Zbit ZB25VQ16 (`5E4015`) §§6.5 and 7.2.1 specify previously erased bytes. Keep the installer’s chip check. Clearing bits alone does not establish support.
+* **Routine writes.** The [RC1 writer](permanent/update.h) erases and checks each affected sector, writes each payload page once and commits the descriptor to a fresh page. The Hunt discovery journal appends to blank pages in two separate sectors. Neither operation repeats the activation write. The host discovery tests passed 9,731 simulated interruption points and checked all 237 DIDs. These tests model logical writes, not physical brownouts.
+* **Startup validation.** With the stock header’s read settings, the readable BootROM flash path ignores a payload CRC mismatch. A broken image can still be entered. Keep the selector’s own validation and early SHUTTER route. Jonathan’s Rust prototype branches from the same entry to `0x52618` and loads its app from `0x100000`. RC1 branches to `0x12618` and has its own layout. The images are incompatible.
+* **Sensor timing.** Their port used 50 ms. Keep our working 525 ms delay until a shorter wait passes repeated cold starts on hardware. Neither value establishes a minimum.
+
+### Open recovery questions
+
+The first 1 KiB of the ROM dump reads as zeros, leaving reset dispatch and boot order unknown. Direct invocation of the ROM’s raw SD loader in the emulator succeeded. A genuine cold boot from a spare card with a distinguishable RAM-only payload and untouched NOR would be useful evidence. Success with intact flash would still leave the damaged-flash case open. Do not use a card containing data for raw-image tests.
+
+The readable ROM rejects a header with a cleared `BLDR` marker. The proposed marker-last restoration depends on reaching USB while the header is invalid. No 211646 has demonstrated that fallback in the cited tests. Keep this out of hardware restore instructions. A separate idea is to reconstruct the stock application in RAM from a matching backup and launch it without erasing the shared sector. That would be a temporary stock boot, not a persistent restoration. Neither proposal has been tested on the camera.
+
 ## What changed since the previous review
 
 The fixed two-game RAM catalogue has been superseded for permanent installs. RC1 starts a separate updater before the game. It accepts both bundled games and future owner-selected v2 packages. It checks bounds and integrity, shows a digest prefix, and requires a fresh physical button gesture. The updater can only rewrite the descriptor at 0x26000 and the game slot from 0x27000 to 0x1F8000 exclusive. It invalidates the descriptor first, verifies each programmed page and rereads the entire payload before committing the descriptor. If the startup path remains intact, a crashing game can be bypassed at the next boot. These are software boundaries. A privileged or malicious game can still rewrite flash. No publisher signature or automatic rollback is claimed.

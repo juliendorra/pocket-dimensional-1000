@@ -505,3 +505,7 @@ The mock WebUSB suite covered a fresh updater handle, permission loss, ambiguous
 ## WebUSB update boundaries
 
 Consolidated the four boot stages, complete NOR layout, update scope, interruption behavior and proposed recovery maintenance path in [the RC1 guide](camera/vision211646/recovery/permanent/README.md#what-webusb-replaces). Checked the ranges against the layout constants and the erase and program guards. Corrected earlier RAM-only descriptions to reflect the owner's successful installation. Stage 3 maintenance remains a proposal.
+
+## 211646 · Follow-up on the first RC1 installation
+
+Recorded [Jonathan Perret’s reply](https://github.com/juliendorra/pocket-dimensional-1000/issues/1#issuecomment-8038672273) and its [implications for first installation, updates and recovery](camera/vision211646/recovery/PERMANENT.md#follow-up-from-jonathan-perret). Checked the updater’s erase-before-write path and reran the discovery journal host tests. All 9,731 simulated interruption points passed. No firmware or hardware changes. The next open question is whether a real 211646 selects a raw SD boot image at reset.
