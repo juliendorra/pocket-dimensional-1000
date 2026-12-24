@@ -28,6 +28,16 @@ The normal USB personality is selected by the running stock firmware. A successf
 
 With no card, powering on before and after connecting the cable both produced the webcam display. In one 30-second passive observation, the macOS USB and service registry views each saw the same webcam ID appear and disappear. Both finished without read errors (264 and 30 samples respectively). Neither observed `1908:3319`. The two views describe one camera. Sampling can miss a short event. A normal boot with working flash cannot establish the behavior of a failed boot.
 
+## Three different SD card paths
+
+| Path | Requires | Evidence and limits |
+| --- | --- | --- |
+| Stock video player and RAM launcher | A working factory application and its video player | Jonathan’s team [reports a hardware run](https://github.com/jonathanperret/vision-print-cam/blob/42af1b54d93ff6d209cfd563af03de43e8d6bbe3/AGENTS.md#L141) on a 211646. This starts software temporarily. The launcher does not install RC1 or demonstrate persistent flash replacement. |
+| Factory SD updater | The stock application reaching its boot-time update code | [Static analysis](https://github.com/jonathanperret/vision-print-cam/blob/42af1b54d93ff6d209cfd563af03de43e8d6bbe3/re/stock-updater.md) indicates whole-chip erase before programming, without checking the input image first. The card-ready condition at startup remains unverified. Keep factory update files off normal cards. A .pd2 is an application package, never a whole-chip image. |
+| BootROM SD boot | The processor choosing SD during reset | [Direct emulator invocation](https://github.com/jonathanperret/vision-print-cam/blob/aed8eb8/re/flash-replacement.md) demonstrated the reader. Whether a real 211646 selects it with damaged flash is still unknown. |
+
+The first two paths depend on factory code. Neither is an independent rescue path if that code no longer runs. On a converted camera, use the resident [RC1 WebUSB updater](recovery/permanent/README.md#what-webusb-replaces) for game changes. The stock video player is no longer the running application.
+
 ## Status
 
 Once RC1 is installed, the independent updater can replace stage 4 without a card. It runs before the game and has its own USB interface. A working stock USB path, an emulator test and a guaranteed way to restore a camera after interrupted installation are separate milestones. Independent restoration on this board still requires hardware validation. Do not interrupt a transfer, remove a card while powered or use another unit's firmware as a restore image.
