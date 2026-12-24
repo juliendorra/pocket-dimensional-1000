@@ -1,6 +1,6 @@
 # PD1000 permanent firmware RC1
 
-**Experimental firmware for one 211646 with 856015 NOR.** The one-time Mac installer can permanently disable the camera. The owner reports a successful first install and a working [Hunt 2 update](../PERMANENT.md#cold-start-and-hunt-2). Interrupted installation and restoration remain unverified. No routine app update needs to change the factory bootstrap or recovery program.
+**Experimental firmware for one 211646 with 856015 NOR.** The one-time Mac installer can permanently disable the camera. The owner reports a [successful first install and Hunt 2 update](../PERMANENT.md#hardware-results-on-the-856015). The installer rejects the 5E4015 variant. Interrupted installation and restoration remain unverified. No routine app update needs to change the factory bootstrap or recovery program.
 
 ## What WebUSB replaces
 
