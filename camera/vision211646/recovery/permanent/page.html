@@ -92,7 +92,7 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <p id="how"></p></details>
 <aside id="setup" aria-labelledby="stockTitle">
 <div><h2 id="stockTitle"></h2><p id="stockFor"></p></div>
-<a id="macDownload" href="https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip?v=1.2" download="PD1000-First-Install-Mac.zip"></a>
+<a id="macDownload" href="https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip?v=1.3" download="PD1000-First-Install-Mac.zip"></a>
 <details id="first"><summary id="requirements"></summary>
 <p id="macRequirements"></p><ol><li id="step1"></li><li id="step2"></li><li id="risk"></li><li id="installed"></li></ol></details>
 </aside>
@@ -408,11 +408,11 @@ function display(){
  $('restartFlow').textContent=t('Installer un autre jeu','Install another game');
  $('stockTitle').textContent=t('Première installation sur Mac','First installation on Mac');
  $('stockFor').textContent=t('Uniquement pour la caméra 211646 d’origine avec puce 856015. Si un jeu PD1000 ou READY apparaît, connectez la caméra ci-dessus.','Only for a stock 211646 with the 856015 chip. If you see a PD1000 game or READY, connect above.');
- $('macDownload').textContent=t('Télécharger pour Mac · 1.2 (.zip)','Download for Mac · 1.2 (.zip)');
+ $('macDownload').textContent=t('Télécharger pour Mac · 1.3 (.zip)','Download for Mac · 1.3 (.zip)');
  $('requirements').textContent=t('Prérequis et étapes d’installation','Requirements and installation steps');
- $('macRequirements').textContent=t('Mac Intel ou Apple Silicon, macOS 12 ou ultérieur, Python 3.9+, libusb via Homebrew et droits administrateur. Apple n’a pas notarié cette app expérimentale. macOS peut bloquer son ouverture.','Intel or Apple silicon Mac, macOS 12 or later, Python 3.9+, Homebrew libusb and administrator access. Apple has not notarized this experimental app. macOS may block it.');
+ $('macRequirements').textContent=t('Mac Intel ou Apple Silicon, macOS 12 ou ultérieur et droits administrateur. Python et libusb sont inclus. Apple n’a pas notarié cette app expérimentale. macOS peut bloquer son ouverture.','Intel or Apple silicon Mac, macOS 12 or later and administrator access. Python and libusb are included. Apple has not notarized this experimental app. macOS may block it.');
  $('step1').textContent=t('Décompressez le fichier, ouvrez Pocket Dimensional et lisez la notice technique. Chargez la batterie à fond. Conservez deux sauvegardes identiques de la mémoire flash et utilisez une carte FAT32 sauvegardée.','Unzip the download, open Pocket Dimensional and read the guide. Fully charge the camera. Keep two matching backups of its original flash and use a backed-up FAT32 card.');
- $('step2').textContent=t('Branchez une seule caméra avec la carte insérée. Démontez ses volumes sans éjecter la caméra. Dans l’app, cliquez sur Vérifier la caméra puis sur Charger en RAM. À STOCK OK, la touche Retour annule sans écrire.','Connect one camera with the card inserted. Unmount its volumes without ejecting the camera. In the app, click Check camera, then Load into RAM. At STOCK OK, press BACK to cancel without writing.');
+ $('step2').textContent=t('Branchez une seule caméra avec la carte insérée. Fermez les fichiers de la carte. Cliquez sur Charger en RAM et autorisez l’accès. L’app démonte la carte si nécessaire. À STOCK OK, la touche Retour annule sans écrire.','Connect one camera with the card inserted and close any open files on the card. Click Load into RAM and approve access. The app unmounts the card if needed. At STOCK OK, press BACK to cancel without writing.');
  $('risk').textContent=t('Pour remplacer le logiciel d’origine, appuyez sur PRINT puis sur le déclencheur. Une interruption peut rendre la caméra inutilisable. En cas de message ENTRY ERROR ou RESTORE ERROR, gardez la caméra alimentée et ne redémarrez pas.','To replace the stock application, press PRINT then SHUTTER. An interruption can permanently disable the camera. For ENTRY ERROR or RESTORE ERROR keep power connected and do not restart.');
  $('installed').textContent=t('Attendez INSTALLED avant de redémarrer. Quand READY apparaît, revenez en haut de cette page pour installer un jeu.','Wait for INSTALLED before restarting. When READY appears, return to the top of this page to install a game.');
  $('choice').textContent=t('Autres options · fichier .pd2 et test audio','More options · .pd2 file and audio test');

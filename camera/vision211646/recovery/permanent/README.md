@@ -96,7 +96,7 @@ The current [cold-start Hunt game](#current-game-build) remembers the first succ
 
 ## One-time Mac path
 
-The public [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site) offers one [Mac app](../mac/README.md) for stock cameras. Read the guide, unmount the camera volumes, then use **Check camera** and **Load into RAM**. The app bundles the same pinned RC1 kit as the command-line route below. The camera screen confirms the outcome. If your camera already shows READY or a PD1000 game, skip this section.
+The public [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site) offers one [Mac app](../mac/README.md) for stock cameras. Read the guide, close any files on the camera card and select **Load into RAM**. Mac 1.3 includes Python and libusb. It checks the camera automatically and asks macOS to unmount only its volumes if necessary. The app bundles the same pinned RC1 kit as the command-line route below. The camera screen confirms the outcome. If your camera already shows READY or a PD1000 game, skip this section.
 
 ### Command-line kit
 

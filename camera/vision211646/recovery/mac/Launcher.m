@@ -11,9 +11,6 @@
 static NSString *resource(NSString *file) {
     return [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:file];
 }
-static BOOL exists(NSString *path) {
-    return [[NSFileManager defaultManager] isExecutableFileAtPath:path];
-}
 static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     NSTask *task = [[NSTask alloc] init];
     NSPipe *pipe = [NSPipe pipe];
@@ -29,20 +26,11 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     NSString *s = [[NSString alloc] initWithData:data encoding:4];
     return [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
 }
-static NSString *pythonPath(void) {
-    for (NSString *p in @[@"/opt/homebrew/bin/python3", @"/usr/local/bin/python3",
-                         @"/Library/Frameworks/Python.framework/Versions/Current/bin/python3"])
-        if (exists(p)) return p;
-    BOOL ok;
-    run(@"/usr/bin/xcode-select", @[@"-p"], &ok);
-    return ok && exists(@"/usr/bin/python3") ? @"/usr/bin/python3" : nil;
-}
-
 @interface Launcher : NSObject <NSApplicationDelegate,NSWindowDelegate> {
     NSWindow *window;
     NSView *body;
-    NSTextField *tag, *title, *intro, *heading, *help, *state, *message, *notice;
-    NSButton *web, *scan, *load, *lang, *guide, *disk;
+    NSTextField *tag, *title, *intro, *state, *message, *notice;
+    NSButton *web, *primary, *lang, *guide;
     NSProgressIndicator *spinner;
     NSString *status;
     BOOL fr, busy, webError;
@@ -65,113 +53,110 @@ static NSString *pythonPath(void) {
 }
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     fr=[[[NSLocale preferredLanguages] firstObject] hasPrefix:@"fr"];
-    window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,594,558)
+    window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,570,432)
                                     styleMask:7 backing:2 defer:NO];
     [window setTitle:@"Pocket Dimensional 1000"];
     [window setDelegate:self];
     [window setReleasedWhenClosed:NO];
     body=[window contentView];
-    NSImageView *icon=[[NSImageView alloc] initWithFrame:NSMakeRect(24,464,71,71)];
+    NSImageView *icon=[[NSImageView alloc] initWithFrame:NSMakeRect(24,337,68,68)];
     [icon setImage:[[NSApplication sharedApplication] applicationIconImage]];
-    [icon setImageScaling:3];
-    [body addSubview:icon];
-    tag=[self label:NSMakeRect(108,507,340,19) size:12 bold:YES];
+    [icon setImageScaling:3]; [body addSubview:icon];
+    tag=[self label:NSMakeRect(105,378,350,21) size:12 bold:YES];
     [tag setTextColor:[NSColor secondaryLabelColor]];
-    [tag setStringValue:@"211646   /   856015     •     RC1"];
-    title=[self label:NSMakeRect(106,463,380,43) size:27 bold:YES];
-    lang=[self button:NSMakeRect(500,491,64,33) action:@selector(language:)];
-    intro=[self label:NSMakeRect(32,406,530,51) size:14 bold:NO];
-    web=[self button:NSMakeRect(26,361,280,40) action:@selector(openWeb:)];
-    [web setKeyEquivalent:@"\r"];
-    guide=[self button:NSMakeRect(312,361,255,40) action:@selector(openGuide:)];
-    {
-        NSBox *line=[[NSBox alloc] initWithFrame:NSMakeRect(32,345,530,1)];
-        [line setBoxType:2]; [body addSubview:line];
-    }
-    heading=[self label:NSMakeRect(32,299,520,30) size:19 bold:YES];
-    help=[self label:NSMakeRect(32,239,530,62) size:13 bold:NO];
-    scan=[self button:NSMakeRect(26,196,160,40) action:@selector(scan:)];
-    disk=[self button:NSMakeRect(184,196,179,40) action:@selector(openDisk:)];
-    load=[self button:NSMakeRect(365,196,202,40) action:@selector(load:)];
-    spinner=[[NSProgressIndicator alloc] initWithFrame:NSMakeRect(539,161,20,20)];
+    [tag setStringValue:@"211646   /   856015    •    RC1    •    Mac 1.3"];
+    title=[self label:NSMakeRect(103,331,370,42) size:26 bold:YES];
+    lang=[self button:NSMakeRect(477,364,63,34) action:@selector(language:)];
+    intro=[self label:NSMakeRect(32,272,506,57) size:14 bold:NO];
+    state=[self label:NSMakeRect(32,230,478,32) size:18 bold:YES];
+    spinner=[[NSProgressIndicator alloc] initWithFrame:NSMakeRect(516,239,20,20)];
     [spinner setStyle:1]; [spinner setDisplayedWhenStopped:NO]; [body addSubview:spinner];
-    state=[self label:NSMakeRect(32,151,500,31) size:15 bold:YES];
-    message=[self label:NSMakeRect(32,72,530,77) size:13 bold:NO];
-    notice=[self label:NSMakeRect(32,12,530,54) size:12 bold:YES];
+    message=[self label:NSMakeRect(32,168,506,62) size:14 bold:NO];
+    primary=[self button:NSMakeRect(26,121,518,43) action:@selector(proceed:)];
+    notice=[self label:NSMakeRect(32,51,506,63) size:12 bold:YES];
     [notice setTextColor:[NSColor secondaryLabelColor]];
-    status=@"IDLE"; [self refresh];
+    guide=[self button:NSMakeRect(26,13,233,34) action:@selector(openGuide:)];
+    web=[self button:NSMakeRect(268,13,276,34) action:@selector(openWeb:)];
     [window center]; [window makeKeyAndOrderFront:nil];
     [[NSApplication sharedApplication] activateIgnoringOtherApps:YES];
+    [self start:@"check"];
 }
 - (void)refresh {
     [lang setTitle:fr?@"EN":@"FR"];
-    [title setStringValue:T("Changer de jeu","Switch games")];
-    [intro setStringValue:webError?T("Installez Chrome ou Edge pour ouvrir la page WebUSB hors ligne.","Install Chrome or Edge to open the offline WebUSB page."):
-     T("Déjà installé ? Relâchez POWER, puis appuyez sur le déclencheur dans les deux secondes. À READY, ouvrez WebUSB. Aucune carte SD requise.",
-       "Already installed? Release POWER, then tap SHUTTER within two seconds. At READY open WebUSB. No SD card required.")];
-    [web setTitle:T("Ouvrir WebUSB hors ligne","Open offline WebUSB")];
-    [guide setTitle:T("Notice technique (EN)","Read the guide")];
-    [heading setStringValue:T("Première installation uniquement","First installation only")];
-    [help setStringValue:T("Sur le logiciel d’origine, branchez une seule caméra chargée avec sa carte FAT32 sauvegardée. Démontez les volumes sans éjecter la caméra. Gardez le câble branché.",
-      "For stock firmware, connect one charged camera with a backed-up FAT32 card. Unmount its volumes without ejecting the device. Keep power connected.")];
-    [scan setTitle:T("Vérifier la caméra","Check camera")];
-    [disk setTitle:T("Utilitaire de disque","Disk Utility")];
-    [load setTitle:T("Charger en RAM…","Load into RAM…")];
-    [web setEnabled:!busy]; [scan setEnabled:!busy]; [disk setEnabled:!busy];
-    [load setEnabled:!busy && (IS("READY") || IS("MANUAL"))];
+    [title setStringValue:T("Première installation","First installation")];
+    [intro setStringValue:T("Caméra d’origine éteinte, insérez une carte FAT32 sauvegardée. Branchez uniquement cette caméra au Mac et allumez-la.",
+        "With the stock camera off, insert a backed-up FAT32 card. Connect only this camera to your Mac and turn it on.")];
+    [guide setTitle:T("Notice (EN)","Read the guide")];
+    [web setTitle:T("Jeux et mises à jour · WebUSB","Games and updates · WebUSB")];
+    [primary setTitle:T("Vérifier à nouveau","Check again")];
+    [primary setEnabled:!busy && !IS("RAM_OK") && !IS("UNCONFIRMED")];
+    [web setEnabled:!busy && !IS("UNCONFIRMED")];
     if(busy) [spinner startAnimation:nil]; else [spinner stopAnimation:nil];
-    [notice setStringValue:T("BACK à STOCK OK annule sans écrire. PRINT puis le déclencheur installe la récupération en mémoire flash. Une coupure peut rendre la caméra inutilisable.",
-       "BACK at STOCK OK cancels without writing. PRINT then SHUTTER installs recovery in flash. A power cut can permanently disable the camera.")];
+    [notice setStringValue:T("Le Mac charge le programme temporaire. Sur la caméra, BACK à STOCK OK annule sans écrire. PRINT puis le déclencheur remplace le logiciel d’origine. Une coupure peut rendre la caméra inutilisable.",
+       "The Mac loads a temporary installer. At STOCK OK, press BACK to cancel without writing. PRINT then SHUTTER replaces the stock application. A power cut can permanently disable the camera.")];
     NSString *h, *m;
-    if(IS("IDLE")){
-        h=T("En attente","Waiting for a camera");
-        m=T("Vérifiez la caméra avant le premier chargement. Si l’écran affiche READY, utilisez WebUSB directement.",
-            "Check the camera before your first RAM launch. If the screen already says READY, go straight to WebUSB.");
-    } else if(IS("CHECK")){
-        h=T("Vérification en cours…","Checking camera…");
-        m=T("Vérification des fichiers et du mode USB, sans transfert.","Verifying the kit and reading USB mode. No transfer.");
+    if(IS("CHECK")){
+        h=T("Vérification de la caméra…","Checking camera…");
+        m=T("Lecture du mode USB et de l’état de la carte.","Reading USB mode and card status.");
+        [primary setTitle:h];
     } else if(IS("LOAD")){
-        h=T("Autorisation et transfert en RAM…","Authorizing and loading RAM…");
-        m=T("Acceptez la demande de macOS. Ne débranchez pas la caméra. Attendez la vérification du programme en RAM.",
-            "Approve the macOS prompt. Keep the camera connected while the RAM build is verified.");
+        h=T("Chargement en RAM…","Loading into RAM…");
+        m=T("Autorisez l’accès dans macOS. L’app démonte la carte si nécessaire. Laissez le câble branché et les touches relâchées.",
+            "Approve access in macOS. The app unmounts the card if needed. Keep the cable connected and leave the buttons released.");
+        [primary setTitle:h];
     } else if(IS("RAM_OK")){
         h=T("Programme en RAM vérifié","RAM installer verified");
-        m=T("Consultez la caméra. Seul INSTALLED confirme l’écriture. Éteignez alors avec POWER 3 s, retirez la carte une fois la caméra éteinte, puis rallumez. Attendez READY avant d’ouvrir WebUSB.",
-            "Check the camera. Only INSTALLED confirms recovery was written. Then hold POWER for 3 seconds, remove the card after shutdown and restart. Wait for READY before opening WebUSB.");
-    } else if(IS("READY") || IS("MANUAL")){
-        h=T("Stockage USB détecté  ·  0219:3280","Storage detected  ·  0219:3280");
-        m=IS("MANUAL")?T("Vérifiez vous-même que tous les volumes de la carte sont démontés. Le Mac ne peut pas confirmer leur état.",
-        "Check that every card volume is unmounted in Disk Utility. The app could not confirm their state."):
-        T("Aucun volume monté détecté. Vérifiez le modèle 211646 et vos sauvegardes avant de charger le programme temporaire.",
-        "No mounted card volumes detected. Verify the 211646 model and backups before loading the temporary installer.");
-    } else if(IS("MOUNTED")){
-        h=T("La carte est encore montée","Card still mounted");
-        m=T("Dans Utilitaire de disque, démontez uniquement les volumes de la caméra. Ne formatez rien. Cliquez ensuite sur Vérifier la caméra.",
-            "In Disk Utility unmount only the camera card volumes. Do not format anything. Then check the camera again.");
-    } else if(IS("CHECK_SCREEN") || IS("UNCONFIRMED")){
-        h=IS("CHECK_SCREEN")?T("Mode USB  ·  1908:3319","USB mode  ·  1908:3319"):T("Transfert non confirmé","Transfer unconfirmed");
-        m=T("Lisez l’écran. READY avec 51BD03ACC6AEC954 permet WebUSB. En cas d’erreur d’écriture, gardez la caméra alimentée. Ne relancez pas le transfert.",
-            "Check the screen. READY with 51BD03ACC6AEC954 allows WebUSB. If a write error appears, keep power connected. Do not repeat the transfer.");
+        m=T("Suivez les indications de la caméra. Seul INSTALLED confirme l’installation. Éteignez ensuite la caméra, retirez la carte et redémarrez pour accéder à READY.",
+            "Follow the camera screen. Only INSTALLED confirms installation. Then power off, remove the card and restart to reach READY.");
+        [primary setTitle:T("Consultez la caméra","Check the camera screen")];
+    } else if(IS("READY") || IS("MOUNTED")){
+        h=IS("READY")?T("Carte démontée · caméra prête","Card unmounted · camera ready"):
+            T("Carte montée · caméra prête","Card mounted · camera ready");
+        m=IS("READY")?T("La caméra reste connectée par USB. Vous pouvez charger le programme temporaire.",
+            "The camera stays connected over USB. You can load the temporary installer."):
+            T("Fermez les fichiers de la carte. L’app la démontera automatiquement avant le transfert, sans éjecter la caméra.",
+            "Close any files on the card. The app will unmount it before the transfer and keep the camera connected.");
+        [primary setTitle:T("Charger en RAM…","Load into RAM…")];
+    } else if(IS("LOADER_FAILED")){
+        h=T("Chargeur USB sans réponse","USB loader did not respond");
+        m=T("Le chargeur USB ne répond pas. Le chargement en RAM n’a pas été vérifié. Consultez l’écran avant de réessayer.",
+            "The USB loader did not become available. RAM loading was not verified. Check the camera screen before retrying.");
+    } else if(IS("BUSY")){
+        h=T("Carte encore montée","Card still mounted");
+        m=T("Fermez les fichiers et les fenêtres du Finder qui utilisent la carte, puis vérifiez à nouveau. Aucun transfert.",
+            "Close files and Finder windows using the card, then check again. No transfer started.");
+    } else if(IS("UNKNOWN_DISK") || IS("CHANGED")){
+        h=IS("CHANGED")?T("Connexion modifiée","Connection changed"):T("Carte non identifiée","Could not identify card");
+        m=T("Aucun transfert. Gardez une seule caméra avec sa carte FAT32. Vérifiez le câble et attendez quelques secondes avant de vérifier à nouveau.",
+            "No transfer. Connect just one camera with its FAT32 card. Check the cable and wait a few seconds before checking again.");
+    } else if(IS("CHECK_SCREEN")){
+        h=T("Jeu ou programme USB détecté","Game or USB program detected");
+        m=T("Si un jeu PD1000 ou READY apparaît, ouvrez WebUSB. Si un autre programme est actif, suivez les indications de la caméra.",
+            "If you see a PD1000 game or READY, open WebUSB. For another program, follow the camera screen.");
+    } else if(IS("UNCONFIRMED") || IS("VERIFY_FAILED")){
+        h=IS("VERIFY_FAILED")?T("Échec de la relecture RAM","RAM readback failed"):T("Chargement non confirmé","RAM launch unconfirmed");
+        m=T("Lisez l’écran de la caméra. Ne relancez pas le transfert si le programme est actif. En cas d’erreur d’écriture, gardez la caméra alimentée.",
+            "Read the camera screen. Do not retry if the installer is running. Keep power connected after a write error.");
+        if(IS("UNCONFIRMED")) [primary setTitle:T("Consultez la caméra","Check the camera screen")];
     } else if(IS("WEBCAM")){
-        h=T("Mode webcam  ·  1908:3282","Webcam mode  ·  1908:3282");
-        m=T("La caméra d’origine a besoin d’une carte FAT32 compatible. Éteignez-la avant d’insérer ou de retirer la carte.",
-            "Stock firmware needs a compatible FAT32 card. Turn off the camera before inserting or removing a card.");
-    } else if(IS("ABSENT") || IS("MULTIPLE") || IS("WRONG")){
-        h=IS("ABSENT")?T("Caméra introuvable","Camera not found"):T("Vérifiez le périphérique","Check the device");
+        h=T("Mode webcam","Webcam mode");
+        m=T("Éteignez la caméra et insérez une carte FAT32 compatible sauvegardée avant de la rallumer.",
+            "Power off and insert a compatible backed-up FAT32 card before restarting.");
+    } else if(IS("ABSENT") || IS("MULTIPLE") || IS("WRONG") || IS("USB_FAILED")){
+        h=IS("ABSENT")?T("Caméra introuvable","Camera not found"):
+            IS("MULTIPLE")?T("Plusieurs appareils détectés","Multiple devices detected"):
+            IS("WRONG")?T("Caméra non reconnue","Camera not recognized"):T("Accès USB impossible","USB access failed");
         m=T("Branchez uniquement la caméra 211646. Vérifiez le câble de données, l’alimentation et l’autorisation des accessoires USB.",
             "Connect just one 211646 camera. Check the data cable, power and USB accessory permission.");
-    } else if(IS("PYTHON") || IS("LIBUSB")){
-        h=IS("PYTHON")?T("Python 3.9 ou plus récent requis","Python 3.9 or later required"):T("libusb requis","libusb required");
-        m=T("Le premier chargement utilise Python 3 et libusb de Homebrew, comme le lanceur précédent. WebUSB reste disponible sans ces outils.",
-            "The first launch uses Python 3 and Homebrew libusb, as in the original launcher. Offline WebUSB works without either.");
-    } else if(IS("CANCELLED")){
-        h=T("Autorisation annulée","Authorization cancelled");
+    } else if(IS("CANCELLED") || IS("AUTH")){
+        h=T("Autorisation non accordée","Authorization not granted");
         m=T("Vérifiez à nouveau la caméra pour réessayer.","Check the camera again to retry.");
     } else {
-        h=T("Vérification impossible","Check failed");
-        m=T("Vérifiez Python, les autorisations USB et les fichiers de l’application. Aucun nouveau transfert ne sera lancé.",
-            "Check Python, USB permissions and application files. A new transfer is blocked.");
+        h=IS("LIBUSB")?T("Bibliothèque USB indisponible","USB library unavailable"):T("Échec de la vérification de l’app","App check failed");
+        m=T("Décompressez à nouveau l’app complète. Python et libusb sont inclus. Aucun transfert lancé.",
+            "Unzip a fresh copy of the complete app. Python and libusb are included. No transfer started.");
     }
+    if(webError) m=T("Ouvrez WebUSB dans Chrome ou Edge.","Open WebUSB in Chrome or Edge.");
     [state setStringValue:h];[message setStringValue:m];
 }
 - (void)language:(id)sender {fr=!fr;[self refresh];}
@@ -184,11 +169,10 @@ static NSString *pythonPath(void) {
     webError=!ok;[self refresh];
 }
 - (void)openGuide:(id)sender {BOOL ok;run(@"/usr/bin/open",@[resource(@"RC1.pdf")],&ok);}
-- (void)openDisk:(id)sender {BOOL ok;run(@"/usr/bin/open",@[@"-b",@"com.apple.DiskUtility"],&ok);}
 - (void)finish:(NSString *)result {status=[result copy]; busy=NO;[self refresh];}
 - (void)worker:(NSString *)action {
     @autoreleasepool {
-        NSString *python=pythonPath(), *result=@"PYTHON";
+        NSString *python=resource(@"Runtime/bin/python3.12"), *result=@"CHECK_FAILED";
         if(python){
             BOOL ok=NO;
             NSString *source=[NSString stringWithUTF8String:bridge_source];
@@ -201,17 +185,17 @@ static NSString *pythonPath(void) {
 }
 - (void)start:(NSString *)action {
     if(busy)return;
-    busy=YES;status=[action isEqualToString:@"load"]?@"LOAD":@"CHECK";
+    webError=NO;busy=YES;status=[action isEqualToString:@"load"]?@"LOAD":@"CHECK";
     [self refresh];
     [self performSelectorInBackground:@selector(worker:) withObject:action];
 }
-- (void)scan:(id)sender {[self start:@"check"];}
-- (void)load:(id)sender {
-    if(busy || !(IS("READY") || IS("MANUAL")))return;
+- (void)proceed:(id)sender {
+    if(busy || IS("RAM_OK") || IS("UNCONFIRMED"))return;
+    if(!(IS("READY") || IS("MOUNTED"))){[self start:@"check"];return;}
     NSAlert *a=[[NSAlert alloc]init];
     [a setMessageText:T("Charger le programme en RAM ?","Load the temporary installer?")];
-    [a setInformativeText:T("Vérifiez le modèle 211646, les deux sauvegardes identiques de la mémoire flash et la carte FAT32 sauvegardée et démontée. Le Mac n’autorise aucune écriture permanente. La confirmation sur la caméra peut rendre l’appareil inutilisable.",
-      "Confirm model 211646, two matching flash backups and a backed-up, unmounted FAT32 card. This Mac action only loads RAM. Confirming on the camera later can permanently disable it.")];
+    [a setInformativeText:T("Vérifiez le modèle 211646, la batterie chargée et les deux sauvegardes identiques de la mémoire flash. Fermez les fichiers de la carte. L’app la démontera si nécessaire. L’installation permanente exige une confirmation sur la caméra.",
+      "Verify the 211646 model, full battery and two matching flash backups. Close files on the card. The app will unmount it if needed. Permanent installation requires confirmation on the camera.")];
     [a addButtonWithTitle:T("Annuler","Cancel")];
     [a addButtonWithTitle:T("Charger en RAM","Load into RAM")];
     if([a runModal]==1001)[self start:@"load"];

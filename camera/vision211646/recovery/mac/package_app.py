@@ -1,22 +1,23 @@
 """Bundle the pinned first-launch kit alongside an offline game chooser."""
 import os,sys,shutil,subprocess,tempfile,zipfile,plistlib,hashlib
 from pathlib import Path
-import bridge
+import bridge, runtime
 from PIL import Image
 kit,page,dest=map(lambda x:Path(x).resolve(),sys.argv[1:])
 os.chdir(Path(__file__).parent)
 assert bridge.execute(kit,False)=='CHECKED'
-assert hashlib.sha256(page.read_bytes()).hexdigest()=='c66a233ea4d07588a7242b06a6efac55f58e8b9d9d289f76346a8dc456f57a82'
+assert hashlib.sha256(page.read_bytes()).hexdigest()=='973ac086bf83e49b7f1715d797535de76e0cf18b92c1c5b4383750634577e2a1'
 with tempfile.TemporaryDirectory() as td:
     work=Path(td)
     bundle=work/'Pocket Dimensional.app'
     exe=bundle/'Contents/MacOS/PD1000'
     res=bundle/'Contents/Resources'
     res.mkdir(parents=True)
+    runtime.bundle(work,res)
     exe.parent.mkdir()
     (work/'Embedded.h').write_text('static const char bridge_source[]={'+','.join(map(str,Path('bridge.py').read_bytes()))+',0};')
     info=dict(CFBundleIdentifier='org.pocketdimensional.launcher',CFBundleExecutable='PD1000',
-              CFBundleName='Pocket Dimensional',CFBundleVersion='3',CFBundleShortVersionString='1.2',
+              CFBundleName='Pocket Dimensional',CFBundleVersion='4',CFBundleShortVersionString='1.3',
               CFBundlePackageType='APPL',CFBundleIconFile='Camera.icns',LSMinimumSystemVersion='12.0',
               NSPrincipalClass='NSApplication',NSHighResolutionCapable=True)
     (bundle/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
@@ -37,7 +38,7 @@ with tempfile.TemporaryDirectory() as td:
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
         for file in sorted(bundle.rglob('*')):
             if file.is_file():
-                file.chmod(0o755 if file==exe else 0o644)
+                file.chmod(0o755 if file==exe or file==res/"Runtime"/runtime.PYTHON else 0o644)
                 z.write(file,file.relative_to(work))
     with zipfile.ZipFile(dest) as z:
         assert not z.testzip() and z.getinfo(str(exe.relative_to(work))).external_attr>>16 & 0o111

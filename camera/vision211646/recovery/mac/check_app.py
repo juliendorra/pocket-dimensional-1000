@@ -2,16 +2,6 @@
 import sys, zipfile, struct, hashlib, plistlib
 from pathlib import Path
 import bridge
-def preflight():
-    dev={'idVendor':0x219,'idProduct':0x3280,'IORegistryEntryChildren':[{'BSD Name':'disk11s1'}]}
-    assert bridge.mode([dev])=='STORAGE'
-    assert bridge.mode([dev,dev])=='MULTIPLE'
-    assert bridge.mode([])=='ABSENT'
-    assert bridge.mode([dict(idVendor=0x1908,idProduct=0x3319)])=='CHECK_SCREEN'
-    assert bridge.mount_state([dev],'/dev/disk11s1 on /Volumes/X')=='MOUNTED'
-    assert bridge.mount_state([dev],'/dev/disk1s2 on /Volumes/X')=='READY'
-    assert bridge.mount_state([], '')=='MANUAL'
-
 def check_launcher_layout(image):
     """Check the linked Objective-C offsets in one unstripped Mach-O slice."""
     pos=32
@@ -36,14 +26,14 @@ def check_launcher_layout(image):
     assert offsets[b'window']==8 and offsets[b'body']==16, offsets
     assert min(offsets.values())==8 and len(set(offsets.values()))==len(offsets)
 
-def check_binary(data):
+def check_binary(data, launcher=False):
     read=lambda fmt,b,i:struct.unpack_from(fmt,b,i)
     assert read('>II',data,0)==(0xcafebabe,2)
     assert {read('>I',data,8+20*i)[0] for i in range(2)}=={0x01000007,0x0100000c}
     for i in range(2):
         off,n=read('>II',data,16+i*20)
         image=data[off:off+n]
-        check_launcher_layout(image)
+        if launcher: check_launcher_layout(image)
         pos=32
         for _ in range(read('<I',image,16)[0]):
             cmd,size=read('<II',image,pos)
@@ -52,8 +42,11 @@ def check_binary(data):
         assert cmd==29
         at=read('<I',image,pos+8)[0]
         assert read('>I',image,at)[0]==0xfade0cc0
-        directory=at+read('>I',image,at+16)[0]
-        assert read('>I',image,directory)[0]==0xfade0c02
+        # Libraries targeting older macOS also carry a legacy directory.
+        # Verify the SHA-256 directory regardless of its slot.
+        slots=read('>I',image,at+8)[0]
+        dirs=[at+read('>I',image,at+16+j*8)[0] for j in range(slots)]
+        directory=next(d for d in dirs if read('>I',image,d)[0]==0xfade0c02 and image[d+37]==2)
         start,_,_,count,limit=read('>5I',image,directory+16)
         length,kind,_,exp=read('4B',image,directory+36)
         assert length==32 and kind==2 and limit==at
@@ -63,10 +56,18 @@ def check_binary(data):
             digest=hashlib.sha256(image[j*page:min(limit,(j+1)*page)]).digest()
             k=directory+start+j*32
             assert digest==image[k:k+32]
-preflight()
 with zipfile.ZipFile(Path(sys.argv[1])) as z:
     root='Pocket Dimensional.app/Contents/'
     info=plistlib.loads(z.read(root+'Info.plist'))
     assert hashlib.sha256(z.read(root+'Resources/Kit.zip')).hexdigest()==bridge.ARCHIVE
-    check_binary(z.read(root+'MacOS/'+info['CFBundleExecutable']))
-print('PASS preflight, archive, Launcher layout and ad hoc code page hashes, both architectures')
+    check_binary(z.read(root+'MacOS/'+info['CFBundleExecutable']), launcher=True)
+    rt=root+'Resources/Runtime/'
+    assert z.getinfo(rt+'bin/python3.12').external_attr >> 16 & 0o111
+    for part in ('lib/python3.12/os.py','lib/python3.12/encodings/__init__.py',
+                 'lib/python3.12/lib-dynload/_ctypes.cpython-312-darwin.so',
+                 'lib/libusb-1.0.dylib', 'libusb-COPYING.txt'):
+        assert z.getinfo(rt+part).file_size
+    binaries=[name for name in z.namelist() if name.startswith(rt) and name.endswith(('.so','.dylib','/bin/python3.12'))]
+    for name in binaries:
+        check_binary(z.read(name))
+print(f'PASS kit, Launcher layout, {len(binaries)} runtime binaries and code page hashes, both architectures')

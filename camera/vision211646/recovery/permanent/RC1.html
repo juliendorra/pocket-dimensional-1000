@@ -133,9 +133,9 @@ td,th{padding-top:5px;padding-bottom:5px}
 <aside class="alert"><b>Recommended physical test ends at STOCK OK &nbsp;NO WRITES.</b> Press BACK, wait for CANCELLED and follow the power-off prompt. A first installation can permanently disable the camera. Independent restoration after startup damage remains unproven.</aside>
 <h2>Read-only check with the Mac kit</h2>
 <ol>
-<li>Keep two matching flash reads and the BootROM dump offline. Charge the camera. Keep the Mac awake, with Python 3.9+ and libusb installed. Run <code>Check-Files.command</code> offline.</li>
-<li>With the camera off, insert a compatible backed-up FAT32 card. Connect only this camera. Run <code>Check-USB.command</code> and check for stock storage <code>0219:3280</code>. Unmount its volumes in Disk Utility, leaving the USB device connected.</li>
-<li>Run <code>First-Install.command</code> to load the installer into RAM. The terminal checks the running build. Read the camera screen for the actual result. Leave the buttons released.</li>
+<li>Keep two matching flash reads and the BootROM dump offline. Charge the camera. Keep the Mac awake. The Mac app includes Python and libusb.</li>
+<li>With the camera off, insert a compatible backed-up FAT32 card. Connect only this camera. Open Pocket Dimensional. It checks the camera and reports the card status. Close any open files on the card.</li>
+<li>Choose <b>Load into RAM</b> and approve the Mac prompt. The app unmounts the card if necessary. Keep USB connected, leave buttons released and check the camera screen.</li>
 </ol>
 <div class="duo">
 <div><p><b>What the check establishes</b></p>
@@ -160,7 +160,7 @@ td,th{padding-top:5px;padding-bottom:5px}
 <h2>One application at a time</h2>
 <ol>
 <li>For later changes, power on, release POWER and tap SHUTTER within the selector’s two-second window. Both buttons share one input. Use this route if a valid game hangs.</li>
-<li>Open <code>PD1000-Update.html</code> locally in desktop Chrome or Edge. Connect the camera in READY, select a trusted application and choose <b>JT5295 SDK Debug</b>. Reaching 100% in the browser completes the transfer to RAM.</li>
+<li>Choose <b>Games and updates</b> in the app or open the WebUSB page in Chrome or Edge. Connect the camera in READY, select a trusted application and choose <b>JT5295 SDK Debug</b>. Reaching 100% in the browser completes the transfer to RAM.</li>
 <li>Check both values on the camera against your trusted copy. Press and release SHUTTER to replace the game. Keep power connected. Wait for <b>VERIFIED &nbsp;RESTART</b>, then power off and restart.</li>
 </ol>
 <div class="row">
@@ -178,7 +178,7 @@ td,th{padding-top:5px;padding-bottom:5px}
 <b>Physical camera, earlier RAM builds</b> · Missing-game and shutter recovery, WebUSB transfer and application execution. Card-free stock startup exposed webcam <code>1908:3282</code>.<br>
 <b>RC1 emulator</b> · Six installer cases including restore and live ROM fallback. Both games and a full-slot fixture booted. Tests covered interrupted updates and readback faults. Chromium used mock USB.<br>
 <b>Still open</b> · Physical NOR writes, cold boot, real RC1 USB enumeration and recovery after power loss during the first installation.</aside>
-<p class="small" style="margin-top:12px">Source revisions · f73035b / d6248b1 / 10c4fe6 &nbsp;·&nbsp; <a href="https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8">Jonathan Perret’s vpcemu-rs, 9dde170</a><br>PD1000-Permanent-RC1-Mac.zip · SHA-256<br><code>4bb8aa96f2afa72e09bbe30821b57f028fe8816142456a767449413e3a9fefde</code></p>
+<p class="small" style="margin-top:12px">Source revisions · f73035b / d6248b1 / 10c4fe6 &nbsp;·&nbsp; <a href="https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8">Jonathan Perret’s vpcemu-rs, 9dde170</a><br>Mac 1.3 · Embedded RC1 kit SHA-256<br><code>c1aea07ab496bfa3e9a83d0bd8968dd04948a0d0a23d38b2194419b67ce829c2</code></p>
 </main><footer><span>Experimental firmware reference</span><span>04 / 04</span></footer>
 </article>
 </body></html>
