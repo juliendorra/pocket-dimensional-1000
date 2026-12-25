@@ -6,7 +6,7 @@ from PIL import Image
 kit,page,dest=map(lambda x:Path(x).resolve(),sys.argv[1:])
 os.chdir(Path(__file__).parent)
 assert bridge.execute(kit,False)=='CHECKED'
-assert hashlib.sha256(page.read_bytes()).hexdigest()=='cb76cb2faac9f6a9e5f0f8feb98d9a5103458a2e6ffa59f1cb74bad635a46ce9'
+assert hashlib.sha256(page.read_bytes()).hexdigest()=='c66a233ea4d07588a7242b06a6efac55f58e8b9d9d289f76346a8dc456f57a82'
 with tempfile.TemporaryDirectory() as td:
     work=Path(td)
     bundle=work/'Pocket Dimensional.app'
@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as td:
     exe.parent.mkdir()
     (work/'Embedded.h').write_text('static const char bridge_source[]={'+','.join(map(str,Path('bridge.py').read_bytes()))+',0};')
     info=dict(CFBundleIdentifier='org.pocketdimensional.launcher',CFBundleExecutable='PD1000',
-              CFBundleName='Pocket Dimensional',CFBundleVersion='2',CFBundleShortVersionString='1.1',
+              CFBundleName='Pocket Dimensional',CFBundleVersion='3',CFBundleShortVersionString='1.2',
               CFBundlePackageType='APPL',CFBundleIconFile='Camera.icns',LSMinimumSystemVersion='12.0',
               NSPrincipalClass='NSApplication',NSHighResolutionCapable=True)
     (bundle/'Contents/Info.plist').write_bytes(plistlib.dumps(info))

@@ -16,7 +16,11 @@ typedef struct { double x, y, width, height; } NSRect;
 @protocol NSApplicationDelegate @end
 @protocol NSWindowDelegate @end
 __attribute__((objc_root_class))
-@interface NSObject
+// Both supported 64-bit Objective-C runtimes reserve the first word for
+// isa. ARC assumes NSObject's layout is fixed when addressing subclass ivars.
+@interface NSObject {
+    @private Class isa;
+}
 +(instancetype)alloc;
 -(instancetype)init;
 -(id)copy;
