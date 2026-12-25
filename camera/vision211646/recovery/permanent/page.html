@@ -100,6 +100,7 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <section id="picker" hidden>
 <h2 id="updateTitle"></h2><p id="start"></p>
 <div id="games"></div>
+<p id="panoramaGuide" hidden><a style="color:var(--blue)" href="https://pd1000-update.juliendorra.chatgpt.site/Panorama-FR-EN.pdf" target="_blank" rel="noopener">Panorama · Guide FR / EN · PDF</a></p>
 <details id="other"><summary id="choice"></summary><div id="tools"><select id="app" aria-labelledby="choice"></select><button id="save" disabled></button></div><label id="fileLabel" for="extra"></label><input id="extra" type="file" accept=".pd2" hidden></details>
 <p id="instructions"></p>
 <button id="send" disabled></button><button id="connectInstead"></button>
@@ -184,6 +185,7 @@ function status(){
  $('send').hidden=!linked||sent||transfer;
  $('send').disabled=!linked||busy||!usbOK()||!item||sent;
  const game=catalog.apps[$('app').selectedIndex];
+ $('panoramaGuide').hidden=$('games').hidden||game?.slug!=='panorama';
  const name=game?.name||$('app').children[$('app').selectedIndex]?.textContent||t('le fichier','file');
  $('send').textContent=t('Envoyer ','Send ')+(external?t('le fichier','file'):name);
  $('save').disabled=busy||!item;
