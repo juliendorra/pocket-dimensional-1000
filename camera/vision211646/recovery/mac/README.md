@@ -1,18 +1,19 @@
 # First installation on Mac
 
-[Download Pocket Dimensional for Mac](https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip?v=1.3) for a stock 211646 with 856015 NOR. The [public updater](https://pd1000-update.juliendorra.chatgpt.site) offers this single universal package under **First installation on Mac**. Unzip it and open **Pocket Dimensional.app**. Apple has not notarized this app. The 5E4015 variant is unsupported.
+[Download Pocket Dimensional for Mac](https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip?v=1.4) for a stock 211646 with 856015 NOR. The [public updater](https://pd1000-update.juliendorra.chatgpt.site) offers this single universal package under **First installation on Mac**. Unzip it and open **Pocket Dimensional.app**. Apple has not notarized this app. The 5E4015 variant is unsupported.
 
 For a commissioned camera, open the [game chooser](https://pd1000-update.juliendorra.chatgpt.site) in Chrome or Edge. No Mac app, SD card or admin access is needed. The launcher bundles the same page for offline use.
 
-## Mac 1.3
+## Mac 1.4
 
 For a **stock** 211646 read the [one-time setup guide](../permanent/README.md) first. Use a fully charged camera, two matching original flash backups and a backed-up FAT32 card. With the camera off, insert the card. Connect one camera and turn it on. Open the app and check its result. If connected later, choose **Check again**. Close any files on the card. Choose **Load into RAM** and approve macOS access. No separate Python or Homebrew installation is needed.
 
 The app never opens the card's files. USB storage mode (0219:3280) can persist after the volume is unmounted. The older script could claim the storage interface by detaching the kernel driver. Losing that interface with a mounted card can interrupt pending filesystem writes. The new launcher asks macOS to unmount the camera volumes normally so macOS can flush any pending writes.
 
 - Checking only reads the USB registry, disk metadata and mount list. No automatic transfer.
-- Match the stock camera across IOUSB and IOService by registry entry ID. Resolve only its descendants to one whole physical external USB disk. Check its identity again after the administrator prompt.
-- If mounted, run normal diskutil unmountDisk for that disk only. No force, eject, format or operation on unrelated external drives. Verify the same device and no camera mounts before loading. Missing or ambiguous media, a changed identity or a busy volume stops the attempt.
+- Match the stock camera across IOUSB and IOService by registry entry ID or matching location. If the exported registry omits media, query the camera’s IOKit descendants directly. Resolve only its descendants to one whole physical external USB disk. Check its identity again after the administrator prompt.
+- If mounted, run normal diskutil unmountDisk for that disk only. No force, eject, format or operation on unrelated external drives. Verify the same device and no camera mounts before loading. Multiple disks, a changed identity during authorization or a busy volume stop the attempt.
+- An already unmounted camera needs no diskutil metadata. If macOS cannot map the disk, **Volumes unmounted · Load into RAM** lets you confirm the unmount manually. Verify that only the camera’s volumes have been unmounted in Disk Utility. Keep the USB device connected. Cancel if unsure. This route issues zero unmount commands and refuses a detected mount. If macOS exposes no disk mapping, it relies on your confirmation and the stock USB checks. It cannot verify mount status independently.
 - The USB transfer loads RC1 into RAM. BACK at STOCK OK cancels. PRINT then SHUTTER on the camera authorizes irreversible internal flash writes. Keep power connected. Only INSTALLED confirms success.
 
 ## Build and verification

@@ -135,7 +135,7 @@ td,th{padding-top:5px;padding-bottom:5px}
 <ol>
 <li>Keep two matching flash reads and the BootROM dump offline. Charge the camera. Keep the Mac awake. The Mac app includes Python and libusb.</li>
 <li>With the camera off, insert a compatible backed-up FAT32 card. Connect only this camera. Open Pocket Dimensional. It checks the camera and reports the card status. Close any open files on the card.</li>
-<li>Choose <b>Load into RAM</b> and approve the Mac prompt. The app unmounts the card if necessary. Keep USB connected, leave buttons released and check the camera screen.</li>
+<li>Choose <b>Load into RAM</b> and approve the Mac prompt. If asked to confirm a manual unmount, first verify in Disk Utility that only the camera volumes were unmounted. Keep USB connected and check the camera screen.</li>
 </ol>
 <div class="duo">
 <div><p><b>What the check establishes</b></p>
@@ -178,7 +178,7 @@ td,th{padding-top:5px;padding-bottom:5px}
 <b>Physical camera, earlier RAM builds</b> · Missing-game and shutter recovery, WebUSB transfer and application execution. Card-free stock startup exposed webcam <code>1908:3282</code>.<br>
 <b>RC1 emulator</b> · Six installer cases including restore and live ROM fallback. Both games and a full-slot fixture booted. Tests covered interrupted updates and readback faults. Chromium used mock USB.<br>
 <b>Still open</b> · Physical NOR writes, cold boot, real RC1 USB enumeration and recovery after power loss during the first installation.</aside>
-<p class="small" style="margin-top:12px">Source revisions · f73035b / d6248b1 / 10c4fe6 &nbsp;·&nbsp; <a href="https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8">Jonathan Perret’s vpcemu-rs, 9dde170</a><br>Mac 1.3 · Embedded RC1 kit SHA-256<br><code>c1aea07ab496bfa3e9a83d0bd8968dd04948a0d0a23d38b2194419b67ce829c2</code></p>
+<p class="small" style="margin-top:12px">Source revisions · f73035b / d6248b1 / 10c4fe6 &nbsp;·&nbsp; <a href="https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8">Jonathan Perret’s vpcemu-rs, 9dde170</a><br>Mac 1.4 · Embedded RC1 kit SHA-256<br><code>c1aea07ab496bfa3e9a83d0bd8968dd04948a0d0a23d38b2194419b67ce829c2</code></p>
 </main><footer><span>Experimental firmware reference</span><span>04 / 04</span></footer>
 </article>
 </body></html>

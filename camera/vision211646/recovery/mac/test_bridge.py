@@ -78,13 +78,14 @@ class Camera(unittest.TestCase):
         self.assertEqual(bridge.prepare(self.identity),'CHANGED')
 
     def test_bad_mapping(self):
+        self.mounts+=b'/dev/disk11s1 on /Volumes/CAM (msdos)\n'
         for attr,value in [('Internal',True),('Whole',False),('BusProtocol','PCI'),('VirtualOrPhysical','Virtual')]:
             with patch.dict(self.info,{attr:value}):
-                self.assertEqual(bridge.snapshot(),('UNKNOWN_DISK',None))
+                self.assertEqual(bridge.snapshot(),('MANUAL_MOUNTED',None))
         self.media.append({'BSD Name':'disk9'})
-        self.assertEqual(bridge.snapshot(),('UNKNOWN_DISK',None))
+        self.assertEqual(bridge.snapshot(),('AMBIGUOUS',None))
         self.media.clear()
-        self.assertEqual(bridge.snapshot(),('UNKNOWN_DISK',None))
+        self.assertEqual(bridge.snapshot(),('MANUAL','usb:34'))
         self.run.assert_not_called()
 
     def test_modes(self):
@@ -99,8 +100,65 @@ class Camera(unittest.TestCase):
         with patch.object(bridge,'execute',return_value='CHECKED'), patch.object(bridge,'authorize') as auth, \
              patch('bridge.Path.is_file',return_value=True), patch.object(bridge.sys,'argv',['app','load','Kit.zip','src']):
             self.media.clear()
-            self.assertEqual(bridge.main(),'UNKNOWN_DISK')
+            self.assertEqual(bridge.main(),'MANUAL')
             auth.assert_not_called()
+
+    def test_unmounted_does_not_depend_on_diskutil_metadata(self):
+        self.info.clear()
+        self.assertEqual(bridge.prepare(self.identity),'READY')
+        self.assertFalse(any(c.args[0][0].endswith('diskutil') for c in self.read.call_args_list))
+        self.run.assert_not_called()
+
+    def test_usb_plane_error_uses_host_devices(self):
+        def query(args, **kw):
+            if 'IOUSB' in args:
+                raise plistlib.InvalidFileException()
+            return self.query(args, **kw)
+        self.read.side_effect=query
+        self.assertEqual(bridge.snapshot(),('READY',self.identity))
+        self.run.assert_not_called()
+
+    def test_iokit_only(self):
+        native = self.service[:1]
+        self.service=[]
+        self.usb=[dict(idVendor=0x219,idProduct=0x3280)]
+        self.mounts+=b'/dev/disk11s1 on /Volumes/CAM (msdos)\n'
+        with patch.object(bridge.sys,'platform','darwin'), patch.object(bridge,'kernel_media',return_value=native):
+            self.assertEqual(bridge.snapshot(),('MOUNTED', self.identity))
+            native.append(native[0])
+            self.assertEqual(bridge.snapshot(),('MULTIPLE',None))
+        self.run.assert_not_called()
+
+    def test_missing_entry_id_matches_same_location_only(self):
+        self.camera.pop('IORegistryEntryID')
+        self.camera['locationID']=100
+        self.service[0]['locationID']=101
+        self.assertEqual(bridge.snapshot(),('MANUAL','usb:100'))
+        self.service[0]['locationID']=100
+        self.assertEqual(bridge.snapshot(),('READY','100:disk11'))
+
+    def test_manual_requires_separate_action(self):
+        self.media.clear()
+        with patch.object(bridge,'execute',return_value='CHECKED'), patch.object(bridge,'authorize',return_value='RAM_OK') as auth, \
+             patch('bridge.Path.is_file',return_value=True), patch.object(bridge.sys,'argv',['app','manual','Kit.zip','src']):
+            self.assertEqual(bridge.main(),'RAM_OK')
+            self.assertEqual(auth.call_args.args[-1],'usb:34')
+            self.assertEqual(bridge.prepare('usb:34'),'READY')
+        self.run.assert_not_called()
+
+    def test_manual_cannot_unmount_or_ignore_visible_mount(self):
+        self.assertEqual(bridge.prepare('usb:34'),'READY')
+        self.mounts+=b'/dev/disk11s1 on /Volumes/CAM (msdos)\n'
+        self.assertEqual(bridge.prepare('usb:34'),'BUSY')
+        self.usb.clear()
+        self.assertEqual(bridge.prepare('usb:34'),'CHANGED')
+        self.run.assert_not_called()
+
+    def test_usb_swap_during_manual_confirm(self):
+        self.media.clear()
+        self.camera['IORegistryEntryID']=99
+        self.assertEqual(bridge.prepare('usb:34'),'CHANGED')
+        self.run.assert_not_called()
 
     def test_verification(self):
         success='VERIFIED: First installer in RAM, build '+bridge.BUILD

@@ -64,7 +64,7 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     [icon setImageScaling:3]; [body addSubview:icon];
     tag=[self label:NSMakeRect(105,378,350,21) size:12 bold:YES];
     [tag setTextColor:[NSColor secondaryLabelColor]];
-    [tag setStringValue:@"211646   /   856015    •    RC1    •    Mac 1.3"];
+    [tag setStringValue:@"211646   /   856015    •    RC1    •    Mac 1.4"];
     title=[self label:NSMakeRect(103,331,370,42) size:26 bold:YES];
     lang=[self button:NSMakeRect(477,364,63,34) action:@selector(language:)];
     intro=[self label:NSMakeRect(32,272,506,57) size:14 bold:NO];
@@ -101,8 +101,8 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
         [primary setTitle:h];
     } else if(IS("LOAD")){
         h=T("Chargement en RAM…","Loading into RAM…");
-        m=T("Autorisez l’accès dans macOS. L’app démonte la carte si nécessaire. Laissez le câble branché et les touches relâchées.",
-            "Approve access in macOS. The app unmounts the card if needed. Keep the cable connected and leave the buttons released.");
+        m=T("Autorisez l’accès dans macOS. Laissez le câble branché et les touches relâchées.",
+            "Approve access in macOS. Keep the cable connected and leave the buttons released.");
         [primary setTitle:h];
     } else if(IS("RAM_OK")){
         h=T("Programme en RAM vérifié","RAM installer verified");
@@ -125,10 +125,21 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
         h=T("Carte encore montée","Card still mounted");
         m=T("Fermez les fichiers et les fenêtres du Finder qui utilisent la carte, puis vérifiez à nouveau. Aucun transfert.",
             "Close files and Finder windows using the card, then check again. No transfer started.");
-    } else if(IS("UNKNOWN_DISK") || IS("CHANGED")){
-        h=IS("CHANGED")?T("Connexion modifiée","Connection changed"):T("Carte non identifiée","Could not identify card");
-        m=T("Aucun transfert. Gardez une seule caméra avec sa carte FAT32. Vérifiez le câble et attendez quelques secondes avant de vérifier à nouveau.",
-            "No transfer. Connect just one camera with its FAT32 card. Check the cable and wait a few seconds before checking again.");
+    } else if(IS("MANUAL")){
+        h=T("Caméra détectée · volume à vérifier","Camera found · check the volume");
+        m=T("Dans Utilitaire de disque, démontez uniquement les volumes de la caméra, sans l’éjecter. S’ils sont déjà démontés, passez au chargement.",
+            "In Disk Utility, unmount only the camera volumes without ejecting the device. If already unmounted, continue to the RAM load.");
+        [primary setTitle:T("Volumes démontés · Charger en RAM…","Volumes unmounted · Load into RAM…")];
+    } else if(IS("MANUAL_MOUNTED")){
+        h=T("Carte encore montée","Card still mounted");
+        m=T("Démontage automatique indisponible. Dans Utilitaire de disque, démontez uniquement les volumes de la caméra sans l’éjecter. Vérifiez à nouveau.",
+            "Automatic unmount unavailable. In Disk Utility, unmount only the camera volumes without ejecting the device. Then check again.");
+    } else if(IS("UNKNOWN_DISK") || IS("AMBIGUOUS") || IS("CHANGED")){
+        h=IS("CHANGED")?T("Connexion modifiée","Connection changed"):
+            IS("AMBIGUOUS")?T("Plusieurs disques pour la caméra","Multiple disks on the camera"):
+            T("Lecture USB impossible","USB registry unavailable");
+        m=T("Aucun transfert. Gardez une seule caméra branchée et vérifiez à nouveau.",
+            "No transfer. Leave just one camera connected and check again.");
     } else if(IS("CHECK_SCREEN")){
         h=T("Jeu ou programme USB détecté","Game or USB program detected");
         m=T("Si un jeu PD1000 ou READY apparaît, ouvrez WebUSB. Si un autre programme est actif, suivez les indications de la caméra.",
@@ -178,27 +189,31 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
             NSString *source=[NSString stringWithUTF8String:bridge_source];
             result=run(python,@[@"-I",@"-B",@"-S",@"-c",source,action,resource(@"Kit.zip"),source],&ok);
             if(!ok || ![result length])
-                result=[action isEqualToString:@"load"]?@"UNCONFIRMED":@"CHECK_FAILED";
+                result=![action isEqualToString:@"check"]?@"UNCONFIRMED":@"CHECK_FAILED";
         }
         [self performSelectorOnMainThread:@selector(finish:) withObject:result waitUntilDone:NO];
     }
 }
 - (void)start:(NSString *)action {
     if(busy)return;
-    webError=NO;busy=YES;status=[action isEqualToString:@"load"]?@"LOAD":@"CHECK";
+    webError=NO;busy=YES;status=[action isEqualToString:@"check"]?@"CHECK":@"LOAD";
     [self refresh];
     [self performSelectorInBackground:@selector(worker:) withObject:action];
 }
 - (void)proceed:(id)sender {
     if(busy || IS("RAM_OK") || IS("UNCONFIRMED"))return;
-    if(!(IS("READY") || IS("MOUNTED"))){[self start:@"check"];return;}
+    BOOL manual=IS("MANUAL");
+    if(!(IS("READY") || IS("MOUNTED") || manual)){[self start:@"check"];return;}
     NSAlert *a=[[NSAlert alloc]init];
     [a setMessageText:T("Charger le programme en RAM ?","Load the temporary installer?")];
-    [a setInformativeText:T("Vérifiez le modèle 211646, la batterie chargée et les deux sauvegardes identiques de la mémoire flash. Fermez les fichiers de la carte. L’app la démontera si nécessaire. L’installation permanente exige une confirmation sur la caméra.",
+    if(manual){
+        [a setInformativeText:T("Confirmez que les volumes de la caméra 211646 sont démontés. En cas de doute, annulez. L’app ne démontera aucun disque. Vérifiez la batterie et les deux sauvegardes avant de continuer.",
+            "Confirm that the 211646 camera volumes are unmounted. If unsure, cancel. The app will not unmount any disk. Check the battery and both backups before continuing.")];
+    } else [a setInformativeText:T("Vérifiez le modèle 211646, la batterie chargée et les deux sauvegardes identiques de la mémoire flash. Fermez les fichiers de la carte. L’app la démontera si nécessaire. L’installation permanente exige une confirmation sur la caméra.",
       "Verify the 211646 model, full battery and two matching flash backups. Close files on the card. The app will unmount it if needed. Permanent installation requires confirmation on the camera.")];
     [a addButtonWithTitle:T("Annuler","Cancel")];
-    [a addButtonWithTitle:T("Charger en RAM","Load into RAM")];
-    if([a runModal]==1001)[self start:@"load"];
+    [a addButtonWithTitle:manual?T("Je confirme · Charger","Confirm and load"):T("Charger en RAM","Load into RAM")];
+    if([a runModal]==1001)[self start:manual?@"manual":@"load"];
 }
 - (BOOL)windowShouldClose:(id)sender { return !busy; }
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {return busy?0:1;}
