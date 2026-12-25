@@ -1,6 +1,10 @@
 // Run the self-contained page with a simulated vendor interface, including real framing.
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2],'utf8');
+assert.equal((html.match(/<a [^>]*download=/g)||[]).length,1);
+assert(html.includes('href="https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip" download="PD1000-First-Install-Mac.zip"'));
+assert(html.indexOf('id="macDownload"')<html.indexOf('<details id="first"'));
+assert.doesNotMatch(html,/First-Install\.command|Check-USB\.command/);
 class Element {
  children=[];files=[];dataset={};selectedIndex=-1;
  replaceChildren(...v){this.children=v}
@@ -36,6 +40,13 @@ navigator.usb.requestDevice=async()=>({
 });
 `);
 (async()=>{
+ assert.match(fields.macDownload.textContent,/Télécharger pour Mac/);
+ assert.match(fields.step2.textContent,/Charger en RAM/);
+ run("$('lang').onclick()");
+ assert.match(fields.macDownload.textContent,/Download for Mac/);
+ assert.match(fields.step2.textContent,/Load into RAM/);
+ assert.match(fields.stockFor.textContent,/211646.*856015/);
+ run("$('lang').onclick()");
  await run('choose()');
  assert.equal(fields.games.children.length,run("catalog.apps.filter(app=>app.en).length"));
  await run('probe()');assert.equal(run('lastProbe.kind'),'game');assert(fields.send.disabled);

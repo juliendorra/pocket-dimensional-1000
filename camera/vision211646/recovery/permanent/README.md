@@ -96,6 +96,10 @@ The current [cold-start Hunt game](#current-game-build) remembers the first succ
 
 ## One-time Mac path
 
+The public [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site) offers one [Mac app](../mac/README.md) for stock cameras. Read the guide, unmount the camera volumes, then use **Check camera** and **Load into RAM**. The app bundles the same pinned RC1 kit as the command-line route below. The camera screen confirms the outcome. If your camera already shows READY or a PD1000 game, skip this section.
+
+### Command-line kit
+
 The launcher needs Python 3.9+, libusb and an accepted backed-up FAT32 card for the stock USB storage route. Power off before inserting or removing a card. Charge the battery, use stable USB power and keep the Mac awake. Connect only this camera. Verify 0219:3280 with Check-USB.command. Unmount its volumes in Disk Utility without ejecting the device. Never interrupt a transfer.
 
 First-Install.command checks the files, explains the risk and loads the installer into RAM. A local macOS administrator prompt is for USB access. The terminal verifies the running RAM build, **not installation success**. If the camera is unrecognized or reports BLOCKED, stop. The installer checks the NOR ID and status, compares two reads of every sector, and checks the stock CRC of every sector before the settings region. No write occurs without two distinct physical gestures. PRINT arms installation. SHUTTER confirms the irreversible replacement. BACK cancels before confirmation. An idle prompt expires after 90 seconds.

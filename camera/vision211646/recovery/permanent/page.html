@@ -40,6 +40,13 @@ figcaption{white-space:pre-line;font-size:.87rem;font-weight:650}
 #back,#browse{display:block;margin:10px auto 0}
 #start{font-size:.95rem;color:#136344;margin:0 0 18px}
 details{margin-top:16px}summary{cursor:pointer;color:var(--blue);font-weight:600}
+#setup{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 20px;margin-top:24px;padding:18px;background:var(--pale);border-radius:12px}
+#setup h2{font-size:1.16rem;letter-spacing:-.02em;margin:0}
+#stockFor{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+#macDownload{display:block;text-align:center;padding:11px 14px;border:1px solid var(--blue);border-radius:8px;color:var(--blue);background:white;text-decoration:none;font-weight:650}
+#macDownload:hover{background:var(--blue);color:white}
+#first{grid-column:1/-1;margin:0;font-size:.94rem}
+#first ol{margin-bottom:0}
 #risk{color:#972c12}
 #games{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:15px;margin-bottom:14px}
 .game{padding:0 0 16px;overflow:hidden;text-align:left;border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;position:relative;color:var(--ink)}
@@ -59,6 +66,7 @@ progress{width:100%;height:14px;accent-color:var(--blue)}
 footer{flex-wrap:wrap;margin:12px 0 0;font-size:.85rem;color:var(--muted)}
 [hidden]{display:none!important}
 @media(max-width:620px){
+#setup{grid-template-columns:1fr;padding:14px}
 body{padding:12px 10px}header{font-size:1.08rem;margin:4px 4px 14px}
 nav span{font-size:.8rem}#startbox,#games{grid-template-columns:1fr;gap:8px}
 figure{order:-1;display:flex;gap:10px;align-items:center;padding:6px 12px}figure svg{width:42%;margin:0}figcaption{text-align:left;flex:1}
@@ -82,7 +90,12 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <g fill="#b53205" stroke="none" font-family="system-ui" font-weight="800" font-size="13"><text x="0" y="110">A</text><text x="151" y="-8">B</text></g></svg>
 <figcaption id="caption"></figcaption></figure></div>
 <p id="how"></p></details>
-<details id="first"><summary id="stockTitle"></summary><div id="stockGuide"><p id="step1"></p><p id="step2"></p><p id="risk"></p></div></details>
+<aside id="setup" aria-labelledby="stockTitle">
+<div><h2 id="stockTitle"></h2><p id="stockFor"></p></div>
+<a id="macDownload" href="https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip" download="PD1000-First-Install-Mac.zip"></a>
+<details id="first"><summary id="requirements"></summary>
+<p id="macRequirements"></p><ol><li id="step1"></li><li id="step2"></li><li id="risk"></li><li id="installed"></li></ol></details>
+</aside>
 </section>
 <section id="picker" hidden>
 <h2 id="updateTitle"></h2><p id="start"></p>
@@ -394,9 +407,14 @@ function display(){
  $('play').textContent=t('Une fois l’écran éteint, rallumez la caméra avec ce même bouton. Le jeu démarre automatiquement.','Once the screen goes dark, turn the camera back on with the same button. The game starts automatically.');
  $('restartFlow').textContent=t('Installer un autre jeu','Install another game');
  $('stockTitle').textContent=t('Première installation sur Mac','First installation on Mac');
- $('step1').textContent=t('Le firmware d’origine et le chargeur ROM utilisent une interface de stockage protégée. WebUSB peut la masquer ou en refuser l’accès. Utilisez le kit Mac RC1 une seule fois.','Stock firmware and the ROM loader use protected USB storage. WebUSB may hide or reject them. Use the RC1 Mac kit once.');
- $('step2').textContent=t('Batterie chargée, deux sauvegardes identiques et carte FAT32 sauvegardée. Lancez Check-Files.command, puis Check-USB.command. Vérifiez 0219:3280. Démontez les volumes puis lancez First-Install.command. Pour tester sans écrire, appuyez sur BACK à STOCK OK  NO WRITES.','Charge the battery. Keep two matching backups and use a backed-up FAT32 card. Run Check-Files.command and Check-USB.command. Check for 0219:3280. Unmount volumes, then run First-Install.command. For a read-only test press BACK at STOCK OK  NO WRITES.');
- $('risk').textContent=t('PRINT puis le déclencheur remplace le logiciel d’origine. Risque de panne définitive. Consultez la notice avant de confirmer. En cas de message ENTRY ERROR ou RESTORE ERROR, gardez la caméra alimentée et ne redémarrez pas.','PRINT followed by SHUTTER replaces the stock application and can permanently disable the camera. Read the guide before committing. For ENTRY ERROR or RESTORE ERROR keep power connected and do not restart.');
+ $('stockFor').textContent=t('Uniquement pour la caméra 211646 d’origine avec puce 856015. Si un jeu PD1000 ou READY apparaît, connectez la caméra ci-dessus.','Only for a stock 211646 with the 856015 chip. If you see a PD1000 game or READY, connect above.');
+ $('macDownload').textContent=t('Télécharger pour Mac (.zip)','Download for Mac (.zip)');
+ $('requirements').textContent=t('Prérequis et étapes d’installation','Requirements and installation steps');
+ $('macRequirements').textContent=t('Mac Intel ou Apple Silicon, macOS 12 ou ultérieur, Python 3.9+, libusb via Homebrew et droits administrateur. Apple n’a pas notarié cette app expérimentale. macOS peut bloquer son ouverture.','Intel or Apple silicon Mac, macOS 12 or later, Python 3.9+, Homebrew libusb and administrator access. Apple has not notarized this experimental app. macOS may block it.');
+ $('step1').textContent=t('Décompressez le fichier, ouvrez Pocket Dimensional et lisez la notice technique. Chargez la batterie à fond. Conservez deux sauvegardes identiques de la mémoire flash et utilisez une carte FAT32 sauvegardée.','Unzip the download, open Pocket Dimensional and read the guide. Fully charge the camera. Keep two matching backups of its original flash and use a backed-up FAT32 card.');
+ $('step2').textContent=t('Branchez une seule caméra avec la carte insérée. Démontez ses volumes sans éjecter la caméra. Dans l’app, cliquez sur Vérifier la caméra puis sur Charger en RAM. À STOCK OK, la touche Retour annule sans écrire.','Connect one camera with the card inserted. Unmount its volumes without ejecting the camera. In the app, click Check camera, then Load into RAM. At STOCK OK, press BACK to cancel without writing.');
+ $('risk').textContent=t('Pour remplacer le logiciel d’origine, appuyez sur PRINT puis sur le déclencheur. Une interruption peut rendre la caméra inutilisable. En cas de message ENTRY ERROR ou RESTORE ERROR, gardez la caméra alimentée et ne redémarrez pas.','To replace the stock application, press PRINT then SHUTTER. An interruption can permanently disable the camera. For ENTRY ERROR or RESTORE ERROR keep power connected and do not restart.');
+ $('installed').textContent=t('Attendez INSTALLED avant de redémarrer. Quand READY apparaît, revenez en haut de cette page pour installer un jeu.','Wait for INSTALLED before restarting. When READY appears, return to the top of this page to install a game.');
  $('choice').textContent=t('Autres options · fichier .pd2 et test audio','More options · .pd2 file and audio test');
  const i=$('app').selectedIndex;
  const names=catalog.apps.map((g,n)=>g.name||(!n?'Pocket Dimensional 1000':t('Liaison acoustique','Acoustic link')));
