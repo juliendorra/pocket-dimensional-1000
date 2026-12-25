@@ -61,6 +61,8 @@ with zipfile.ZipFile(Path(sys.argv[1])) as z:
     info=plistlib.loads(z.read(root+'Info.plist'))
     assert hashlib.sha256(z.read(root+'Resources/Kit.zip')).hexdigest()==bridge.ARCHIVE
     check_binary(z.read(root+'MacOS/'+info['CFBundleExecutable']), launcher=True)
+    assert z.getinfo(root+'Resources/Terminal.command').external_attr >> 16 & 0o111
+    assert z.read(root+'Resources/bridge.py')==Path(bridge.__file__).read_bytes()
     rt=root+'Resources/Runtime/'
     assert z.getinfo(rt+'bin/python3.12').external_attr >> 16 & 0o111
     for part in ('lib/python3.12/os.py','lib/python3.12/encodings/__init__.py',

@@ -6,7 +6,7 @@ from PIL import Image
 kit,page,dest=map(lambda x:Path(x).resolve(),sys.argv[1:])
 os.chdir(Path(__file__).parent)
 assert bridge.execute(kit,False)=='CHECKED'
-assert hashlib.sha256(page.read_bytes()).hexdigest()=='64eae33346080694d4f5985e291a32edfd0383e2c671d73e120e324bc061db65'
+assert hashlib.sha256(page.read_bytes()).hexdigest()=='cd4d00e22f666eaf5b53d51a43a917639b612623cfe2a0ea61aa07a09993ec06'
 with tempfile.TemporaryDirectory() as td:
     work=Path(td)
     bundle=work/'Pocket Dimensional.app'
@@ -17,12 +17,15 @@ with tempfile.TemporaryDirectory() as td:
     exe.parent.mkdir()
     (work/'Embedded.h').write_text('static const char bridge_source[]={'+','.join(map(str,Path('bridge.py').read_bytes()))+',0};')
     info=dict(CFBundleIdentifier='org.pocketdimensional.launcher',CFBundleExecutable='PD1000',
-              CFBundleName='Pocket Dimensional',CFBundleVersion='5',CFBundleShortVersionString='1.4',
+              CFBundleName='Pocket Dimensional',CFBundleVersion='6',CFBundleShortVersionString='1.5',
               CFBundlePackageType='APPL',CFBundleIconFile='Camera.icns',LSMinimumSystemVersion='12.0',
               NSPrincipalClass='NSApplication',NSHighResolutionCapable=True)
     (bundle/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
     (res/'Kit.zip').write_bytes(bridge.checked(kit))
     shutil.copyfile(page,res/'PD1000-Update.html')
+    shutil.copyfile('bridge.py',res/'bridge.py')
+    shutil.copyfile('Terminal.command',res/'Terminal.command')
+    (res/'Terminal.command').chmod(0o755)
     shutil.copyfile('../permanent/RC1.pdf',res/'RC1.pdf')
     subprocess.run(['inkscape','camera.svg','--export-filename='+str(work/'icon.png')],check=True)
     Image.open(work/'icon.png').convert('RGBA').save(res/'Camera.icns')
@@ -38,7 +41,7 @@ with tempfile.TemporaryDirectory() as td:
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
         for file in sorted(bundle.rglob('*')):
             if file.is_file():
-                file.chmod(0o755 if file==exe or file==res/"Runtime"/runtime.PYTHON else 0o644)
+                file.chmod(0o755 if file==exe or file==res/"Terminal.command" or file==res/"Runtime"/runtime.PYTHON else 0o644)
                 z.write(file,file.relative_to(work))
     with zipfile.ZipFile(dest) as z:
         assert not z.testzip() and z.getinfo(str(exe.relative_to(work))).external_attr>>16 & 0o111

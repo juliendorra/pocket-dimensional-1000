@@ -170,5 +170,75 @@ class Camera(unittest.TestCase):
         self.assertEqual(bridge.load_result(1,'the loader did not become usable'),'LOADER_FAILED')
 
 
+
+class Transfer(unittest.TestCase):
+    def test_failed_claim(self):
+        for detail,status in (('[Errno 16] Resource busy','USB_BUSY'),
+                              ('[Errno 13] Access denied (insufficient permissions)','USB_DENIED'),
+                              ('[Errno 19] No such device','USB_FAILED')):
+            log = f'PD_STEP DESCRIPTORS\nPD_STEP CLAIM\n{detail}\nnothing was changed on the camera'
+            self.assertEqual(bridge.report_load(1,log),status+'|CLAIM · '+detail)
+
+    def test_isolate_diagnostics(self):
+        log = 'PD_STEP ENUM\nFile "/Users/private/secret.py"\nNo launch attempted.'
+        self.assertEqual(bridge.report_load(1,log),'USB_FAILED|ENUM · USB_FAILED')
+        log = 'PD_STEP ENUM\nMac cannot see a matching camera\nNo launch attempted.'
+        self.assertTrue(bridge.report_load(1,log).startswith('USB_FAILED|ENUM'))
+        log = 'PD_STEP ENUM\nlibusb • no matching USB IDs\nNo launch attempted.'
+        self.assertTrue(bridge.report_load(1,log).startswith('USB_MISSING|ENUM'))
+
+    def test_mode_changed_before_claim(self):
+        for message,status in [('Multiple matching devices','MULTIPLE'),('Webcam mode','WEBCAM'),
+                               ('Loader or running application','CHECK_SCREEN')]:
+            self.assertEqual(bridge.load_result(1,message+'\nNo launch attempted.'),status)
+        note='bad request for info: The device has no langid'
+        self.assertIn(note,bridge.report_load(1,'PD_STEP DESCRIPTORS\n'+note+'\nnothing was changed on the camera'))
+
+    def test_after_handoff_never_offer_second_attempt(self):
+        for stage in ('PD_STEP HANDOFF','sending 0xDA','starting the image'):
+            log=stage+'\n[Errno 16] Resource busy\nnothing was changed on the camera'
+            self.assertTrue(bridge.report_load(1,log).startswith('UNCONFIRMED|'))
+
+    def test_only_repeat_busy_claim_on_stock(self):
+        from unittest.mock import Mock
+        import types
+        class Failure(Exception):
+            def __init__(self,code):
+                self.backend_error_code=code
+        for codes,vid,pid,count in [([-6,-6,0],*bridge.STOCK,3),([-6]*5,*bridge.STOCK,4),
+                                     ([-3],*bridge.STOCK,1),([-6],*bridge.OTHER,1)]:
+            env={'IDS':{'stock':bridge.STOCK},'time':Mock(),'print':Mock()}
+            exec(bridge.CLAIM_HELPER,env)
+            dev=types.SimpleNamespace(idVendor=vid,idProduct=pid)
+            util=Mock()
+            util.claim_interface.side_effect=[Failure(c) if c else None for c in codes]
+            try:
+                env['claim_after_unmount'](dev,util,4,Failure)
+            except Failure:
+                self.assertNotEqual(codes[count-1],0)
+            else:
+                self.assertEqual(codes[count-1],0)
+            self.assertEqual(util.claim_interface.call_count,count)
+            self.assertEqual(env['time'].sleep.call_count,count-1)
+
+    def test_terminal_requires_confirmation_and_reuses_camera_identity(self):
+        from pathlib import Path
+        with patch.object(bridge.sys,'platform','darwin'), patch.object(bridge.sys.stdin,'isatty',return_value=True), \
+             patch.object(bridge.os,'geteuid',return_value=501), patch.object(bridge,'execute',return_value='CHECKED'), \
+             patch.object(bridge,'snapshot',return_value=('READY','34:disk11')) as snapshot, \
+             patch.object(bridge.subprocess,'call',return_value=0) as call, patch('builtins.print'), \
+             patch('builtins.input',side_effect=['','RAM']):
+            kit=Path('Kit.zip')
+            self.assertEqual(bridge.terminal(kit),'CANCELLED')
+            call.assert_not_called()
+            snapshot.return_value=('MULTIPLE',None)
+            self.assertEqual(bridge.terminal(kit),'MULTIPLE')
+            call.assert_not_called()
+            snapshot.return_value=('READY','34:disk11')
+            bridge.terminal(kit)
+            call.assert_called_once()
+            self.assertEqual(call.call_args.args[0][-3:],['terminal-authorized','Kit.zip','34:disk11'])
+
+
 if __name__ == '__main__':
     unittest.main()

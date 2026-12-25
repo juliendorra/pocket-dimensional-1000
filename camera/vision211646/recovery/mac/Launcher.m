@@ -32,7 +32,7 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     NSTextField *tag, *title, *intro, *state, *message, *notice;
     NSButton *web, *primary, *lang, *guide;
     NSProgressIndicator *spinner;
-    NSString *status;
+    NSString *status, *diagnostic;
     BOOL fr, busy, webError;
 }
 @end
@@ -64,7 +64,7 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     [icon setImageScaling:3]; [body addSubview:icon];
     tag=[self label:NSMakeRect(105,378,350,21) size:12 bold:YES];
     [tag setTextColor:[NSColor secondaryLabelColor]];
-    [tag setStringValue:@"211646   /   856015    •    RC1    •    Mac 1.4"];
+    [tag setStringValue:@"211646   /   856015    •    RC1    •    Mac 1.5"];
     title=[self label:NSMakeRect(103,331,370,42) size:26 bold:YES];
     lang=[self button:NSMakeRect(477,364,63,34) action:@selector(language:)];
     intro=[self label:NSMakeRect(32,272,506,57) size:14 bold:NO];
@@ -81,16 +81,20 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     [[NSApplication sharedApplication] activateIgnoringOtherApps:YES];
     [self start:@"check"];
 }
+- (BOOL)canUseTerminal {
+    return IS("USB_DENIED") || IS("USB_BUSY") || IS("USB_FAILED") || IS("USB_MISSING");
+}
 - (void)refresh {
     [lang setTitle:fr?@"EN":@"FR"];
     [title setStringValue:T("Première installation","First installation")];
     [intro setStringValue:T("Caméra d’origine éteinte, insérez une carte FAT32 sauvegardée. Branchez uniquement cette caméra au Mac et allumez-la.",
         "With the stock camera off, insert a backed-up FAT32 card. Connect only this camera to your Mac and turn it on.")];
-    [guide setTitle:T("Notice (EN)","Read the guide")];
+    [guide setTitle:[self canUseTerminal]?T("Essayer via Terminal…","Try via Terminal…"):T("Notice (EN)","Read the guide")];
+    [guide setEnabled:!busy];
     [web setTitle:T("Jeux et mises à jour · WebUSB","Games and updates · WebUSB")];
     [primary setTitle:T("Vérifier à nouveau","Check again")];
-    [primary setEnabled:!busy && !IS("RAM_OK") && !IS("UNCONFIRMED")];
-    [web setEnabled:!busy && !IS("UNCONFIRMED")];
+    [primary setEnabled:!busy && !IS("RAM_OK") && !IS("UNCONFIRMED") && !IS("TERMINAL")];
+    [web setEnabled:!busy && !IS("UNCONFIRMED") && !IS("TERMINAL")];
     if(busy) [spinner startAnimation:nil]; else [spinner stopAnimation:nil];
     [notice setStringValue:T("Le Mac charge le programme temporaire. Sur la caméra, BACK à STOCK OK annule sans écrire. PRINT puis le déclencheur remplace le logiciel d’origine. Une coupure peut rendre la caméra inutilisable.",
        "The Mac loads a temporary installer. At STOCK OK, press BACK to cancel without writing. PRINT then SHUTTER replaces the stock application. A power cut can permanently disable the camera.")];
@@ -153,10 +157,22 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
         h=T("Mode webcam","Webcam mode");
         m=T("Éteignez la caméra et insérez une carte FAT32 compatible sauvegardée avant de la rallumer.",
             "Power off and insert a compatible backed-up FAT32 card before restarting.");
-    } else if(IS("ABSENT") || IS("MULTIPLE") || IS("WRONG") || IS("USB_FAILED")){
+    } else if(IS("TERMINAL")){
+        h=T("Poursuivez dans Terminal","Continue in Terminal");
+        m=T("Lisez les indications dans Terminal. Aucune autre tentative ne sera lancée par cette fenêtre.",
+            "Follow the prompts in Terminal. This window will not start another transfer.");
+        [primary setTitle:h];
+    } else if([self canUseTerminal]){
+        h=IS("USB_DENIED")?T("Accès USB refusé","USB access denied"):
+            IS("USB_BUSY")?T("Interface USB occupée","USB interface busy"):
+            IS("USB_MISSING")?T("Caméra absente de libusb","Camera missing from libusb"):
+            T("Connexion USB interrompue","USB connection interrupted");
+        m=T("Si la caméra affiche toujours l’écran USB d’origine, essayez via Terminal. Sinon, consultez la caméra avant toute autre tentative.",
+            "If the camera still shows the stock USB screen, try Terminal. Otherwise check the camera before retrying.");
+    } else if(IS("ABSENT") || IS("MULTIPLE") || IS("WRONG")){
         h=IS("ABSENT")?T("Caméra introuvable","Camera not found"):
             IS("MULTIPLE")?T("Plusieurs appareils détectés","Multiple devices detected"):
-            IS("WRONG")?T("Caméra non reconnue","Camera not recognized"):T("Accès USB impossible","USB access failed");
+            T("Caméra non reconnue","Camera not recognized");
         m=T("Branchez uniquement la caméra 211646. Vérifiez le câble de données, l’alimentation et l’autorisation des accessoires USB.",
             "Connect just one 211646 camera. Check the data cable, power and USB accessory permission.");
     } else if(IS("CANCELLED") || IS("AUTH")){
@@ -167,6 +183,7 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
         m=T("Décompressez à nouveau l’app complète. Python et libusb sont inclus. Aucun transfert lancé.",
             "Unzip a fresh copy of the complete app. Python and libusb are included. No transfer started.");
     }
+    if([diagnostic length]) [intro setStringValue:diagnostic];
     if(webError) m=T("Ouvrez WebUSB dans Chrome ou Edge.","Open WebUSB in Chrome or Edge.");
     [state setStringValue:h];[message setStringValue:m];
 }
@@ -179,8 +196,21 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
     }
     webError=!ok;[self refresh];
 }
-- (void)openGuide:(id)sender {BOOL ok;run(@"/usr/bin/open",@[resource(@"RC1.pdf")],&ok);}
-- (void)finish:(NSString *)result {status=[result copy]; busy=NO;[self refresh];}
+- (void)openGuide:(id)sender {
+    BOOL ok;
+    if([self canUseTerminal]){
+        run(@"/usr/bin/open",@[@"-b",@"com.apple.Terminal",resource(@"Terminal.command")],&ok);
+        if(ok){status=@"TERMINAL"; diagnostic=nil;}
+        else diagnostic=T("Ouverture de Terminal impossible.","Could not open Terminal.");
+        [self refresh];
+    } else run(@"/usr/bin/open",@[resource(@"RC1.pdf")],&ok);
+}
+- (void)finish:(NSString *)result {
+    NSArray *parts=[result componentsSeparatedByString:@"|"];
+    status=[[parts firstObject] copy];
+    diagnostic=[[parts lastObject] isEqualToString:status]?nil:[[parts lastObject] copy];
+    busy=NO;[self refresh];
+}
 - (void)worker:(NSString *)action {
     @autoreleasepool {
         NSString *python=resource(@"Runtime/bin/python3.12"), *result=@"CHECK_FAILED";
@@ -196,7 +226,7 @@ static NSString *run(NSString *path, NSArray *args, BOOL *ok) {
 }
 - (void)start:(NSString *)action {
     if(busy)return;
-    webError=NO;busy=YES;status=[action isEqualToString:@"check"]?@"CHECK":@"LOAD";
+    diagnostic=nil;webError=NO;busy=YES;status=[action isEqualToString:@"check"]?@"CHECK":@"LOAD";
     [self refresh];
     [self performSelectorInBackground:@selector(worker:) withObject:action];
 }

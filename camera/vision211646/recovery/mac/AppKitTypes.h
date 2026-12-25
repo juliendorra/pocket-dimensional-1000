@@ -12,7 +12,7 @@ typedef unsigned long NSUInteger, NSApplicationTerminateReply;
 typedef long NSInteger;
 typedef struct { double x, y, width, height; } NSRect;
 #define NSMakeRect(a,b,c,d) ((NSRect){a,b,c,d})
-@class NSString, NSData, NSCharacterSet, NSNotification;
+@class NSArray, NSString, NSData, NSCharacterSet, NSNotification;
 @protocol NSApplicationDelegate @end
 @protocol NSWindowDelegate @end
 __attribute__((objc_root_class))
@@ -32,6 +32,7 @@ __attribute__((objc_root_class))
 -(instancetype)initWithData:(NSData*)data encoding:(NSUInteger)e;
 -(NSString*)stringByTrimmingCharactersInSet:(NSCharacterSet*)c;
 -(NSString*)stringByAppendingPathComponent:(NSString*)p;
+-(NSArray*)componentsSeparatedByString:(NSString*)sep;
 -(BOOL)hasPrefix:(NSString*)s;
 -(BOOL)isEqualToString:(NSString*)s;
 -(NSUInteger)length;
@@ -40,6 +41,7 @@ __attribute__((objc_root_class))
 +(instancetype)arrayWithObjects:(const id [])a count:(NSUInteger)n;
 -(NSUInteger)countByEnumeratingWithState:(void*)s objects:(id __unsafe_unretained *)o count:(NSUInteger)n;
 -(id)firstObject;
+-(id)lastObject;
 @end
 @interface NSBundle:NSObject
 +(instancetype)mainBundle;
