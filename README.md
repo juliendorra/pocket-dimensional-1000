@@ -124,3 +124,9 @@ Le test utilise les en-têtes Silvergear uniquement pour valider l’API. Il vé
 ## Caméra de terrain privée
 
 La [caméra de test](field/README.md) applique les deux moteurs à la même prise de vue. On peut comparer leurs tirages, corriger la suggestion de lieu issue du GPS et de l’heure, puis envoyer les photos et mesures aux archives privées pour de futurs essais. Le jeu public ne collecte aucune de ces données.
+
+## Licence
+
+Le code et la documentation d’origine du projet sont publiés sous [licence MIT](LICENSE), © 2026 Julien Dorra.
+
+**Tous les dumps de la caméra sont exclus**, y compris les copies intégrales ou partielles du micrologiciel d’usine, de la BootROM, de la mémoire flash et de la mémoire vive. Le projet n’accorde aucun droit sur ces données. Les logiciels et ressources de tiers conservent leurs licences et mentions d’origine.
