@@ -1,21 +1,10 @@
-"""Embedded in the Mac app. All arguments except the resource location are fixed."""
-import hashlib
-import io
-import os
-from pathlib import Path
+"""Camera-only mount handling. No USB transfer or privileged disk operation."""
 import plistlib
 import re
-import shlex
 import subprocess
 import sys
-import tempfile
-import zipfile
 
-ARCHIVE = 'c1aea07ab496bfa3e9a83d0bd8968dd04948a0d0a23d38b2194419b67ce829c2'
-ROOT = 'PD1000-497-WebUSB-Mac'
-BUILD = 'c9d650f3ea2dc15b'
 STOCK, WEBCAM, OTHER = (0x219, 0x3280), (0x1908, 0x3282), (0x1908, 0x3319)
-SAFE_PATH = '/usr/bin:/bin:/usr/sbin:/sbin'
 
 
 def nodes(obj):
@@ -211,6 +200,7 @@ def prepare(expected):
     if not expected or identity != expected:
         return 'CHANGED'
     if status == 'MOUNTED':
+        print('Démontage de la carte de la caméra / Unmounting camera disk', identity.split(':')[1], flush=True)
         disk = identity.split(':')[1]
         try:
             subprocess.run(['/usr/sbin/diskutil', 'unmountDisk', '/dev/'+disk],
@@ -223,256 +213,44 @@ def prepare(expected):
     return 'READY' if status == 'READY' else 'BUSY'
 
 
-# Applied only to the verified temporary desktop helper. The installer image
-# and all stock descriptor, ROM, build and read-back checks stay pinned.
-def adapt_host(folder):
-    def edit(path, replacements):
-        source = path.read_text()
-        for old, new in replacements:
-            if source.count(old) != 1:
-                raise ValueError(f'unexpected host code in {path.name}')
-            source = source.replace(old, new)
-        path.write_text(source)
-
-    edit(folder/'launch.py', [
-        ("lib=next((str(Path(p)/'libusb-1.0.dylib') for p in ['/opt/homebrew/lib','/usr/local/lib'] if (Path(p)/'libusb-1.0.dylib').is_file()),None)",
-         "lib=os.environ['KDC_LIBUSB']"),
-        ("seen=camusb.Direct().call('seen')",
-         "print('PD_STEP ENUM',flush=True)\nseen=camusb.Direct().call('seen')"),
-    ])
-    edit(folder/'tools'/'camusb.py', [
-        ('        device, config, strings = self.info([3])',
-         "        print('PD_STEP DESCRIPTORS',flush=True)\n        device, config, strings = self.info([3])"),
-        ('        self.claim()\n        ident = self.inquiry()',
-         "        print('PD_STEP CLAIM',flush=True)\n        self.claim()\n        print('PD_STEP INQUIRY',flush=True)\n        ident = self.inquiry()"),
-        ('                dev.detach_kernel_driver(intf.bInterfaceNumber)',
-         "                print('PD_STEP DETACH',flush=True)\n                dev.detach_kernel_driver(intf.bInterfaceNumber)"),
-        ('            util.claim_interface(dev, intf.bInterfaceNumber)',
-         '            claim_after_unmount(dev, util, intf.bInterfaceNumber, self.usb.core.USBError)'),
-        ('class Direct:', CLAIM_HELPER+'\nclass Direct:'),
-        ("        print('sending 0xDA", "        print('PD_STEP HANDOFF',flush=True)\n        print('sending 0xDA"),
-    ])
+PROBLEMS = {
+    'ABSENT': 'Connectez la caméra allumée en mode stockage USB. / Connect the powered camera in USB storage mode.',
+    'MULTIPLE': 'Branchez une seule caméra. / Connect just one camera.',
+    'CHECK_SCREEN': 'Vérifiez l’écran. Jeu ou READY déjà affiché ? Utilisez WebUSB. / Check the screen. For a game or READY use WebUSB.',
+    'WEBCAM': 'Mode webcam. Éteignez la caméra et vérifiez la carte FAT32. / Webcam mode. Power off and check the FAT32 card.',
+    'AMBIGUOUS': 'Plusieurs disques possibles. / Camera disk is ambiguous.',
+    'CHANGED': 'La caméra ou le disque a changé. / Camera or disk changed.',
+    'BUSY': 'Fermez les fichiers de la carte. / Close any open files on the card.',
+    'MANUAL_MOUNTED': 'Démontez les volumes de la caméra sans éjecter. / Unmount the camera volumes without ejecting.',
+}
 
 
-CLAIM_HELPER = """
-def claim_after_unmount(dev, util, iface, usb_error):
-    if (dev.idVendor, dev.idProduct) != IDS['stock']:
-        return util.claim_interface(dev, iface)
-    print('PD_STEP CLAIM', flush=True)
-    for delay in (0, .15, .35, .65):
-        if delay:
-            time.sleep(delay)
-        try:
-            return util.claim_interface(dev, iface)
-        except usb_error as exc:
-            # Retry only LIBUSB_ERROR_BUSY on this same verified stock
-            # device. No second detach, INQUIRY, loader or RAM command.
-            if getattr(exc, 'backend_error_code', None) != -6 or delay == .65:
-                raise
-"""
-
-
-def load_result(code, log):
-    if code == 0 and 'VERIFIED: First installer in RAM, build ' + BUILD in log:
-        return 'RAM_OK'
-    if 'starting the image' in log or 'Launch sent' in log:
-        return 'UNCONFIRMED'
-    if 'stock USB descriptors differ' in log or 'not a Buildwin' in log:
-        return 'WRONG'
-    if 'libusb not found' in log or 'No backend available' in log:
-        return 'LIBUSB'
-    if 'loader did not become usable' in log:
-        return 'LOADER_FAILED'
-    if 'read-back mismatch' in log:
-        return 'VERIFY_FAILED'
-    if 'PD_STEP HANDOFF' in log or 'sending 0xDA' in log:
-        return 'UNCONFIRMED'
-    if 'No launch attempted' in log:
-        for hint, state in [('Multiple matching devices', 'MULTIPLE'), ('Webcam mode', 'WEBCAM'),
-                            ('Loader or running application', 'CHECK_SCREEN')]:
-            if hint in log:
-                return state
-    if 'Access denied' in log or 'Operation not permitted' in log or 'Permission denied' in log:
-        return 'USB_DENIED'
-    if 'Resource busy' in log or 'Device or resource busy' in log:
-        return 'USB_BUSY'
-    if 'No launch attempted' in log and 'no matching USB IDs' in log:
-        return 'USB_MISSING'
-    if 'No launch attempted' in log or 'nothing was changed on the camera' in log:
-        return 'USB_FAILED'
-    return 'UNCONFIRMED'
-
-
-def report_load(code, log):
-    status = load_result(code, log)
-    if status == 'RAM_OK':
-        return status
-    steps = re.findall(r'^PD_STEP ([A-Z]+)$', log, re.M)
-    step = steps[-1] if steps else 'USB'
-    if 'PD_STEP HANDOFF' in log:
-        step = 'LOADER'
-    if 'starting the image' in log or 'Launch sent' in log:
-        step = 'APP'
-    elif 'read-back mismatch' in log or 'STOPPED before the image' in log:
-        step = 'RAM'
-    # Keep one relevant protocol error, never paths, traceback, USB serials,
-    # registry dumps, environment or authorization output.
-    lines = [line.strip() for line in log.splitlines() if line.strip()]
-    message = ''
-    for line in reversed(lines):
-        if line.startswith(('nothing was changed', 'No launch attempted', 'PD_STEP ', 'the camera returns')):
-            continue
-        if '[Errno ' in line:
-            line = line[line.index('[Errno '):]
-        if line.startswith(('[Errno ', 'stock USB descriptors differ', 'not a Buildwin',
-                            'no SCSI mass-storage interface', 'the loader did not become usable',
-                            'short data', 'short command', 'bad status', 'camera not found in stock',
-                            'Mac cannot see a matching camera', 'More than one camera',
-                            'Multiple matching devices', 'Webcam mode', 'Loader or running application',
-                            'Access denied', 'Resource busy', 'Device or resource busy',
-                            'bad request for info:', 'bad request for claim:', 'bad request for cmd:',
-                            'USBError:', 'libusb:', 'The device has no langid', 'Unknown USB mode', 'libusb •')):
-            message = line.split(' on the bus:')[0].split('; on the bus:')[0]
-            if '/' in message or '|' in message:
-                message = ''
-            break
-    return status+'|'+step+' · '+(message[:104] or status)
-
-
-def checked(path):
-    if path.stat().st_size > 1024 * 1024:
-        raise ValueError('kit size')
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != ARCHIVE:
-        raise ValueError('kit integrity')
-    return data
-
-
-def execute(path, write, expected=None, verbose=False):
-    data = checked(path)
-    lib = path.parent / 'Runtime/lib/libusb-1.0.dylib'
-    if sys.platform == 'darwin' and (lib.exists() or write):
-        import ctypes
-        try:
-            ctypes.CDLL(str(lib)).libusb_init
-        except (OSError, AttributeError):
-            return 'LIBUSB'
-    with tempfile.TemporaryDirectory(dir='/private/tmp' if sys.platform == 'darwin' else None) as tmp:
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            archive.extractall(tmp)
-        folder = Path(tmp) / ROOT
-        adapt_host(folder)
-        args = [sys.executable, '-I', '-B', '-S', str(folder / 'launch.py')]
-        if write:
-            if sys.platform != 'darwin' or os.geteuid() != 0:
-                return 'AUTH'
-            try:
-                ready = prepare(expected)
-            except (OSError, ValueError, subprocess.SubprocessError, plistlib.InvalidFileException):
-                return 'UNKNOWN_DISK'
-            if ready != 'READY':
-                return ready
-            # Give Disk Arbitration time to settle, then recheck before opening USB.
-            import time
-            time.sleep(.65)
-            state, current = snapshot()
-            if expected.startswith('usb:'):
-                if not ((state == 'MANUAL' and current == expected) or (state == 'READY' and 'usb:'+current.partition(':')[0] == expected)):
-                    return 'CHANGED'
-            elif state != 'READY' or current != expected:
-                return 'CHANGED'
-        result = subprocess.run(args + ['--ram' if write else '--dry-run'], cwd=folder,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                env={'PATH': SAFE_PATH, 'LANG': 'en_US.UTF-8', 'KDC_LIBUSB': str(lib)})
-        log = result.stdout.decode(errors='replace')
-        if not write:
-            return 'CHECKED' if result.returncode == 0 and 'dry run:' in log else 'CHECK_FAILED'
-        if verbose:
-            print(log.rstrip(), flush=True)
-        return report_load(result.returncode, log)
-
-
-def authorize(path, source, expected):
-    cmd = shlex.join(['/usr/bin/env', '-i', 'PATH=' + SAFE_PATH, 'LANG=en_US.UTF-8',
-                      sys.executable, '-I', '-S', '-B', '-c', source, 'authorized', str(path), expected])
-    prompt = '''on run argv
-    try
-        return do shell script (item 1 of argv) with administrator privileges
-    on error errText number errNumber
-        if errNumber is -128 then return "CANCELLED"
-        if errNumber is -60005 then return "AUTH"
-        return "UNCONFIRMED"
-    end try
-end run'''
-    result = subprocess.run(['/usr/bin/osascript', '-e', prompt, cmd], capture_output=True)
-    return result.stdout.decode(errors='replace').strip() if result.returncode == 0 else 'UNCONFIRMED'
-
-
-def terminal(path):
-    # Terminal is explicit, never an automatic second launch. The elevated
-    # process repeats all kit, device identity and mount checks.
-    if sys.platform != 'darwin' or not sys.stdin.isatty() or os.geteuid() == 0:
-        return 'CHECK_FAILED'
-    preflight = execute(path, False)
-    if preflight != 'CHECKED':
-        return preflight
+def preflight():
     state, identity = snapshot()
-    print('PD1000 • Mac 1.5 • RC1 • 211646 / 856015 •', state)
-    if state not in ('READY','MOUNTED','MANUAL'):
-        return state
-    print('Caméra sur écran USB d’origine uniquement. Batterie chargée, deux sauvegardes identiques.')
-    print('Stock USB screen only. Fully charged camera, two matching backups. Close all card files.')
+    if state not in ('READY', 'MOUNTED', 'MANUAL'):
+        print(PROBLEMS[state])
+        return 1
     if state == 'MANUAL':
-        print('Confirmez que les volumes de la caméra sont déjà démontés. Sinon, annulez.')
-        print('Confirm that the camera volumes are already unmounted. If unsure, cancel.')
-    elif state == 'MOUNTED':
-        print('Démontage de la caméra uniquement. Only the camera disk will be unmounted.')
-    print('BACK à STOCK OK annule sans écrire. PRINT puis déclencheur remplace le logiciel.')
-    print('BACK at STOCK OK cancels. PRINT then SHUTTER replaces stock firmware. A power cut can brick the camera.')
-    if input('Tapez RAM pour charger / Type RAM to load, Return cancels > ').strip() != 'RAM':
-        return 'CANCELLED'
-    code = subprocess.call(['/usr/bin/sudo', '--', '/usr/bin/env', '-i', 'PATH='+SAFE_PATH,
-                            'LANG=en_US.UTF-8', sys.executable, '-I', '-B', '-S',
-                            str(Path(__file__).resolve()), 'terminal-authorized', str(path), identity])
-    return 'Fin du test / End of test' if code == 0 else 'Authorization or helper failed'
-
-
-def main():
-    action, path = sys.argv[1:3]
-    path = Path(path).resolve()
-    if action == 'terminal':
-        return terminal(path)
-    if action == 'terminal-authorized':
-        return execute(path, True, sys.argv[3], verbose=True)
-    if action == 'authorized':
-        return execute(path, True, sys.argv[3])
-    if action not in ('check', 'load', 'manual'):
-        return 'CHECK_FAILED'
-    if not (path.parent / 'Runtime/lib/libusb-1.0.dylib').is_file():
-        return 'LIBUSB'
-    result = execute(path, False)
-    if result != 'CHECKED':
-        return result
-    try:
-        result, identity = snapshot()
-    except (OSError, ValueError, subprocess.SubprocessError, plistlib.InvalidFileException):
-        return 'UNKNOWN_DISK'
-    if action == 'manual':
-        if result == 'MANUAL':
-            return authorize(path, sys.argv[3], identity)
-        if result == 'MOUNTED':
-            return 'BUSY'
-        if result == 'READY':
-            return authorize(path, sys.argv[3], 'usb:'+identity.partition(':')[0])
-        return result
-    if result not in ('READY', 'MOUNTED') or action == 'check':
-        return result
-    return authorize(path, sys.argv[3], identity)
+        print('Disque non identifié. Démontez uniquement les volumes de la caméra dans Utilitaire de disque, sans éjecter.')
+        print('Disk unknown. In Disk Utility unmount only the camera volumes without ejecting.')
+        if input('Volumes démontés ? / Already unmounted? [o/y, Return cancels] ').strip().lower() not in ('o','y'):
+            return 1
+    print('Accès USB · Mot de passe du Mac (saisie invisible) / Mac password for USB (typing is hidden)', flush=True)
+    if subprocess.call(['/usr/bin/sudo', '-v']):
+        return 1
+    state = prepare(identity)
+    if state != 'READY':
+        print(PROBLEMS[state])
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
     try:
-        print(main())
-    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile,
-            plistlib.InvalidFileException, TypeError):
-        print('UNCONFIRMED' if sys.argv[1] in ('authorized', 'terminal-authorized', 'load', 'manual') else 'CHECK_FAILED')
+        if sys.platform != 'darwin' or not sys.stdin.isatty() or sys.argv[1:]:
+            sys.exit(1)
+        sys.exit(preflight())
+    except (KeyboardInterrupt, EOFError):
+        sys.exit('Interrompu / Interrupted. Vérifiez la caméra. / Check the camera screen.')
+    except READ_ERRORS as error:
+        sys.exit(f'Erreur Mac / Mac error · {error}')

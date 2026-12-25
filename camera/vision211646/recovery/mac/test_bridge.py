@@ -96,13 +96,6 @@ class Camera(unittest.TestCase):
             self.assertEqual(bridge.snapshot(),(status,None))
         self.run.assert_not_called()
 
-    def test_load_guard(self):
-        with patch.object(bridge,'execute',return_value='CHECKED'), patch.object(bridge,'authorize') as auth, \
-             patch('bridge.Path.is_file',return_value=True), patch.object(bridge.sys,'argv',['app','load','Kit.zip','src']):
-            self.media.clear()
-            self.assertEqual(bridge.main(),'MANUAL')
-            auth.assert_not_called()
-
     def test_unmounted_does_not_depend_on_diskutil_metadata(self):
         self.info.clear()
         self.assertEqual(bridge.prepare(self.identity),'READY')
@@ -137,15 +130,6 @@ class Camera(unittest.TestCase):
         self.service[0]['locationID']=100
         self.assertEqual(bridge.snapshot(),('READY','100:disk11'))
 
-    def test_manual_requires_separate_action(self):
-        self.media.clear()
-        with patch.object(bridge,'execute',return_value='CHECKED'), patch.object(bridge,'authorize',return_value='RAM_OK') as auth, \
-             patch('bridge.Path.is_file',return_value=True), patch.object(bridge.sys,'argv',['app','manual','Kit.zip','src']):
-            self.assertEqual(bridge.main(),'RAM_OK')
-            self.assertEqual(auth.call_args.args[-1],'usb:34')
-            self.assertEqual(bridge.prepare('usb:34'),'READY')
-        self.run.assert_not_called()
-
     def test_manual_cannot_unmount_or_ignore_visible_mount(self):
         self.assertEqual(bridge.prepare('usb:34'),'READY')
         self.mounts+=b'/dev/disk11s1 on /Volumes/CAM (msdos)\n'
@@ -160,85 +144,44 @@ class Camera(unittest.TestCase):
         self.assertEqual(bridge.prepare('usb:34'),'CHANGED')
         self.run.assert_not_called()
 
-    def test_verification(self):
-        success='VERIFIED: First installer in RAM, build '+bridge.BUILD
-        self.assertEqual(bridge.load_result(0,success),'RAM_OK')
-        for code,log in [(1,success),(0,'starting the image'),(0,'VERIFIED')]:
-            self.assertEqual(bridge.load_result(code,log),'UNCONFIRMED')
-        self.assertEqual(bridge.load_result(1,'read-back mismatch'),'VERIFY_FAILED')
-        self.assertEqual(bridge.load_result(1,'No launch attempted.'),'USB_FAILED')
-        self.assertEqual(bridge.load_result(1,'the loader did not become usable'),'LOADER_FAILED')
+    @patch('bridge.subprocess.call')
+    def test_auth_cancel_does_not_unmount(self, call):
+        self.mounts+=b'/dev/disk11 on /Volumes/CARD (msdos)\n'
+        call.return_value = 1
+        self.assertNotEqual(bridge.preflight(), 0)
+        call.assert_called_once_with(['/usr/bin/sudo', '-v'])
+        self.run.assert_not_called()
 
+    @patch('bridge.subprocess.call')
+    def test_disconnect_during_auth(self, call):
+        def change(*args):
+            self.camera['IORegistryEntryID']=793
+            return 0
+        call.side_effect=change
+        self.assertNotEqual(bridge.preflight(), 0)
+        self.run.assert_not_called()
 
+    @patch('bridge.subprocess.call',return_value=0)
+    def test_manual_cancellation(self, call):
+        self.media.clear()
+        with patch('builtins.input',return_value=''):
+            self.assertNotEqual(bridge.preflight(), 0)
+        call.assert_not_called()
+        with patch('builtins.input',return_value='o'):
+            self.assertEqual(bridge.preflight(), 0)
+        call.assert_called_once()
+        self.run.assert_not_called()
 
-class Transfer(unittest.TestCase):
-    def test_failed_claim(self):
-        for detail,status in (('[Errno 16] Resource busy','USB_BUSY'),
-                              ('[Errno 13] Access denied (insufficient permissions)','USB_DENIED'),
-                              ('[Errno 19] No such device','USB_FAILED')):
-            log = f'PD_STEP DESCRIPTORS\nPD_STEP CLAIM\n{detail}\nnothing was changed on the camera'
-            self.assertEqual(bridge.report_load(1,log),status+'|CLAIM · '+detail)
+    @patch('bridge.subprocess.call',return_value=0)
+    def test_no_password_for_wrong_device(self, call):
+        for devices in ([], [self.camera]*2, [dict(idVendor=0x1908,idProduct=0x3319)]):
+            self.usb=devices
+            self.assertNotEqual(bridge.preflight(), 0)
+        call.assert_not_called()
+        self.run.assert_not_called()
 
-    def test_isolate_diagnostics(self):
-        log = 'PD_STEP ENUM\nFile "/Users/private/secret.py"\nNo launch attempted.'
-        self.assertEqual(bridge.report_load(1,log),'USB_FAILED|ENUM · USB_FAILED')
-        log = 'PD_STEP ENUM\nMac cannot see a matching camera\nNo launch attempted.'
-        self.assertTrue(bridge.report_load(1,log).startswith('USB_FAILED|ENUM'))
-        log = 'PD_STEP ENUM\nlibusb • no matching USB IDs\nNo launch attempted.'
-        self.assertTrue(bridge.report_load(1,log).startswith('USB_MISSING|ENUM'))
-
-    def test_mode_changed_before_claim(self):
-        for message,status in [('Multiple matching devices','MULTIPLE'),('Webcam mode','WEBCAM'),
-                               ('Loader or running application','CHECK_SCREEN')]:
-            self.assertEqual(bridge.load_result(1,message+'\nNo launch attempted.'),status)
-        note='bad request for info: The device has no langid'
-        self.assertIn(note,bridge.report_load(1,'PD_STEP DESCRIPTORS\n'+note+'\nnothing was changed on the camera'))
-
-    def test_after_handoff_never_offer_second_attempt(self):
-        for stage in ('PD_STEP HANDOFF','sending 0xDA','starting the image'):
-            log=stage+'\n[Errno 16] Resource busy\nnothing was changed on the camera'
-            self.assertTrue(bridge.report_load(1,log).startswith('UNCONFIRMED|'))
-
-    def test_only_repeat_busy_claim_on_stock(self):
-        from unittest.mock import Mock
-        import types
-        class Failure(Exception):
-            def __init__(self,code):
-                self.backend_error_code=code
-        for codes,vid,pid,count in [([-6,-6,0],*bridge.STOCK,3),([-6]*5,*bridge.STOCK,4),
-                                     ([-3],*bridge.STOCK,1),([-6],*bridge.OTHER,1)]:
-            env={'IDS':{'stock':bridge.STOCK},'time':Mock(),'print':Mock()}
-            exec(bridge.CLAIM_HELPER,env)
-            dev=types.SimpleNamespace(idVendor=vid,idProduct=pid)
-            util=Mock()
-            util.claim_interface.side_effect=[Failure(c) if c else None for c in codes]
-            try:
-                env['claim_after_unmount'](dev,util,4,Failure)
-            except Failure:
-                self.assertNotEqual(codes[count-1],0)
-            else:
-                self.assertEqual(codes[count-1],0)
-            self.assertEqual(util.claim_interface.call_count,count)
-            self.assertEqual(env['time'].sleep.call_count,count-1)
-
-    def test_terminal_requires_confirmation_and_reuses_camera_identity(self):
-        from pathlib import Path
-        with patch.object(bridge.sys,'platform','darwin'), patch.object(bridge.sys.stdin,'isatty',return_value=True), \
-             patch.object(bridge.os,'geteuid',return_value=501), patch.object(bridge,'execute',return_value='CHECKED'), \
-             patch.object(bridge,'snapshot',return_value=('READY','34:disk11')) as snapshot, \
-             patch.object(bridge.subprocess,'call',return_value=0) as call, patch('builtins.print'), \
-             patch('builtins.input',side_effect=['','RAM']):
-            kit=Path('Kit.zip')
-            self.assertEqual(bridge.terminal(kit),'CANCELLED')
-            call.assert_not_called()
-            snapshot.return_value=('MULTIPLE',None)
-            self.assertEqual(bridge.terminal(kit),'MULTIPLE')
-            call.assert_not_called()
-            snapshot.return_value=('READY','34:disk11')
-            bridge.terminal(kit)
-            call.assert_called_once()
-            self.assertEqual(call.call_args.args[0][-3:],['terminal-authorized','Kit.zip','34:disk11'])
-
-
-if __name__ == '__main__':
-    unittest.main()
+    @patch('bridge.subprocess.call',return_value=0)
+    def test_ready(self, call):
+        self.assertEqual(bridge.preflight(),0)
+        call.assert_called_once_with(['/usr/bin/sudo','-v'])
+        self.run.assert_not_called()

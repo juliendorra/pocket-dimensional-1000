@@ -509,3 +509,11 @@ Consolidated the four boot stages, complete NOR layout, update scope, interrupti
 ## 211646 · Follow-up on the first RC1 installation
 
 Recorded [Jonathan Perret’s reply](https://github.com/juliendorra/pocket-dimensional-1000/issues/1#issuecomment-8038672273) and its [implications for first installation, updates and recovery](camera/vision211646/recovery/PERMANENT.md#follow-up-from-jonathan-perret). Checked the updater’s erase-before-write path and reran the discovery journal host tests. All 9,731 simulated interruption points passed. No firmware or hardware changes. The next open question is whether a real 211646 selects a raw SD boot image at reset.
+
+## Mac first installation · return to Terminal
+
+On the original USB storage screen the owner reported a failure after administrator approval with Mac 1.4. Version 1.5 narrowed it to CLAIM with “Other error”. Two sites logged CLAIM, so the exact libusb call and cause remain unknown. No successful RAM handoff was reported. The app used AppleScript authorization, a bundled interpreter and library, and temporary edits to the USB helper. Even its Terminal fallback inherited those edits.
+
+Retired the native launcher from the download. [Install.command](camera/vision211646/recovery/mac/README.md) restores the original isolated Python launch under sudo and prefers the original Python and Homebrew libusb paths. The original host transfer code, RAM image and ROM reference are checked against the working archive. A separate fallback changes only the library lookup for Macs without Homebrew libusb. The host still checks the camera identity again after authentication and only unmounts a matched camera disk. No retries after transfer failure. These changes do not affect the resident updater or games.
+
+Offline and simulated checks cannot reproduce Mac USB ownership. Validate first with BACK at STOCK OK on an unmodified 211646 with 856015 NOR.

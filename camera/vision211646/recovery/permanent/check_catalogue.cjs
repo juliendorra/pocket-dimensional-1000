@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2],'utf8');
 assert.equal((html.match(/<a [^>]*download=/g)||[]).length,1);
-assert(html.includes('href="https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip?v=1.5" download="PD1000-First-Install-Mac.zip"'));
+assert(html.includes('href="https://pd1000-update.juliendorra.chatgpt.site/PD1000-First-Install-Mac.zip?v=2.0" download="PD1000-First-Install-Mac.zip"'));
 assert(html.indexOf('id="macDownload"')<html.indexOf('<details id="first"'));
 assert.doesNotMatch(html,/First-Install\.command|Check-USB\.command/);
 class Element {
@@ -41,10 +41,10 @@ navigator.usb.requestDevice=async()=>({
 `);
 (async()=>{
  assert.match(fields.macDownload.textContent,/Télécharger pour Mac/);
- assert.match(fields.step2.textContent,/Charger en RAM/);
+ assert.match(fields.step2.textContent,/Install\.command.*uniquement le disque de la caméra.*RAM/);
  run("$('lang').onclick()");
  assert.match(fields.macDownload.textContent,/Download for Mac/);
- assert.match(fields.step2.textContent,/Load into RAM.*unmounts/);
+ assert.match(fields.step2.textContent,/Install\.command.*unmounts only the camera disk.*RAM/);
  assert.match(fields.macRequirements.textContent,/Python and libusb are included/);
  assert.match(fields.stockFor.textContent,/211646.*856015/);
  run("$('lang').onclick()");

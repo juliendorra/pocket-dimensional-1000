@@ -96,9 +96,11 @@ The current [cold-start Hunt game](#current-game-build) remembers the first succ
 
 ## One-time Mac path
 
-The public [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site) offers one [Mac app](../mac/README.md) for stock cameras. Read the guide, close any files on the camera card and select **Load into RAM**. Mac 1.4 includes Python and libusb. It checks the camera automatically and asks macOS to unmount only its volumes if necessary. If macOS cannot map the disk, confirm a manual unmount in the app only after verifying the camera volumes are unmounted. The app bundles the same pinned RC1 kit as the command-line route below. The camera screen confirms the outcome. If your camera already shows READY or a PD1000 game, skip this section.
+For a stock camera, download the [Terminal installer](../mac/README.md) from the [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site). If the camera already shows READY or a PD1000 game, skip this section.
 
-### Command-line kit
+Charge the camera fully and keep two matching flash backups. Insert a backed-up FAT32 card with power off. Connect one camera, turn it on and close any files on its card. Unzip and double-click **Install.command**. Enter the Mac administrator password in Terminal. The script checks the camera again and unmounts only the identified camera disk if mounted. If disk mapping fails, confirm only after manually unmounting the camera volumes without ejecting. The transfer loads RC1 into RAM. At STOCK OK, BACK cancels without writing. PRINT then SHUTTER authorizes permanent replacement. Keep power connected. Wait for INSTALLED before restarting.
+
+### Original RC1 archive
 
 The launcher needs Python 3.9+, libusb and an accepted backed-up FAT32 card for the stock USB storage route. Power off before inserting or removing a card. Charge the battery, use stable USB power and keep the Mac awake. Connect only this camera. Verify 0219:3280 with Check-USB.command. Unmount its volumes in Disk Utility without ejecting the device. Never interrupt a transfer.
 
