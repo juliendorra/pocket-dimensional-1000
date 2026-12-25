@@ -4,7 +4,7 @@
 
 ## What WebUSB replaces
 
-**An ordinary RC1 WebUSB installation replaces stage 4 only.** A `.pd2` contains an application descriptor and payload. The [browser](page.html) stages the package in RAM. The [resident updater](update.h) enforces the flash boundaries on the camera. Publishing a new browser page or selecting **Change game** by itself leaves flash unchanged.
+**An ordinary RC1 WebUSB installation replaces stage 4 only.** A `.pd2` contains an application descriptor and payload. The [browser](page.html) stages the package in RAM. The [resident updater](update.h) enforces the flash boundaries on the camera. Publishing a new browser page or selecting **Update or change game** by itself leaves flash unchanged.
 
 ### 1. The four boot stages
 
@@ -38,7 +38,7 @@ The payload can occupy about 90.8% of the chip. Its maximum size is 1,904,640 by
 | Game catalogue, browser instructions and automatic reconnection attempts | Hosted page update, no camera write |
 | Startup SHUTTER timing, recovery menu, READY shutdown gauge and updater USB descriptors | Stage 3, outside the ordinary update path |
 
-For example, the game can change its own USB name. On **Change game**, control passes to RC1, which supplies its own name and serial descriptor. Updating the game alone cannot change what the browser sees in recovery mode.
+For example, the game can change its own USB name. On **Update or change game**, control passes to RC1, which supplies its own name and serial descriptor. Updating the game alone cannot change what the browser sees in recovery mode.
 
 ### 4. How installation and recovery work
 
@@ -65,7 +65,7 @@ The first installer replaces parts of the factory application. It keeps the orig
 
 ### Startup and WebUSB
 
-With a compatible game running, connect USB and open the [public updater](https://pd1000-update.juliendorra.chatgpt.site) in desktop Chrome or Edge. From the live viewfinder, click **Check camera**, select the game, then **Change game**. Keep the cable plugged in. The page tries to reconnect automatically. If the camera shows **PD1000 WEBUSB UPDATE** and **READY** while the page is still waiting, click **Reconnect camera** and select **JT5295 SDK Debug**. Choose a game and send it. Compare both codes on the camera before pressing SHUTTER to install. Wait for **VERIFIED RESTART** before switching off. Entering the updater alone leaves the current installation intact.
+With a compatible game running, connect USB and open the [public updater](https://pd1000-update.juliendorra.chatgpt.site) in desktop Chrome or Edge. From the live viewfinder or the new Panorama preview, click **Check camera**, select the game, then **Update or change game**. Keep the cable plugged in. The page tries to reconnect automatically. If the camera shows **PD1000 WEBUSB UPDATE** and **READY** while the page is still waiting, click **Reconnect camera** and select **JT5295 SDK Debug**. Choose a game and send it. Compare both codes on the camera before pressing SHUTTER to install. Wait for **VERIFIED RESTART** before switching off. Entering the updater alone leaves the current installation intact.
 
 **Browser permission.** After a successful switch request the page watches for up to eight seconds using WebUSB connection events and `getDevices()`. This API lists only devices the site can already access. The game and RC1 have no USB serial, so Chrome may revoke the grant on detach. Only a user gesture can open the chooser again. The manual option is available throughout the search.
 
@@ -75,7 +75,7 @@ Automatic selection requires one matching camera before the switch, a fresh devi
 
 **RC1 handoff.** The installed release build keeps the bounded receiver marker and advertises `return_to_updater` in APXD INFO. The page checks the known game build and capability twice. Operation 16 command 5 takes a nonzero 32-bit challenge and the exact 16 ASCII bytes of the running build ID. It accepts no address or executable data. The build ID and challenge correlate requests. They do not authenticate the host. A USB host with permission can request a return while idle. Writing a replacement still requires confirmation at the camera.
 
-The only accepted target is RC1 `51bd03acc6aec954`. The loader already copied its two segments into DDR starting at 0x02015600. The game checks SHA-256 over all 57,548 bytes before acknowledging. It only opens the command window at the viewfinder or a sensor failure, with printer supply, strobe and motor phases inactive. After the USB reply drains, it stops capture, shuts down peripherals, detaches USB and runs the SDK trampoline outside the game windows. The trampoline rebuilds those windows and starts RC1. No SD card, loader rewrite or BootROM command is involved. The browser requires a fresh identity check before enabling game transfer. A different recovery layout needs separate validation.
+The only accepted target is RC1 `51bd03acc6aec954`. The loader already copied its two segments into DDR starting at 0x02015600. The game checks SHA-256 over all 57,548 bytes before acknowledging. Panorama builds advertising `panorama_exit` allow switching from capture or preview regardless of the shot count. Opening RC1 clears the panorama in RAM. The page warns before the switch, including when a different game is selected. Earlier Panorama builds require 0/20 for this last update. The printer supply, strobe and motor phases must be inactive. After the USB reply drains, it stops capture, shuts down peripherals, detaches USB and runs the SDK trampoline outside the game windows. The trampoline rebuilds those windows and starts RC1. No SD card, loader rewrite or BootROM command is involved. The browser requires a fresh identity check before enabling game transfer. A different recovery layout needs separate validation.
 
 Older games and the separate RAM rehearsal can show **PD1000 USB TEST** after a late SHUTTER hold. This test checks a stream checksum and discards the bytes. RAM ONLY describes the test, even when Hunt launched from flash. When idle, hold POWER for three seconds to turn off and try the earlier gesture.
 

@@ -17,7 +17,7 @@ const ctx=vm.createContext({document:{documentElement:{},getElementById(id){retu
 const run=s=>vm.runInContext(s,ctx);
 run(html.split('<script>')[1].split('</script>')[0]);
 run(`
-let capable=false,badToken=false;
+let capable=false,badToken=false,panoramaExit=false;
 let active='a2f47d238f4efdaa', product='JT5295 SDK Debug',chunks=[],calls=[],corrupt=false;
 navigator.usb.requestDevice=async()=>({
  vendorId:0x1908,productId:0x3319,productName:product,open(){this.opened=true},close(){},claimInterface(){},
@@ -26,7 +26,7 @@ navigator.usb.requestDevice=async()=>({
  transferIn(){
  const p=this.packet, data=p.slice(24),cmd=word(p,12);
  let out;
- if(p[5]===0)out=new TextEncoder().encode(JSON.stringify({protocol:1,max_payload:4096,board:'vision-211646-jt5295',build_id:active,return_to_updater:capable?catalog.updater:undefined}));
+ if(p[5]===0)out=new TextEncoder().encode(JSON.stringify({protocol:1,max_payload:4096,board:'vision-211646-jt5295',build_id:active,panorama_exit:panoramaExit||undefined,return_to_updater:capable?catalog.updater:undefined}));
  else if(cmd===5){
  assert.equal(data.length,20);assert.equal(str(data.slice(4)),active);
  out=join(new TextEncoder().encode('PD1000-USB-RAM1\\0'),words(211646,1,word(data,0)^(badToken?1:0),0,0xffffffff,5));
@@ -63,9 +63,27 @@ navigator.usb.requestDevice=async()=>({
  await run("active='6426507d7f1e20f1';$('send').onclick()");
  assert.equal(run('phase'),'running');assert(!run('calls.includes(16)'));
  assert(fields.change.hidden);
+ // The old release must be able to install the new one. The warning
+ // is based on the running game, independent of the selected package.
+ await run("calls=[];capable=true;active='817b4d539102adcd';probe()");
+ assert.match(fields.probeStatus.textContent,/0\/20/);
+ await run("panoramaExit=true;active=catalog.apps.find(g=>g.slug==='panorama').id;probe()");
+ assert.equal(fields.change.textContent,'Update or change game');
+ assert.match(fields.probeStatus.textContent,/discard the current panorama/);
+ assert.doesNotMatch(fields.probeStatus.textContent,/0\/20/);
+ assert.equal(fields.probeStatus.dataset.kind,'warning');
+ run("$('lang').onclick()");
+ assert.equal(fields.change.textContent,'Mettre à jour ou changer de jeu');
+ assert.match(fields.probeStatus.textContent,/effacera le panorama en cours/);
+ assert.equal(run('calls.join()'),'0,0');
+ run("$('lang').onclick();panoramaExit=false");
+ await run("changeGame()");
+ assert.equal(run('lastProbe.kind'),'handoff');
+ assert.equal(run('calls.join()'),'0,0,0,16');
  await run("calls=[];capable=true;active=catalog.apps[0].id;probe()");
  assert(!fields.change.hidden);assert(fields.send.disabled);assert.equal(run('calls.join()'),'0');
- assert.match(fields.change.textContent,/Change game/);
+ assert.equal(fields.change.textContent,'Update or change game');
+ assert.doesNotMatch(fields.probeStatus.textContent,/panorama/i);
  await run("active=catalog.apps[1].id;changeGame()");
  assert.equal(run('lastProbe.kind'),'retry');assert.equal(run('calls.join()'),'0,0');
  await run("probe()");await run("badToken=true;changeGame()");

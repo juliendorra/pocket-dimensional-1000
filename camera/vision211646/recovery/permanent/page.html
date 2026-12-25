@@ -76,7 +76,7 @@ ol{margin:8px 0 14px}.game{display:grid;grid-template-columns:31% 1fr;padding:0;
 <main><nav><span id="n1"></span><span id="n2"></span><span id="n3"></span></nav>
 <section id="connect">
 <h1 id="title"></h1><p id="shortcut"></p><p id="probeStatus" role="status"></p>
-<p id="explain"></p><button id="probe"></button><button id="change" hidden></button><button id="browse"></button>
+<p id="explain"></p><button id="probe"></button><button id="change" aria-describedby="probeStatus" hidden></button><button id="browse"></button>
 <details id="readyHelp"><summary id="helpTitle"></summary><div id="startbox"><div><ol><li id="off"></li><li id="boot"></li><li id="tap"></li><li id="ready"></li></ol></div>
 <figure>
 <svg viewBox="-6 -24 230 198" fill="none" stroke="#16385d" stroke-width="2" aria-hidden="true">
@@ -171,7 +171,7 @@ function status(){
  $('probe').hidden=switching;
  $('change').hidden=!switching;
  $('change').disabled=busy;
- $('change').textContent=busy?t('Ouverture…','Opening…'):t('Changer de jeu','Change game');
+ $('change').textContent=busy?t('Ouverture…','Opening…'):t('Mettre à jour ou changer de jeu','Update or change game');
  $('probe').textContent=busy?t('Connexion…','Connecting…'):waiting?t('Reconnecter la caméra','Reconnect camera'):t('Vérifier la caméra','Check camera');
  $('explain').textContent=!usbOK()?unavailable():lastProbe?'':t('Dans la fenêtre USB, choisissez le jeu en cours ou « JT5295 SDK Debug ».','In the USB window, choose the running game or “JT5295 SDK Debug”.');
  $('explain').hidden=!$('explain').textContent;
@@ -234,6 +234,7 @@ function showIdentity(info,dev){
  lastProbe={kind:!valid?'wrong':id===catalog.updater?'ready':known?'game':'wrong',id,known};
  if(lastProbe.kind==='game' && info.return_to_updater===catalog.updater && dev){
    gameDevice=dev;lastProbe.kind='available';
+   if(known==='Panorama')lastProbe.panoramaExit=info.panorama_exit===true;
  }
  if(lastProbe.kind==='game')$('readyHelp').open=true;
  describeProbe();
@@ -249,11 +250,17 @@ function describeProbe(){
  if(!p)return;
  const msg={
  ready:t('Mise à jour prête. Choisissez un jeu, puis envoyez-le.','Updater ready. Choose a game and send it.'),
- available:t('Depuis le viseur, quittez le jeu pour ouvrir le mode de mise à jour. Aucun jeu ne sera installé à cette étape.','From the viewfinder, leave the game to open the updater. This step doesn’t install anything.'),
+ available:p.panoramaExit===true?
+   t('Ouvrir le mode de mise à jour effacera le panorama en cours, même si vous n’installez rien. Imprimez-le d’abord si vous souhaitez le garder.',
+     'Opening the updater will discard the current panorama, even if you install nothing. Print it first if you want a copy.'):
+   p.panoramaExit===false?
+   t('Votre version de Panorama exige encore 0/20. Imprimez le panorama si vous souhaitez le garder, puis appuyez sur Retour après le tirage ou annulez les vues dans le viseur. La nouvelle version supprime cette étape.',
+     'Your installed version of Panorama still requires 0/20. Print first if you want a copy, then press Back after printing or undo the shots in the viewfinder. The new version removes this step.'):
+   t('Depuis le viseur, quittez le jeu pour ouvrir le mode de mise à jour. Aucun jeu ne sera installé à cette étape.','From the viewfinder, leave the game to open the updater. This step doesn’t install anything.'),
  opening:t('Gardez la caméra branchée.','Keep the camera connected.'),
  watching:t('Recherche du mode de mise à jour… Gardez le câble branché. Si la caméra affiche READY et que la page reste ici, reconnectez-la avec le bouton ci-dessous.','Looking for the updater… Keep USB connected. If the camera shows READY and this page is still waiting, use the button below.'),
  handoff:t('Gardez le câble branché. Quand la caméra affiche WEBUSB UPDATE et READY, cliquez sur « Reconnecter la caméra » et choisissez « JT5295 SDK Debug ».','Keep USB connected. When the camera shows WEBUSB UPDATE and READY, click “Reconnect camera” and choose “JT5295 SDK Debug”.'),
- retry:t('Changement non confirmé. Si READY apparaît, vérifiez la caméra. Sinon, terminez le tirage ou revenez au premier viseur, puis vérifiez à nouveau.','Switch unconfirmed. If READY appears, check the camera. Otherwise finish printing or return to the first viewfinder, then check again.'),
+ retry:t('Changement non confirmé. Attendez la fin du tirage ou de la mise en route, puis vérifiez à nouveau la caméra.','Switch unconfirmed. Wait for printing or startup to finish, then check the camera again.'),
  game:t('Le jeu est ouvert. Pour le remplacer, redémarrez la caméra en suivant les étapes ci-dessous.','The game is running. To replace it, restart the camera using the steps below.'),
  wrong:t('Cette version ne permet pas la mise à jour. Vérifiez le modèle et cherchez READY sur la caméra.','This version cannot receive games. Check the model and look for READY on the camera.'),
  selecting:t('Sélectionnez la caméra.','Select your camera.'),
@@ -266,7 +273,7 @@ function describeProbe(){
  failed:t('Accès indisponible. Fermez les autres applications USB et vérifiez le mode.','Access unavailable. Close other USB apps and check the mode.')
  };
  $('shortcut').hidden=true;
- $('probeStatus').dataset.kind=p.kind;
+ $('probeStatus').dataset.kind=p.kind==='available'&&p.panoramaExit!==undefined?'warning':p.kind;
  $('probeStatus').textContent=[msg[p.kind],p.known&&p.known+' · '+p.id.toUpperCase(),p.error].filter(Boolean).join('\n');
 }
 // Look only for a newly enumerated updater after an acknowledged return.
@@ -390,7 +397,7 @@ function display(){
  $('n2').textContent=t('2  Jeu','2  Game');
  $('n3').textContent=t('3  Installation','3  Install');
  $('title').textContent=t('Connecter la caméra','Connect camera');
- $('shortcut').textContent=t('Branchez la caméra au Mac ou au PC. Laissez le jeu dans le viseur ou la caméra sur READY.','Connect the camera to your computer. Leave it on the live viewfinder or READY.');
+ $('shortcut').textContent=t('Branchez la caméra au Mac ou au PC. Vérifiez la caméra depuis le viseur, l’aperçu de Panorama ou l’écran READY.','Connect the camera to your computer. Check the camera from the viewfinder, Panorama preview or READY.');
  $('off').textContent=t('Débranchez le câble USB. Si la caméra est allumée, maintenez Marche / arrêt (A) pendant 3 secondes, puis relâchez-le pour l’éteindre.','Unplug USB. If the camera is on, hold Power (A) for 3 seconds, then release it to switch off.');
  $('boot').textContent=t('Rallumez la caméra avec le même bouton (A), puis relâchez-le.','Switch on with Power (A), then let go.');
  $('tap').textContent=t('Appuyez aussitôt sur le déclencheur du haut (B) pendant 1 seconde, écran encore noir. Relâchez-le.','Immediately hold the top shutter (B) for 1 second, then release it. Don’t wait for the screen to light up.');
