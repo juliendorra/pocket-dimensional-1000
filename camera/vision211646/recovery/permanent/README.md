@@ -53,6 +53,8 @@ These limits apply to the RC1 writer. A running application has hardware access.
 
 ### 5. Could we update stage 3?
 
+See the [replacement plan for every stage](REPLACEMENT.md) for the RC1 migration constraints, recovery copies and legacy compatibility.
+
 **Future design only.** RC1 has no command to replace itself. A separate maintenance program running from RAM could in principle update the selector and receiver. Possible uses include a stable USB serial shared by the game and updater, a redesigned READY screen, a shutdown gauge or a new update protocol.
 
 The selector checks the receiver’s digest, and the two share a 4 KiB erase sector. The current [in-game return path](switch.c) also checks the exact RC1 image. A maintenance release would need to keep those checks consistent and provide a way to restore recovery if an interrupted write disables USB startup. That failure could remove the very route used to repair a broken game. See the [RC1 review and outstanding hardware risks](../PERMANENT.md#still-unverified). The one-time factory installer is a separate operation.

@@ -517,3 +517,7 @@ On the original USB storage screen the owner reported a failure after administra
 Retired the native launcher from the download. [Install.command](camera/vision211646/recovery/mac/README.md) restores the original isolated Python launch under sudo and prefers the original Python and Homebrew libusb paths. The original host transfer code, RAM image and ROM reference are checked against the working archive. A separate fallback changes only the library lookup for Macs without Homebrew libusb. The host still checks the camera identity again after authentication and only unmounts a matched camera disk. No retries after transfer failure. These changes do not affect the resident updater or games.
 
 Offline and simulated checks cannot reproduce Mac USB ownership. Validate first with BACK at STOCK OK on an unmodified 211646 with 856015 NOR.
+
+## Maintenance after RC1
+
+Reviewed [replacement options across the boot chain](camera/vision211646/recovery/permanent/REPLACEMENT.md). The RC1 fixture confirms that the selector and USB receiver share the sector at 0x17000. Startup SHUTTER enters the same game-only receiver. Future recovery releases need a separate maintenance route and a fallback that survives a failed trial. The earliest writable boot code still needs independent restoration. This review changed no firmware.
