@@ -1,0 +1,3 @@
+[submodule "printer-cam"]
+	path = lib/printer-cam
+	url = https://github.com/juliendorra/printer-cam-lib.git

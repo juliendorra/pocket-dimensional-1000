@@ -22,10 +22,12 @@ if dock:
 if permanent:game.OUT=here.parent/'out/updater'
 if first:game.OUT=here.parent/"out/first"
 if audio:game.OUT=here.parent/('out/audio-link' if link else 'out/audio48')
-app=game.stage(Path(sys.argv[1]).resolve(),'landscape')
+app=game.stage(Path(sys.argv[1]).resolve(),'standalone' if solo else 'landscape')
 if sensor:
-    from permanent.sensor_boot import prepare as prepare_sensor
-    prepare_sensor(app)
+    import sensor_boot,release_game
+    from permanent.sensor_boot import prepare_splash
+    sensor_boot.prepare(app,'Hunt')
+    prepare_splash(app)
 if sensor and not print_check:
     # Only the installed Hunt build gets the two-sector discovery driver.
     from dock.build import edit
@@ -67,6 +69,12 @@ elif not sensor:
     m=m.replace('        bad = pst_check(&why);','        usb_gate();\n        bad = pst_check(&why);')
     assert m.count('usb_gate();')==1
     main.write_text(m)
+if sensor:
+    release_game.usb(app,'ticket.h',switch=not print_check)
+    subprocess.run(['make','-j4','PREFIX='+str(Path(sys.argv[2]).resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'+(' -DPD_PRINT_CHECK' if print_check else '')],cwd=app,check=True)
+    if not print_check:
+        release_game.package(app/'build/pd1000.manifest.json',game.OUT/'hunt.pd2')
+    sys.exit()
 sdk=app.parent/'appotech-sdk'
 debug=sdk/'src/debug.c'
 s=debug.read_text()
@@ -103,8 +111,5 @@ if permanent:
 if first:
     from permanent.prepare import first as prepare_first
     s=prepare_first(app,s)
-if sensor and not print_check:
-    from permanent.change_game import prepare as prepare_switch
-    s=prepare_switch(app,s,'ticket.h',here/'dock/verify.h')
 debug.write_text(s)
 subprocess.run(['make','-j4','PREFIX='+str(Path(sys.argv[2]).resolve()),'EXTRA_CFLAGS=-DPD_ZONE -DPD_COOPERATIVE'+(' -DPD_PRINT_CHECK' if print_check else '')],cwd=app,check=True)

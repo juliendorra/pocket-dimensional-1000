@@ -54,7 +54,7 @@ the card while powered or interrupt a transfer.
    with camera, select JT5295 SDK Debug, and wait for USB transfer
    verified and CRC OK. The data is discarded. Offline simulation
    alone does not check the camera. Record the result.
-7. Hold POWER for three seconds when idle. Next boot is stock.
+7. Hold POWER for 1.5 seconds and release when idle. Next boot is stock.
 
 """+s[s.index('Source and licensing'):]
         s=s.replace('camera/vision211646/landscape.', 'camera/vision211646/recovery.')

@@ -26,6 +26,21 @@ def read_only_spi(driver):
     return reader.replace(guard,guard+'&&info.jedec!=0x856015u')
 
 def stage(root,mode):
+    if mode in ('landscape','collection'):
+        import sys
+        sys.path.insert(0,str(PROJECT/'lib/printer-cam/tools'))
+        import camera
+        app=camera.stage(root,OUT,HERE.glob('*.h'),core=PROJECT/'core')
+        if mode=='collection':
+            mk=app/'Makefile'
+            mk.write_text(mk.read_text().replace('adc.c audio.c','adc.c audio.c spi.c'))
+            spi=OUT/'appotech-sdk/src/spi.c'
+            driver=spi.read_text()
+            spi.write_text(driver[:driver.index('int apx_spi_erase_sector')]+
+                           driver[driver.index('void apx_spi_shutdown'):driver.index('static uint32_t get32')])
+        return app
+    # Retain the original diagnostic and independent recovery inputs.
+
     sdk=root/'appotech-sdk'
     export(root,VPC,OUT,'printer5','dumps/stock-flash.bin','rust-sdk/pd1000/pd1000.ld')
     export(sdk,SDK,OUT/'appotech-sdk','boards','src','include','tools','third_party/fatfs')
@@ -59,7 +74,7 @@ def stage(root,mode):
         boot=boot.replace('    pst_snapshot(&found);','').replace('    apx_usb_init();','')
         s=s[:s.index('static void photo_show')].replace('    apx_debug_poll();','').replace('    lamp_check();','')
         (app/'main.c').write_text(s+'\n#include "'+mode+'.h"\n'+boot+'    probe();\n}\n')
-    if mode!='landscape':
+    if mode not in ('landscape','standalone'):
         spi=OUT/'appotech-sdk/src/spi.c'
         driver=spi.read_text()
         # Omit the SDK erase and USB flash command handlers entirely.
@@ -74,7 +89,7 @@ def stage(root,mode):
     m=m.replace('adc.c boot_marks.c','adc.c audio.c boot_marks.c').replace('$(BUILD)/sdk/adc.o\n','$(BUILD)/sdk/adc.o $(BUILD)/sdk/audio.o\n')
     m=m.replace('photo.c stubs.c','photo.c stubs.c hunt.c').replace('stock_loops.S printer_stock.h','stock_loops.S $(sort $(wildcard *.h)) printer_stock.h')
     m+='\n$(BUILD)/app/main.o: EXTRA_FILE_CFLAGS := -Wno-unused-function -Wno-unused-variable\n'
-    if mode!='landscape':m=m.replace('adc.c audio.c','adc.c audio.c spi.c')
+    if mode not in ('landscape','standalone'):m=m.replace('adc.c audio.c','adc.c audio.c spi.c')
     (app/'Makefile').write_text(m)
     return app
 if __name__=='__main__':

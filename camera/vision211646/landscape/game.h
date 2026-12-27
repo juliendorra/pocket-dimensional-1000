@@ -2,7 +2,7 @@
 #include <appotech/audio.h>
 #include "lcd.h"
 #include "sound.h"
-#define LANG(a,b) (fr?(a):(b))
+#include "controls.h"
 #define BANK __attribute__((section(".jpeg_buffer"),aligned(32)))
 static uint16_t rgb[320*240] BANK;
 static uint8_t scene[320*240] BANK;
@@ -10,47 +10,14 @@ static int16_t pcm[SOUND_SAMPLES] BANK;
 static unsigned fr=1, sound_ready, sound_on=1, strength, band;
 static uint32_t last_frame, charge, next_pulse;
 static int standing;
+#define PC_RGB565
+#include "panel.h"
+#include "hardware.h"
 static void play(unsigned cue){
     if(!sound_ready||!sound_on)return;
     apx_audio_stop();
     unsigned n=render_sound(pcm,cue,strength);
-    apx_audio_play(pcm,2*n,SOUND_RATE);
-}
-// Four 8-bit components summed in each 10-bit lane cannot carry into
-// the next lane. Keep the original RGB565 rounding before NV21 averaging.
-static uint32_t components[65536] BANK;
-static void init_panel(void){
-    for(unsigned p=0;p<65536;p++){
-        unsigned r=(p>>11)*255/31,g=((p>>5)&63)*255/63,b=(p&31)*255/31;
-        unsigned l=(77*r+150*g+29*b+128)>>8;
-        components[p]=l|(r<<10)|(b<<20);
-        if(!(p&4095))poll();
-    }
-}
-static void present(void){
-    display_idle();
-    if(apx_display_status()!=APX_DISPLAY_READY)return;
-    for(unsigned y=0;y<240;y+=2){
-        for(unsigned x=0;x<320;x+=2){
-            const uint16_t *src=rgb+y*320+x;
-            uint32_t a=components[src[0]],b=components[src[1]];
-            uint32_t c=components[src[320]],d=components[src[321]];
-            uint8_t *out=panel_frame+(318-x)*PANEL_PITCH+y;
-            out[PANEL_PITCH]=a;out[0]=b;
-            out[PANEL_PITCH+1]=c;out[1]=d;
-            uint32_t sum=a+b+c+d;
-            int lum=sum&1023,red=(sum>>10)&1023,blue=sum>>20;
-            unsigned k=PANEL_H*PANEL_PITCH+(159-x/2)*PANEL_PITCH+y;
-            panel_frame[k]=128+(red-lum)*182/1024;
-            panel_frame[k+1]=128+(blue-lum)*144/1024;
-        }
-        if(!(y%16))poll();
-    }
-    apx_display_blit_nv21(0,0,PANEL_W,PANEL_H,panel_frame,panel_frame+PANEL_PITCH*PANEL_H,PANEL_PITCH);
-}
-static void center(int y,const char *s,int ink){label(rgb,160-6*(int)strlen(s),y,s,ink);}
-static void notice(const char *s){
-    box(rgb,0,0,320,240,0x44);center(112,s,0xbfe9);present();display_idle();
+    pc_play(pcm,n,SOUND_RATE);
 }
 static uint32_t dot_time;
 static unsigned dots;
@@ -139,7 +106,7 @@ static int game_frame(const uint8_t *src){
 }
 static void game_init(void){
     init_panel();
-    if(!apx_audio_init()){apx_audio_volume(70);sound_ready=1;}
+    sound_ready=pc_audio_open(70);
     printf("PD1000 indexless %s\n",APX_BUILD_ID);
 }
 #include "ticket.h"

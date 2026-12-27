@@ -118,8 +118,7 @@ static void analysis(void){
     /* PRINT is the bottom button immediately to the right of the LCD. */
     const char *action=LANG("IMPRIMER","PRINT");
     label_step(rgb,278-11*(int)strlen(action),216,action,0xbfe9,11);
-    box(rgb,284,221,26,5,0xbfe9);
-    for(int i=0;i<10;i++)box(rgb,299+i,213+i,6,21-2*i,0xbfe9);
+    icon(292,214,KEY_PRINT);
     present();display_idle();
 }
 #include "slip_layout.h"
@@ -166,7 +165,7 @@ static void capture_game(void){
 #ifdef PD_PRINT_CHECK
 #include "print_check.h"
 #endif
-#include "print_alert.h"
+#include "job.h"
 static void print_game(int ok){
     if(!ok){print_rejected(PRINT_UNAVAILABLE,0,PST_POST_FEED_LINES);return;}
     notice(LANG("IMPRESSION...","PRINTING..."));
@@ -179,26 +178,14 @@ static void print_game(int ok){
 #ifdef PD_PRINT_CHECK
     mark_tail();
 #endif
-    // The full raster already has the stride the print loop expects.
-    _Static_assert(SLIP_WIDTH<=PST_PRINT_LINES_MAX && !(SLIP_WIDTH%2),"unsupported receipt");
-    pst_buffer_figures(print_buffer,SLIP_WIDTH,&photo_info);
-    if(!photo_info.ok){print_rejected(PRINT_DARK,0,PST_POST_FEED_LINES);return;}
     if(sound_ready)apx_audio_stop();
-    display_idle();capture_stop();flush_uart();
-    struct apx_uart_info uart;apx_uart_get_info(&uart);
-    if(uart.tx_queued||apx_display_status()!=APX_DISPLAY_READY||pst_supply_high()||pst_strobe_reads_high()||pst_phases_now()){
-        pst_strobe_low();print_rejected(PRINT_BUSY,0,PST_POST_FEED_LINES);return;
-    }
-    pst_job(&last,print_buffer,SLIP_WIDTH,PST_POST_FEED_LINES);
-    if(pst_supply_high()||pst_strobe_reads_high()||pst_phases_now()){
-        pst_strobe_low();state=ABORTED;notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));return;
-    }
+    if(!pc_job(0,PST_POST_FEED_LINES))return;
     printf("PD1000 print %s lines %u feed %u strobes %u heat %u%%\n",pst_outcome_name[last.outcome],
         last.lines_printed,last.lines_fed,last.strobes,photo_info.heated_percent);
     printf("PD1000 continuous ticks %lu supply %lu therm %u paper %u\n",
         (unsigned long)(last.t_print_end-last.t_print_start),(unsigned long)(last.t_off-last.t_on),
         last.therm_line_reads,last.paper_halflines_checked);
-    print_result(0,PST_POST_FEED_LINES,SLIP_WIDTH);
+
 }
 static void game_loop(int ok){
     uint32_t previous=0,since=0,offered=0;
@@ -207,9 +194,7 @@ static void game_loop(int ok){
         poll();
         if(state==RUNNING)preview_poll();
         if(state!=RUNNING)lamp_off();
-        struct apx_buttons_info keys;
-        apx_buttons_get_info(&keys);
-        uint32_t key=keys.state,now=ms_now();
+        uint32_t key=pc_keys(),now=ms_now();
         uint32_t press=key&~previous,up=previous&~key;
         if(press){since=now;held=0;}
         previous=key;
@@ -220,7 +205,7 @@ static void game_loop(int ok){
             power_step=0;
             if(state==FROZEN)analysis();
             else if(state==RUNNING)reset_lock();
-            else if(state==FAILED)screen_show();
+            else if(state==FAILED)sensor_problem();
             else notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));
         }
         if(state==ABORTED)continue;
@@ -230,7 +215,7 @@ static void game_loop(int ok){
             if(state==RUNNING){notice(sound_on?LANG("SON ACTIV@","SOUND ON"):LANG("SON COUP@","SOUND OFF"));wait_ms(450);reset_lock();}
         }
         if((up&APX_BUTTON_MODE)&&!held){
-            fr^=1;if(state==FROZEN)analysis();
+            pc_language(&fr);if(state==FROZEN)analysis();
         }
         if(state==FROZEN){
             int expire=now-offered>=60000;
@@ -250,7 +235,7 @@ static void game_loop(int ok){
             released=0;
             if(band&&now-last_frame<=350){capture_game();offered=ms_now();}
         }else if(state==RUNNING&&key==APX_BUTTON_EXIT&&!held&&now-since>=HOLD_MS){
-            held=1;lamp_off();reset_lock();capture_stop();sensor_start(sensor_index^1);
-        }else if(state==FAILED&&press==APX_BUTTON_SHUTTER){reset_lock();sensor_start(sensor_index);}
+            held=1;lamp_off();reset_lock();capture_stop();pc_lens(sensor_index^1);
+        }else if(state==FAILED&&press==APX_BUTTON_SHUTTER){reset_lock();pc_lens(sensor_index);}
     }
 }

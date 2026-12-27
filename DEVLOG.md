@@ -521,3 +521,11 @@ Offline and simulated checks cannot reproduce Mac USB ownership. Validate first 
 ## Maintenance after RC1
 
 Reviewed [replacement options across the boot chain](camera/vision211646/recovery/permanent/REPLACEMENT.md). The RC1 fixture confirms that the selector and USB receiver share the sector at 0x17000. Startup SHUTTER enters the same game-only receiver. Future recovery releases need a separate maintenance route and a fallback that survives a failed trial. The earliest writable boot code still needs independent restoration. This review changed no firmware.
+
+## Shared camera library · Hunt · 1256541336351634
+
+Pinned printer-cam-lib at e409781. The library owns the 1.5-second shutdown gauge, display, sensor startup, printing, error prompts, USB handoff and packaging. RC1 installation preserved every byte outside the application slot in the emulator. Cold boot, an early release, a completed shutdown, warm return to the updater, failed transmission, damaged updater and stale build checks passed.
+
+The 736-row receipt and 80-row advance matched the previous emulator paper PNG byte for byte. The existing two-sector discovery format is unchanged. The host interruption suite passed for the 237 DIDs. Cold capture, rollover and repeat capture without writing passed with emulated flash ID 856015. The WebUSB catalogue still identifies previous versions. The independent RC1, first installer and historical probe inputs stay separate from the shared game build.
+
+A generated descriptor initially contained a literal product placeholder. The release step now verifies the USB name in the compiled application. These tests used Jonathan Perret’s emulator and instrumented benches. A physical camera has yet to confirm this build.

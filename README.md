@@ -130,3 +130,14 @@ La [caméra de test](field/README.md) applique les deux moteurs à la même pris
 Le code et la documentation d’origine du projet sont publiés sous [licence MIT](LICENSE), © 2026 Julien Dorra.
 
 **Tous les dumps de la caméra sont exclus**, y compris les copies intégrales ou partielles du micrologiciel d’usine, de la BootROM, de la mémoire flash et de la mémoire vive. Le projet n’accorde aucun droit sur ces données. Les logiciels et ressources de tiers conservent leurs licences et mentions d’origine.
+
+## Shared 211646 build
+
+The game pins [printer-cam-lib](https://github.com/juliendorra/printer-cam-lib) as a Git submodule. Start from a clean checkout with the upstream camera and OpenRISC toolchain available. Run these commands at the repository root.
+
+```sh
+git submodule update --init lib/printer-cam
+python3 camera/vision211646/recovery/build.py "$VPC" "$PREFIX" --sensor
+```
+
+Install `camera/vision211646/out/sensor/hunt.pd2` through the [WebUSB catalogue](https://pd1000-update.juliendorra.chatgpt.site/). Hold POWER for 1.5 seconds and release to shut down while idle. Releasing early cancels. The separate RC1 updater still takes 3 seconds.
