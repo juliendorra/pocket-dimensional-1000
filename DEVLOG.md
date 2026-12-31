@@ -529,3 +529,11 @@ Pinned printer-cam-lib at e409781. The library owns the 1.5-second shutdown gaug
 The 736-row receipt and 80-row advance matched the previous emulator paper PNG byte for byte. The existing two-sector discovery format is unchanged. The host interruption suite passed for the 237 DIDs. Cold capture, rollover and repeat capture without writing passed with emulated flash ID 856015. The WebUSB catalogue still identifies previous versions. The independent RC1, first installer and historical probe inputs stay separate from the shared game build.
 
 A generated descriptor initially contained a literal product placeholder. The release step now verifies the USB name in the compiled application. These tests used Jonathan Perret’s emulator and instrumented benches. A physical camera has yet to confirm this build.
+
+## RC1 game 4735e2c48070cb37 · Per-pixel LCD colour
+
+Pinned [printer-cam-lib 1f10e1b](https://github.com/juliendorra/printer-cam-lib/commit/1f10e1b8e79d091f17bba959cb50d121e5cf4a2a) for [issue 1](https://github.com/juliendorra/printer-cam-lib/issues/1). Indexed overlay 0 keeps the colour of individual pixels even at odd coordinates. Frames exceeding 255 distinct colours fall back to NV21.
+
+The installed sensor build exceeded runtime RAM by eight bytes. The two profile arrays now use the scene scratch bank. Each profile is overwritten before use. The heap and discovery banks are unchanged.
+
+Verified the RC1 game installation in the update bench. Jonathan Perret’s vpcemu d91a62b3 with cache simulation and flash ID 856015 booted the installed game, displayed the first sensor frame, cancelled a short POWER hold and powered off on a longer hold. Physical LCD confirmation is pending. The loader is unchanged.

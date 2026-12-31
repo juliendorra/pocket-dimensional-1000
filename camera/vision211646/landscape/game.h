@@ -36,7 +36,9 @@ void pd_service(void){
         dot_time=apx_ticks();dots=dots%3+1;processing();
     }
 }
-static unsigned cols[100],rows[52],top[2];
+/* The analyser rewrites every bin before drawing. Keep these scratch arrays
+ * with the scene so the installed build retains its full runtime heap. */
+static unsigned cols[100] BANK,rows[52] BANK,top[2];
 static int position(int vertical,int i){return vertical?31+3*i:2+i*316/100;}
 static int inside(int v,int i){int p=position(v,i)-(v?120:160);return p>=-32&&p<32;}
 static unsigned profile(int v){
